@@ -75,6 +75,30 @@ test('new Markdown records replace the old partial locations without merging or 
   assert.equal(data.species[148].encounters[0].location, 'Ilhas Seafoam – o lago');
 });
 
+test('Viridian Forest interior and exterior names are corrected without changing encounter details', () => {
+  for (const [id, min, max, interiorChance, exteriorChance] of [
+    [10, 3, 5, 40, 70],
+    [11, 5, 5, 60, 30],
+    [13, 3, 5, 40, 70],
+    [14, 4, 6, 60, 30],
+  ]) {
+    const encounters = data.species[id].encounters;
+    for (const [location, chance] of [
+      ['Parte interna da Floresta de Viridian', interiorChance],
+      ['Arredores da Floresta de Viridian', exteriorChance],
+    ]) {
+      assert.deepEqual(
+        encounters.filter((row) => row.location === location),
+        [{ location, min, max, chance, period: 'sempre' }],
+      );
+    }
+  }
+  assert.doesNotMatch(
+    markdown,
+    /Floresta Viridian(?:a)?\s*[–-]\s*(?:interior sem manteiga|exterior sem manteiga|beedrill interior|beedrill exterior)/i,
+  );
+});
+
 test('day/night filtering includes always-available rows without summing percentages', () => {
   const rows = data.species[25].encounters;
   assert.equal(rows.length, 4);

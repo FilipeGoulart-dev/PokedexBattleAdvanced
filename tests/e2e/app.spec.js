@@ -164,6 +164,13 @@ test('all Caterpie records come from the Markdown and retain the compact mobile 
   await expect(
     page.locator('.wiki-encounter').filter({ hasText: 'Floresta Viridiana' }),
   ).toContainText('18,54%');
+  await expect(
+    page.locator('.wiki-encounter').filter({ hasText: 'Parte interna da Floresta de Viridian' }),
+  ).toContainText('40%');
+  await expect(
+    page.locator('.wiki-encounter').filter({ hasText: 'Arredores da Floresta de Viridian' }),
+  ).toContainText('70%');
+  await expect(page.locator('.wiki-encounter-list')).not.toContainText('manteiga');
   await expect(page.locator('.wiki-encounter').first()).toContainText('Pewter City');
   await expect(page.locator('.wiki-original-link')).toHaveAttribute(
     'href',

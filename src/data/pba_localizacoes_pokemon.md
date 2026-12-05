@@ -78,9 +78,9 @@ Cada Pokémon traz, como no site: **localização**, **nível**, **porcentagem d
 | Rota 22 (bosque) | Nv 3–5 | 30.77% | dia |
 | Matagal da Rota 9 | Nv 12–15 | 35% | sempre |
 | Rota 1 (bosques) | Nv 2–4 | 40% | sempre |
-| Floresta Viridian – interior sem manteiga | Nv 3–5 | 40% | sempre |
+| Parte interna da Floresta de Viridian | Nv 3–5 | 40% | sempre |
 | Rota 2 (bosques) | Nv 3–5 | 50% | sempre |
-| Floresta Viridian – exterior sem manteiga | Nv 3–5 | 70% | sempre |
+| Arredores da Floresta de Viridian | Nv 3–5 | 70% | sempre |
 
 ## #011 Metapod
 *Inseto*
@@ -91,8 +91,8 @@ Cada Pokémon traz, como no site: **localização**, **nível**, **porcentagem d
 | Rota 5 bosques | Nv 10–11 | 8.57% | dia |
 | Rota 6 bosques | Nv 12–14 | 10% | dia |
 | Matagal da Rota 9 | Nv 13–16 | 15% | sempre |
-| Floresta Viridian – exterior sem manteiga | Nv 5–5 | 30% | sempre |
-| Floresta Viridian – interior sem manteiga | Nv 5–5 | 60% | sempre |
+| Arredores da Floresta de Viridian | Nv 5–5 | 30% | sempre |
+| Parte interna da Floresta de Viridian | Nv 5–5 | 60% | sempre |
 
 ## #012 Butterfree
 *Inseto / Voador*
@@ -119,9 +119,9 @@ Cada Pokémon traz, como no site: **localização**, **nível**, **porcentagem d
 | Rota 22 (bosque) | Nv 3–5 | 30.77% | dia |
 | Matagal da Rota 9 | Nv 12–15 | 35% | sempre |
 | Rota 1 (bosques) | Nv 2–4 | 40% | sempre |
-| Floresta Viridiana – beedrill interior | Nv 3–5 | 40% | sempre |
+| Parte interna da Floresta de Viridian | Nv 3–5 | 40% | sempre |
 | Rota 2 (bosques) | Nv 3–5 | 50% | sempre |
-| Floresta Viridian - beedrill exterior | Nv 3–5 | 70% | sempre |
+| Arredores da Floresta de Viridian | Nv 3–5 | 70% | sempre |
 
 ## #014 Kakuna
 *Inseto / Veneno*
@@ -132,8 +132,8 @@ Cada Pokémon traz, como no site: **localização**, **nível**, **porcentagem d
 | Rota 6 bosques | Nv 12–14 | 6.67% | sempre |
 | Rota 5 bosques | Nv 10–11 | 8.57% | dia |
 | Matagal da Rota 9 | Nv 13–16 | 15% | sempre |
-| Floresta Viridian - beedrill exterior | Nv 4–6 | 30% | sempre |
-| Floresta Viridiana – beedrill interior | Nv 4–6 | 60% | sempre |
+| Arredores da Floresta de Viridian | Nv 4–6 | 30% | sempre |
+| Parte interna da Floresta de Viridian | Nv 4–6 | 60% | sempre |
 
 ## #015 Beedrill
 *Inseto / Veneno*
