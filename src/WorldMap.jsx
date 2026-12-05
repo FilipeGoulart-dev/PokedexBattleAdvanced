@@ -19,6 +19,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import KantoDrawing from './KantoDrawing.jsx';
+import { BASE } from './assetPath.js';
 import { mapNodes } from './data/kanto-map.js';
 import locations from './data/pba-locations.js';
 import pokemon from './data/pokemon.json';
@@ -291,7 +292,7 @@ export default function WorldMap({ onGuide, onPokemon }) {
                       onClick={() => onPokemon?.(e.pokemonId)}
                       aria-label={`Ver captura de ${e.pokemonName} em ${e.location}`}
                     >
-                      <img src={`/sprites/${e.pokemonId}.png`} alt={e.pokemonName} />
+                      <img src={`${BASE}sprites/${e.pokemonId}.png`} alt={e.pokemonName} />
                       <span className="map-encounter-copy">
                         <strong>
                           {e.pokemonName}

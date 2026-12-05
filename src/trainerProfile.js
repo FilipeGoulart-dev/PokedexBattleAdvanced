@@ -1,3 +1,4 @@
+import { BASE } from './assetPath.js';
 export const TRAINER_NAME_LIMIT = 24;
 export const DEFAULT_TRAINER_NAME = 'Treinador';
 export const DEFAULT_TRAINER_AVATAR = 'rival_early';
@@ -44,5 +45,5 @@ export function resolveTrainerProfile(name, avatarId) {
 }
 
 export function trainerAvatarPath(avatar) {
-  return `/trainers/${avatar.id}.png`;
+  return `${BASE}trainers/${avatar.id}.png`;
 }
