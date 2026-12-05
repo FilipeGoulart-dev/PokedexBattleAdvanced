@@ -113,7 +113,8 @@ export function searchMapGroups(groups, { query = '', layer = 'all', period = 'a
   const search = normalizeMapText(query.replace(/^#/, ''));
   return groups.filter((group) => {
     if (!matchesMapLayer(group, layer)) return false;
-    const nameMatch = normalizeMapText(`${group.name} ${group.pt}`).includes(search);
+    const plaqueText = Array.isArray(group.plaque) ? group.plaque.join(' ') : '';
+    const nameMatch = normalizeMapText(`${group.name} ${group.pt} ${plaqueText}`).includes(search);
     if (!search && period === 'all') return true;
     return (
       filterMapRecords(group.records, { period, query: nameMatch ? '' : query }).length > 0 ||

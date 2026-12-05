@@ -1,0 +1,489 @@
+.onboarding-shell {
+  --onb-subtext: #4c5752;
+  --onb-accent: #7a4f32;
+  --onb-card-soft: #f2f4ee;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+}
+
+[data-theme='dark'] .onboarding-shell {
+  --onb-subtext: #b8c8c1;
+  --onb-accent: #f5b18e;
+  --onb-card-soft: #24352f;
+}
+
+.onboarding-topbar {
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.onboarding-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.onboarding-brand small {
+  display: block;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 8.5px;
+  letter-spacing: 1.4px;
+  font-weight: 700;
+  color: var(--onb-subtext);
+}
+
+.onboarding-steps-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.onboarding-step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--onb-subtext);
+}
+
+.onboarding-step-pill.active {
+  background: var(--soft-orange);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.onboarding-step-pill.done {
+  color: var(--green);
+  font-weight: 600;
+}
+
+.onboarding-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.onboarding-skip-btn {
+  padding: 8px 13px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--onb-subtext);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.onboarding-skip-btn:hover {
+  border-color: var(--onb-accent);
+  color: var(--text);
+}
+
+.onboarding-main {
+  flex: 1;
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 8px 28px 44px;
+  display: flex;
+  align-items: center;
+}
+
+/* Tela 1: Boas-vindas + Personalização */
+.onboarding-welcome-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 24px;
+  align-items: stretch;
+}
+
+.onboarding-hero-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 22px;
+  min-width: 0;
+}
+
+.onboarding-eyebrow {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--onb-accent);
+}
+
+.onboarding-hero-card h1,
+.onboarding-tour-head h1 {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(28px, 3.3vw, 38px);
+  font-weight: 600;
+  letter-spacing: -0.9px;
+  line-height: 1.12;
+  margin: 10px 0 12px;
+  color: var(--text);
+}
+
+.onboarding-lead {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--onb-subtext);
+}
+
+.onboarding-oak-stage {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--onb-card-soft);
+  border: 1px solid var(--line);
+}
+
+.onboarding-oak-sprite {
+  width: 68px;
+  height: 68px;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.onboarding-oak-sprite img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.onboarding-oak-quote {
+  min-width: 0;
+}
+
+.onboarding-oak-quote strong {
+  display: block;
+  font-size: 12px;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.onboarding-oak-quote p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--onb-subtext);
+}
+
+.onboarding-starters-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.onboarding-starter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 5px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.onboarding-starter-chip img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.onboarding-form-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 30px 28px;
+  min-width: 0;
+}
+
+.onboarding-form-card h2 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0 0 6px;
+  color: var(--text);
+}
+
+.onboarding-form-card .onboarding-sub {
+  margin: 0 0 18px;
+  font-size: 12px;
+  color: var(--onb-subtext);
+}
+
+.onboarding-shell .trainer-preview small,
+.onboarding-shell .trainer-preview > span > span,
+.onboarding-shell .trainer-name-label small,
+.onboarding-shell .trainer-name-hint,
+.onboarding-shell .trainer-storage-note,
+.onboarding-shell .trainer-avatar-tile > span {
+  color: var(--onb-subtext);
+}
+
+.onboarding-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+
+.onboarding-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: #2c3431;
+  color: #f8f9f6;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+[data-theme='dark'] .onboarding-cta-btn {
+  background: #99c8ae;
+  color: #122019;
+}
+
+.onboarding-cta-btn:hover {
+  opacity: 0.92;
+}
+
+.onboarding-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.onboarding-secondary-btn:hover {
+  border-color: var(--onb-accent);
+}
+
+/* Tela 2: Explicação do que se pode fazer no guia */
+.onboarding-tour-wrap {
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 32px;
+}
+
+.onboarding-tour-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.onboarding-tour-trainer-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.onboarding-tour-trainer-badge img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.onboarding-tour-trainer-badge strong {
+  display: block;
+  font-family: 'Outfit', sans-serif;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.onboarding-tour-trainer-badge small {
+  display: block;
+  font-size: 10.5px;
+  color: var(--onb-subtext);
+}
+
+.onboarding-features-grid {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.onboarding-feature-card {
+  padding: 20px;
+  border-radius: 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.onboarding-feature-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--soft-orange);
+  color: var(--onb-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.onboarding-feature-card h3 {
+  margin: 0 0 6px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.onboarding-feature-card p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: var(--onb-subtext);
+}
+
+.onboarding-feature-link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.onboarding-feature-link:hover {
+  border-color: var(--onb-accent);
+}
+
+.onboarding-footer {
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 28px 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 10.5px;
+  color: var(--onb-subtext);
+}
+
+.onboarding-footer a {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.onboarding-footer a:hover {
+  color: var(--onb-accent);
+}
+
+@media (max-width: 980px) {
+  .onboarding-welcome-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .onboarding-features-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .onboarding-topbar {
+    padding: 14px 16px;
+  }
+
+  .onboarding-main {
+    padding: 4px 16px 28px;
+  }
+
+  .onboarding-hero-card,
+  .onboarding-form-card,
+  .onboarding-tour-wrap {
+    padding: 20px 16px;
+  }
+
+  .onboarding-features-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .onboarding-steps-indicator {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .onboarding-actions-row button {
+    width: 100%;
+  }
+}

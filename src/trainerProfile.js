@@ -47,3 +47,21 @@ export function resolveTrainerProfile(name, avatarId) {
 export function trainerAvatarPath(avatar) {
   return `${BASE}trainers/${avatar.id}.png`;
 }
+
+export const ONBOARDING_STORAGE_KEY = 'pokeatlas-onboarded';
+
+export function hasCompletedOnboarding(storage = globalThis.localStorage) {
+  try {
+    const raw = storage?.getItem(ONBOARDING_STORAGE_KEY);
+    if (!raw) return false;
+    return raw === 'true' || JSON.parse(raw) === true;
+  } catch {
+    return false;
+  }
+}
+
+export function markOnboardingCompleted(storage = globalThis.localStorage) {
+  try {
+    storage?.setItem(ONBOARDING_STORAGE_KEY, 'true');
+  } catch {}
+}

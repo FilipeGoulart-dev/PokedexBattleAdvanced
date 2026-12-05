@@ -1,6 +1,29 @@
 {
-  "name": "kanto-companion",
-  "version": "1.0.0",
+  "name": "pokedex-battle-advanced",
+  "version": "1.2.0",
+  "description": "PokéAtlas · Guia interativo em português para Pokémon Battle Advanced: Pokédex dos 151 Pokémon de Kanto, Mapa Isométrico com plaquinhas, Guia da Jornada, Golpes, Itens e Simulador de PokeCriação.",
+  "author": {
+    "name": "Filipe Goularte de Andrade Resende",
+    "url": "https://github.com/FilipeGoulart-dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/FilipeGoulart-dev/PokedexBattleAdvanced.git"
+  },
+  "homepage": "https://github.com/FilipeGoulart-dev/PokedexBattleAdvanced#readme",
+  "bugs": {
+    "url": "https://github.com/FilipeGoulart-dev/PokedexBattleAdvanced/issues"
+  },
+  "keywords": [
+    "pokemon",
+    "pokedex",
+    "kanto",
+    "pokemon-battle-advanced",
+    "pokecriacao",
+    "breeding-calculator",
+    "react",
+    "vite"
+  ],
   "private": true,
   "type": "module",
   "scripts": {

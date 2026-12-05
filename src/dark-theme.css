@@ -468,9 +468,8 @@
 [data-theme='dark'] .map-zoom button {
   color: var(--text);
 }
-[data-theme='dark'] :is(.map-town:hover, .map-town:focus-visible) > :is(.city-marker, .route-dot) {
-  fill: #aa5037;
-  stroke: #fff0da;
+[data-theme='dark'] .map-town:focus-visible {
+  filter: drop-shadow(0 0 6px #ffd24c);
 }
 [data-theme='dark']
   :is(
@@ -496,9 +495,9 @@
   background: #203e40;
 }
 [data-theme='dark'] .map-legend .legend-route-number {
-  color: #edf1cd;
-  background: #233b2e;
-  border-color: #a8b486;
+  color: #ffffff;
+  background: linear-gradient(180deg, #286ad0, #0b2659);
+  border-color: #aebcd0;
 }
 [data-theme='dark'] .search-box input {
   background: transparent;
