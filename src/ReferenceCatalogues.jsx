@@ -15,6 +15,7 @@ import {
   Disc3,
 } from 'lucide-react';
 import TypeBadge from './TypeBadge.jsx';
+import { BASE } from './assetPath.js';
 import { typeNames, typeColors } from './lib.js';
 import { movesGuide, itemsGuide } from './data/pba-guides.js';
 import {
@@ -403,7 +404,7 @@ function ItemCard({ item }) {
         <span className={`item-art ${image?.kind === 'sprite' ? 'pixel-art' : ''}`}>
           {image && !failed ? (
             <img
-              src={`/items/${image.file}`}
+              src={`${BASE}items/${image.file}`}
               alt={displayItemName(item)}
               loading="lazy"
               onError={() => setFailed(true)}

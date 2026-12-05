@@ -40,6 +40,7 @@ import {
   Target,
 } from 'lucide-react';
 import pokemon from './data/pokemon.json';
+import { BASE } from './assetPath.js';
 import { leaders, elite, chapters } from './data/guide';
 import { typeNames, typeColors, pad, descriptions, filterPokemon } from './lib';
 import WorldMap, { KantoDrawing } from './WorldMap';
@@ -115,7 +116,7 @@ function PokemonCard({ p, favorite, caught, onFavorite, onOpen, list, still }) {
         <div className="pokemon-stage">
           <div className="stage-orbit" />
           <img
-            src={still ? `/sprites/${p.id}.png` : `/pokemon/${p.id}.gif`}
+            src={still ? `${BASE}sprites/${p.id}.png` : `${BASE}pokemon/${p.id}.gif`}
             alt={p.name}
             loading="lazy"
           />
@@ -241,7 +242,7 @@ function PokemonDetail({
           </div>
           <img
             className="detail-pokemon"
-            src={still ? `/sprites/${p.id}.png` : `/pokemon/${p.id}.gif`}
+            src={still ? `${BASE}sprites/${p.id}.png` : `${BASE}pokemon/${p.id}.gif`}
             alt={still ? p.name : `${p.name} animado`}
           />
         </div>
@@ -347,7 +348,7 @@ function PokemonDetail({
               {prev && (
                 <>
                   <button onClick={() => onSelect(prev.id)}>
-                    <img src={`/sprites/${prev.id}.png`} alt={prev.name} />
+                    <img src={`${BASE}sprites/${prev.id}.png`} alt={prev.name} />
                     <strong>{prev.name}</strong>
                     <small>{p.evolution.prev[1]?.replace('Level', 'Nível')}</small>
                   </button>
@@ -355,7 +356,7 @@ function PokemonDetail({
                 </>
               )}
               <button className="current" onClick={() => {}}>
-                <img src={`/sprites/${p.id}.png`} alt={p.name} />
+                <img src={`${BASE}sprites/${p.id}.png`} alt={p.name} />
                 <strong>{p.name}</strong>
                 <small>Você está aqui</small>
               </button>
@@ -363,7 +364,7 @@ function PokemonDetail({
                 <React.Fragment key={np.id}>
                   <ArrowRight size={19} />
                   <button onClick={() => onSelect(np.id)}>
-                    <img src={`/sprites/${np.id}.png`} alt={np.name} />
+                    <img src={`${BASE}sprites/${np.id}.png`} alt={np.name} />
                     <strong>{np.name}</strong>
                     <small>
                       {method
@@ -409,7 +410,7 @@ function TrainerCard({ trainer, onPokemon }) {
     <article className="trainer-card">
       <div className="trainer-overview">
         <div className="trainer-portrait" style={{ '--poke-color': typeColors[trainer.type] }}>
-          <img src={`/trainers/${trainer.id}.png`} alt={trainer.name} />
+          <img src={`${BASE}trainers/${trainer.id}.png`} alt={trainer.name} />
         </div>
         <div>
           <span className="eyebrow">
@@ -428,7 +429,7 @@ function TrainerCard({ trainer, onPokemon }) {
             onClick={() => onPokemon(id)}
             title={`Ver ${pokemon[id - 1].name}`}
           >
-            <img src={`/sprites/${id}.png`} alt={pokemon[id - 1].name} />
+            <img src={`${BASE}sprites/${id}.png`} alt={pokemon[id - 1].name} />
             <strong>{pokemon[id - 1].name}</strong>
             <small>Nv. {level}</small>
           </button>
@@ -512,12 +513,12 @@ function Guide({ progress, setProgress, chapter, setChapter, onPokemon, onLeader
             </div>
             <img
               className="chapter-trainer"
-              src={`/trainers/${current.trainer}.png`}
+              src={`${BASE}trainers/${current.trainer}.png`}
               alt={current.trainer.replaceAll('_', ' ')}
             />
             <img
               className="chapter-pokemon"
-              src={`/sprites/${current.pokemon}.png`}
+              src={`${BASE}sprites/${current.pokemon}.png`}
               alt={pokemon[current.pokemon - 1].name}
             />
           </div>
@@ -870,7 +871,7 @@ function App() {
                   <span className="hero-spark spark-two">✧</span>
                   <span className="hero-spark spark-three">+</span>
                   <div className="hero-number">#006</div>
-                  <img src="/art/6.png" alt="Charizard, o Pokémon de Fogo e Voador" />
+                  <img src={`${BASE}art/6.png`} alt="Charizard, o Pokémon de Fogo e Voador" />
                   <div className="hero-pokemon-tag">
                     <span className="fire-medallion">
                       <Flame size={17} />
@@ -1194,7 +1195,7 @@ function App() {
                   <h3>Não é só sobre força. É sobre estratégia.</h3>
                   <p>Explore os tipos do adversário, equilibre sua equipe e leve itens de cura.</p>
                 </div>
-                <img src="/sprites/25.png" alt="Pikachu" />
+                <img src={`${BASE}sprites/25.png`} alt="Pikachu" />
               </div>
               <div className="leader-tabs">
                 <button
@@ -1219,7 +1220,7 @@ function App() {
               {trainerTab === 'rivals' ? (
                 <div className="rival-grid">
                   <article className="story-card">
-                    <img src="/trainers/rival_early.png" alt="Blue, seu rival" />
+                    <img src={`${BASE}trainers/rival_early.png`} alt="Blue, seu rival" />
                     <h2>Blue, seu rival</h2>
                     <p>
                       Escolhe o inicial com vantagem sobre o seu. Os encontros importantes acontecem
@@ -1235,12 +1236,12 @@ function App() {
                       ].map(([a, b]) => (
                         <div key={a}>
                           <button onClick={() => setSelected(a)}>
-                            <img src={`/sprites/${a}.png`} alt={pokemon[a - 1].name} />
+                            <img src={`${BASE}sprites/${a}.png`} alt={pokemon[a - 1].name} />
                             {pokemon[a - 1].name}
                           </button>
                           <ArrowRight size={15} />
                           <button onClick={() => setSelected(b)}>
-                            <img src={`/sprites/${b}.png`} alt={pokemon[b - 1].name} />
+                            <img src={`${BASE}sprites/${b}.png`} alt={pokemon[b - 1].name} />
                             {pokemon[b - 1].name}
                           </button>
                         </div>
@@ -1252,7 +1253,7 @@ function App() {
                     </p>
                   </article>
                   <article className="story-card">
-                    <img src="/trainers/giovanni.png" alt="Giovanni" />
+                    <img src={`${BASE}trainers/giovanni.png`} alt="Giovanni" />
                     <h2>Giovanni e a Equipe Rocket</h2>
                     <p>
                       Os confrontos principais com Giovanni acontecem no Rocket Hideout de Celadon,
@@ -1261,7 +1262,7 @@ function App() {
                     <div className="story-pokemon">
                       {[95, 111, 31, 34].map((id) => (
                         <button onClick={() => setSelected(id)} key={id}>
-                          <img src={`/sprites/${id}.png`} alt={pokemon[id - 1].name} />
+                          <img src={`${BASE}sprites/${id}.png`} alt={pokemon[id - 1].name} />
                           <span>{pokemon[id - 1].name}</span>
                         </button>
                       ))}
