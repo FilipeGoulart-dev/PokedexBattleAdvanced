@@ -1,0 +1,410 @@
+import { useEffect, useState } from 'react';
+import {
+  MapPin,
+  Plus,
+  Minus,
+  RotateCcw,
+  ArrowUpRight,
+  Mountain,
+  Layers,
+  Compass,
+  Search,
+  X,
+  Sun,
+  Moon,
+  Clock,
+  Leaf,
+  Route,
+  MapPinOff,
+  ArrowRight,
+} from 'lucide-react';
+import KantoDrawing from './KantoDrawing.jsx';
+import { mapNodes } from './data/kanto-map.js';
+import locations from './data/pba-locations.js';
+import pokemon from './data/pokemon.json';
+import { buildMapIndex, normalizeMapText, searchMapGroups, filterMapRecords } from './kantoMap.js';
+import { formatChance, periodLabels } from './locations.js';
+
+export { default as KantoDrawing } from './KantoDrawing.jsx';
+const region = buildMapIndex(locations, pokemon, mapNodes);
+const categoryNames = {
+  city: 'Cidade',
+  route: 'Rota',
+  cave: 'Caverna',
+  forest: 'Área natural',
+  poi: 'Ponto de interesse',
+  league: 'Liga Pokémon',
+  unmapped: 'Posição não definida',
+};
+const iconFor = (node) =>
+  node.kind === 'route'
+    ? Route
+    : node.kind === 'unmapped'
+      ? MapPinOff
+      : node.kind === 'forest'
+        ? Leaf
+        : node.kind === 'city'
+          ? MapPin
+          : Mountain;
+
+export default function WorldMap({ onGuide, onPokemon }) {
+  const [mode, setMode] = useState('2d');
+  const [selected, setSelected] = useState('pallet');
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [drag, setDrag] = useState(null);
+  const [query, setQuery] = useState('');
+  const [layer, setLayer] = useState('all');
+  const [period, setPeriod] = useState('all');
+  const [area, setArea] = useState('all');
+  const [limit, setLimit] = useState(6);
+  const results = searchMapGroups(region.groups, { query, layer, period });
+  const town = region.groups.find((t) => t.id === selected);
+  const nameMatches = normalizeMapText(`${town.name} ${town.pt}`).includes(normalizeMapText(query));
+  const records = filterMapRecords(town.records, { period, area, query: nameMatches ? '' : query });
+  const speciesCount = new Set(records.map((e) => e.pokemonId)).size;
+
+  function selectDestination(id) {
+    setSelected(id);
+    setArea('all');
+    setLimit(6);
+  }
+  useEffect(() => {
+    if (results.length && !results.some((t) => t.id === selected)) selectDestination(results[0].id);
+  }, [query, layer, period, selected]);
+  useEffect(() => {
+    setLimit(6);
+  }, [query, period, area]);
+  function clearFilters() {
+    setQuery('');
+    setLayer('all');
+    setPeriod('all');
+    setArea('all');
+  }
+  function resetView() {
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+  }
+
+  return (
+    <section className="map-page">
+      <div className="page-title">
+        <div>
+          <div className="eyebrow">EXPLORE CADA CAMINHO</div>
+          <h1>Seu próximo destino.</h1>
+          <p>Explore Kanto e encontre seus parceiros nas áreas do Markdown.</p>
+        </div>
+        <span className="reference-chip">
+          <Compass size={14} /> Encontros · PBA Wiki
+        </span>
+      </div>
+      <div className="region-overview">
+        <div>
+          <span className="region-mark">
+            <MapPin size={21} />
+          </span>
+          <div>
+            <strong>Um mapa. Muitas descobertas.</strong>
+            <p>Selecione uma cidade, rota ou ponto de interesse.</p>
+          </div>
+        </div>
+        <div className="region-totals">
+          <span>
+            <strong>{region.areaCount}</strong> áreas
+          </span>
+          <span>
+            <strong>25</strong> rotas
+          </span>
+          <span>
+            <strong>{region.recordCount.toLocaleString('pt-BR')}</strong> registros
+          </span>
+        </div>
+      </div>
+      <div className="region-filters">
+        <label className="search-box">
+          <Search size={17} />
+          <input
+            aria-label="Buscar no mapa"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Cidade, área, Pokémon ou número..."
+          />
+          {query && (
+            <button aria-label="Limpar busca do mapa" onClick={() => setQuery('')}>
+              <X size={14} />
+            </button>
+          )}
+        </label>
+        <select
+          aria-label="Filtrar pontos do mapa"
+          value={layer}
+          onChange={(e) => setLayer(e.target.value)}
+        >
+          <option value="all">Todos os destinos</option>
+          <option value="cities">Cidades</option>
+          <option value="routes">Rotas</option>
+          <option value="points">Pontos de interesse</option>
+        </select>
+        <select
+          aria-label="Horário dos encontros no mapa"
+          value={period}
+          onChange={(e) => setPeriod(e.target.value)}
+        >
+          <option value="all">Todos os horários</option>
+          <option value="dia">Dia</option>
+          <option value="noite">Noite</option>
+        </select>
+      </div>
+      <div className="map-workspace">
+        <div className="map-main">
+          <div className="map-toolbar">
+            <div className="segmented">
+              <button
+                className={mode === '2d' ? 'active' : ''}
+                aria-pressed={mode === '2d'}
+                onClick={() => setMode('2d')}
+              >
+                Mapa 2D
+              </button>
+              <button
+                className={mode === '3d' ? 'active' : ''}
+                aria-pressed={mode === '3d'}
+                onClick={() => setMode('3d')}
+              >
+                <Layers size={14} /> Visão 3D
+              </button>
+            </div>
+            <span className="map-drag-hint">Arraste para explorar</span>
+          </div>
+          <div
+            className={`map-canvas ${mode === '3d' ? 'isometric' : ''} ${drag ? 'dragging' : ''}`}
+            onPointerDown={(e) => {
+              if (e.button !== 0 || e.target.closest('[role="button"],button')) return;
+              e.currentTarget.setPointerCapture(e.pointerId);
+              setDrag({ x: e.clientX, y: e.clientY, pan });
+            }}
+            onPointerMove={(e) => {
+              if (drag)
+                setPan({
+                  x: Math.max(-450, Math.min(450, drag.pan.x + e.clientX - drag.x)),
+                  y: Math.max(-450, Math.min(450, drag.pan.y + e.clientY - drag.y)),
+                });
+            }}
+            onPointerUp={() => setDrag(null)}
+            onPointerCancel={() => setDrag(null)}
+          >
+            <div
+              className="map-transform"
+              style={{ '--zoom': zoom, '--pan-x': `${pan.x}px`, '--pan-y': `${pan.y}px` }}
+            >
+              <KantoDrawing selected={selected} onSelect={selectDestination} nodes={results} />
+            </div>
+            {!results.length && (
+              <div className="map-no-results">
+                <Search size={22} />
+                <strong>Nenhum destino encontrado</strong>
+                <button onClick={clearFilters}>Limpar filtros</button>
+              </div>
+            )}
+            <span className="map-corner">
+              <span className="live-dot" /> KANTO ·{' '}
+              {mode === '3d' ? 'PROJEÇÃO ISOMÉTRICA' : 'VISTA SUPERIOR'}
+            </span>
+            <div className="map-zoom">
+              <button
+                aria-label="Aproximar mapa"
+                disabled={zoom >= 1.7}
+                onClick={() => setZoom((z) => Math.min(1.7, z + 0.15))}
+              >
+                <Plus size={17} />
+              </button>
+              <button
+                aria-label="Afastar mapa"
+                disabled={zoom <= 0.7}
+                onClick={() => setZoom((z) => Math.max(0.7, z - 0.15))}
+              >
+                <Minus size={17} />
+              </button>
+              <button aria-label="Restaurar visão" onClick={resetView}>
+                <RotateCcw size={15} />
+              </button>
+            </div>
+          </div>
+          <div className="map-legend">
+            <span>
+              <i className="legend-city" /> Cidades
+            </span>
+            <span>
+              <i className="legend-route-number">1</i> Rotas
+            </span>
+            <span>
+              <i className="legend-poi" /> Pontos de interesse
+            </span>
+          </div>
+          <p className="map-disclaimer">
+            Mapa esquemático, sem escala. As posições são ilustrativas: o Markdown fornece
+            encontros, não coordenadas. A visão 3D é uma projeção isométrica.
+          </p>
+        </div>
+        <aside className="destination-panel" aria-label="Detalhes do destino">
+          <div className="destination-heading">
+            <MapPin size={17} />
+            <span>{categoryNames[town.kind].toUpperCase()}</span>
+          </div>
+          <h2>{town.name}</h2>
+          <span className="subtle">{town.pt}</span>
+          <p className="destination-description">
+            {town.kind === 'unmapped'
+              ? town.desc
+              : `${town.areas.length} ${town.areas.length === 1 ? 'área registrada' : 'áreas registradas'} no Markdown.`}
+          </p>
+          {town.areas.length > 1 && (
+            <label className="destination-area-select">
+              Área de encontro
+              <select
+                aria-label="Área de encontro no destino"
+                value={area}
+                onChange={(e) => setArea(e.target.value)}
+              >
+                <option value="all">Todas as áreas deste destino</option>
+                {town.areas.map((a) => (
+                  <option key={a.name} value={a.name}>
+                    {a.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <div className="destination-encounter-heading">
+            <h4>Pokémon registrados</h4>
+            <span>{speciesCount} espécies</span>
+          </div>
+          {records.length ? (
+            <>
+              <div className="destination-encounters">
+                {records.slice(0, limit).map((e, i) => {
+                  const PeriodIcon = e.period === 'dia' ? Sun : e.period === 'noite' ? Moon : Clock;
+                  return (
+                    <button
+                      className="map-encounter"
+                      key={`${e.pokemonId}-${e.location}-${e.period}-${i}`}
+                      onClick={() => onPokemon?.(e.pokemonId)}
+                      aria-label={`Ver captura de ${e.pokemonName} em ${e.location}`}
+                    >
+                      <img src={`/sprites/${e.pokemonId}.png`} alt={e.pokemonName} />
+                      <span className="map-encounter-copy">
+                        <strong>
+                          {e.pokemonName}
+                          <ArrowUpRight size={12} />
+                        </strong>
+                        <small>{e.location}</small>
+                        <span className="map-encounter-values">
+                          <span>
+                            Nv. {e.min}
+                            {e.min !== e.max ? `–${e.max}` : ''}
+                          </span>
+                          <b>{formatChance(e.chance)}</b>
+                          <span title={periodLabels[e.period]}>
+                            <PeriodIcon size={10} />
+                            {e.period === 'sempre' ? 'Sempre' : periodLabels[e.period]}
+                          </span>
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              {limit < records.length && (
+                <button className="map-more-records" onClick={() => setLimit((n) => n + 8)}>
+                  Mostrar mais <Plus size={13} />
+                </button>
+              )}
+            </>
+          ) : (
+            <div className="map-encounter-empty">
+              <Leaf size={20} />
+              <p>
+                {town.records.length
+                  ? 'Nenhum registro corresponde aos filtros.'
+                  : 'Nenhum encontro registrado para este destino no Markdown.'}
+              </p>
+            </div>
+          )}
+          {town.pois?.length > 0 && (
+            <details className="map-reference-pois">
+              <summary>Pontos de interesse · guia de referência</summary>
+              <ul>
+                {town.pois.map((poi) => (
+                  <li key={poi}>{poi}</li>
+                ))}
+              </ul>
+            </details>
+          )}
+          {town.chapter && (
+            <button
+              className="primary-button map-guide-button"
+              title="Etapa no roteiro de referência de FireRed/LeafGreen"
+              onClick={() => onGuide(town.chapter)}
+            >
+              Ver esta etapa do guia <ArrowUpRight size={15} />
+            </button>
+          )}
+          <a
+            className="map-source-link"
+            href={locations.source.url}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Dados do Markdown · PBA Wiki <ArrowUpRight size={11} />
+          </a>
+        </aside>
+      </div>
+      <div className="destinations-list">
+        <div className="section-heading">
+          <div>
+            <div className="eyebrow">CIDADES, ROTAS E ÁREAS NATURAIS</div>
+            <h2>
+              Encontre seu caminho <span>{results.length} destinos</span>
+            </h2>
+          </div>
+          {(query || layer !== 'all' || period !== 'all') && (
+            <button className="text-button" onClick={clearFilters}>
+              Limpar filtros <X size={13} />
+            </button>
+          )}
+        </div>
+        <div className="destination-grid">
+          {results.map((t) => {
+            const Icon = iconFor(t);
+            return (
+              <button
+                className={`destination-item ${selected === t.id ? 'active' : ''}`}
+                key={t.id}
+                onClick={() => {
+                  selectDestination(t.id);
+                  document
+                    .querySelector('.map-workspace')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+              >
+                <Icon size={18} />
+                <span>
+                  <strong>{t.name}</strong>
+                  <small>
+                    {t.areas.length} áreas · {t.pokemonIds.length} Pokémon
+                  </small>
+                </span>
+                <ArrowRight size={14} />
+              </button>
+            );
+          })}
+        </div>
+        {!results.length && (
+          <p className="empty-inline">
+            Nenhum destino encontrado. Tente outro nome ou limpe os filtros.
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}

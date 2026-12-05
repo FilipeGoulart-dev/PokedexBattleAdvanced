@@ -1,0 +1,179 @@
+import { test, expect } from '@playwright/test';
+
+// Resolve CSS Color 4 (color-mix included) through canvas, then composite surfaces.
+async function expectReadable(page, selectors) {
+  const measurements = await page.evaluate((selectors) => {
+    const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    function rgba(value) {
+      context.clearRect(0, 0, 1, 1);
+      context.fillStyle = value;
+      context.fillRect(0, 0, 1, 1);
+      const bytes = Array.from(context.getImageData(0, 0, 1, 1).data);
+      return [...bytes.slice(0, 3), bytes[3] / 255];
+    }
+    const lum = (color) =>
+      color
+        .slice(0, 3)
+        .map((x) => {
+          x /= 255;
+          return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+        })
+        .reduce((total, x, i) => total + x * [0.2126, 0.7152, 0.0722][i], 0);
+    return selectors.flatMap((selector) =>
+      Array.from(document.querySelectorAll(selector)).map((element) => {
+        const style = getComputedStyle(element);
+        const parents = [];
+        for (let p = element; p; p = p.parentElement) parents.unshift(p);
+        let bg = [255, 255, 255];
+        for (const p of parents) {
+          const c = rgba(getComputedStyle(p).backgroundColor);
+          bg = bg.map((v, i) => c[i] * c[3] + v * (1 - c[3]));
+        }
+        const fg = rgba(style.color);
+        const L = lum(fg),
+          B = lum(bg);
+        return {
+          selector,
+          text: element.textContent.trim().slice(0, 55),
+          ratio: (Math.max(L, B) + 0.05) / (Math.min(L, B) + 0.05),
+        };
+      }),
+    );
+  }, selectors);
+  expect(measurements.length).toBeGreaterThan(0);
+  for (const measurement of measurements)
+    expect(measurement.ratio, JSON.stringify(measurement)).toBeGreaterThanOrEqual(4.5);
+}
+
+test('saved dark theme applies before the application starts, without a light background', async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem('pokeatlas-dark', 'true'));
+  await page.route('**/src/main.jsx', (route) => route.abort());
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(20, 30, 29)');
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#141e1d');
+});
+
+test('system preference is the initial theme, but explicit light choice persists', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: 'Ativar tema claro', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f8f9f6');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('.pokemon-card').first()).toHaveCSS(
+    'background-color',
+    'rgb(255, 255, 255)',
+  );
+});
+
+test('dark palette keeps text readable across the Pokédex, map, guide and trainers', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Ativar tema escuro', exact: true }).click();
+  await expectReadable(page, [
+    '.profile-text strong',
+    '.profile-text small',
+    '.card-bottom h3',
+    '.type-badge',
+    '.search-box input',
+    '.nav-link',
+    '.sidebar-progress > button',
+    '.results-line strong',
+    '.journey-card h3',
+    '.journey-card > p',
+  ]);
+  await page.getByRole('button', { name: 'Mapa de Kanto', exact: true }).click();
+  await expectReadable(page, [
+    '.page-title h1',
+    '.page-title p',
+    '.destination-panel h2',
+    '.map-encounter-copy > strong',
+    '.map-encounter-copy > small',
+    '.map-encounter-values b',
+    '.region-filters select',
+    '.map-disclaimer',
+  ]);
+  await expect(page.locator('.map-main .kanto-svg > rect').first()).toHaveCSS(
+    'fill',
+    'rgb(32, 62, 64)',
+  );
+  await page.getByRole('button', { name: 'Guia da jornada', exact: true }).click();
+  await expectReadable(page, [
+    '.guide-intro strong',
+    '.guide-intro p',
+    '.chapter-art h2',
+    '.chapter-list strong',
+    '.step-list li p',
+    '.beginner-tip p',
+  ]);
+  await page.getByRole('button', { name: 'Líderes e adversários', exact: true }).click();
+  await expectReadable(page, [
+    '.leaders-banner h3',
+    '.leaders-banner p',
+    '.trainer-team strong',
+    '.trainer-team small',
+    '.trainer-tip p',
+  ]);
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});
+
+test('dark dialogs, encounters and mobile trainer editor use the same readable surfaces', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Ver detalhes de Bulbasaur', exact: true }).click();
+  await expectReadable(page, [
+    '.detail-hero h1',
+    '.pokemon-description',
+    '.stat strong',
+    '.stat > span',
+    '.primary-button',
+  ]);
+  await page.getByRole('tab', { name: 'Onde encontrar', exact: true }).click();
+  await expectReadable(page, [
+    '.wiki-encounter-name strong',
+    '.wiki-level',
+    '.wiki-chance',
+    '.wiki-period',
+    '.location-filter select',
+  ]);
+  await expect(page.locator('.modal-close')).toHaveCSS('background-color', 'rgb(38, 56, 49)');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Preferências', exact: true }).click();
+  await expectReadable(page, ['.setting-row strong', '.setting-row small', '.danger-button']);
+  await page.getByRole('button', { name: /Personalizar nome e avatar/ }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectReadable(page, [
+    '.trainer-editor h2',
+    '.trainer-preview strong',
+    '.trainer-name-label',
+    '.trainer-name-input',
+    '.trainer-name-hint',
+    '.trainer-avatar-tile > span',
+    '.trainer-storage-note',
+  ]);
+  await expect(page.locator('.trainer-avatar-tile img').first()).toHaveCSS('filter', 'none');
+  const radio = page.getByRole('radio', { name: 'Red', exact: true });
+  await radio.focus();
+  await page.keyboard.press('Space');
+  await expect(radio).toBeChecked();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  ).toBeTruthy();
+  await page.getByRole('button', { name: 'Cancelar', exact: true }).click();
+  await page.getByRole('button', { name: 'Ativar tema claro', exact: true }).click();
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
+});

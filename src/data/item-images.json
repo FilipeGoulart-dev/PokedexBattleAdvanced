@@ -1,0 +1,311 @@
+{
+  "repository": "https://github.com/PokeAPI/sprites",
+  "images": {
+    "Antidote": {
+      "file": "antidote.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/antidote.png"
+    },
+    "Awakening": {
+      "file": "awakening.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/awakening.png"
+    },
+    "Burn Heal": {
+      "file": "burn-heal.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/burn-heal.png"
+    },
+    "Calcium": {
+      "file": "calcium.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/calcium.png"
+    },
+    "Carbos": {
+      "file": "carbos.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/carbos.png"
+    },
+    "Elixir": {
+      "file": "elixir.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/elixir.png"
+    },
+    "Escape Rope": {
+      "file": "escape-rope.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/escape-rope.png"
+    },
+    "Ether": {
+      "file": "ether.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/ether.png"
+    },
+    "Fresh Water": {
+      "file": "fresh-water.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/fresh-water.png"
+    },
+    "Full Heal": {
+      "file": "full-heal.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/full-heal.png"
+    },
+    "Full Restore": {
+      "file": "full-restore.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/full-restore.png"
+    },
+    "Hp Up": {
+      "file": "hp-up.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/hp-up.png"
+    },
+    "Hyper Potion": {
+      "file": "hyper-potion.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/hyper-potion.png"
+    },
+    "Ice Heal": {
+      "file": "ice-heal.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/ice-heal.png"
+    },
+    "Iron": {
+      "file": "iron.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/iron.png"
+    },
+    "Lemonade": {
+      "file": "lemonade.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/lemonade.png"
+    },
+    "Max Elixir": {
+      "file": "max-elixir.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/max-elixir.png"
+    },
+    "Max Ether": {
+      "file": "max-ether.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/max-ether.png"
+    },
+    "Max Potion": {
+      "file": "max-potion.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/max-potion.png"
+    },
+    "Max Repel": {
+      "file": "max-repel.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/max-repel.png"
+    },
+    "Max Revive": {
+      "file": "max-revive.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/max-revive.png"
+    },
+    "Paralyze Heal": {
+      "file": "paralyze-heal.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/paralyze-heal.png"
+    },
+    "Potion": {
+      "file": "potion.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/potion.png"
+    },
+    "Pp Up": {
+      "file": "pp-up.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/pp-up.png"
+    },
+    "Protein": {
+      "file": "protein.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/protein.png"
+    },
+    "Rare Candy": {
+      "file": "rare-candy.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/rare-candy.png"
+    },
+    "Repel": {
+      "file": "repel.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/repel.png"
+    },
+    "Revive": {
+      "file": "revive.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/revive.png"
+    },
+    "Soda Pop": {
+      "file": "soda-pop.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/soda-pop.png"
+    },
+    "Super Potion": {
+      "file": "super-potion.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/super-potion.png"
+    },
+    "Super Repel": {
+      "file": "super-repel.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/super-repel.png"
+    },
+    "Great Ball": {
+      "file": "great-ball.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/great-ball.png"
+    },
+    "Master Ball": {
+      "file": "master-ball.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/master-ball.png"
+    },
+    "Poke Ball": {
+      "file": "poke-ball.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/poke-ball.png"
+    },
+    "Safari Ball": {
+      "file": "safari-ball.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/safari-ball.png"
+    },
+    "Ultra Ball": {
+      "file": "ultra-ball.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/ultra-ball.png"
+    },
+    "Dire Hit": {
+      "file": "dire-hit.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/dire-hit.png"
+    },
+    "Guard Spec": {
+      "file": "guard-spec.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/guard-spec.png"
+    },
+    "Poke Doll": {
+      "file": "poke-doll.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/poke-doll.png"
+    },
+    "X Accuracy": {
+      "file": "x-accuracy.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/x-accuracy.png"
+    },
+    "X Attack": {
+      "file": "x-attack.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/x-attack.png"
+    },
+    "X Defense": {
+      "file": "x-defense.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/x-defense.png"
+    },
+    "X Special": {
+      "file": "x-sp-atk.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/x-sp-atk.png"
+    },
+    "X Speed": {
+      "file": "x-speed.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/x-speed.png"
+    },
+    "Nugget": {
+      "file": "nugget.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/nugget.png"
+    },
+    "Bicycle": {
+      "file": "bicycle.png",
+      "kind": "sprite",
+      "sourcePath": "sprites/items/bicycle.png"
+    },
+    "Bike Voucher": {
+      "file": "bike-voucher.png",
+      "kind": "sprite",
+      "sourcePath": "sprites/items/bike-voucher.png"
+    },
+    "Coin Case": {
+      "file": "coin-case.png",
+      "kind": "sprite",
+      "sourcePath": "sprites/items/coin-case.png"
+    },
+    "Dome Fossil": {
+      "file": "dome-fossil.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/dome-fossil.png"
+    },
+    "Fire Stone": {
+      "file": "fire-stone.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/fire-stone.png"
+    },
+    "Helix Fossil": {
+      "file": "helix-fossil.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/helix-fossil.png"
+    },
+    "Leaf Stone": {
+      "file": "leaf-stone.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/leaf-stone.png"
+    },
+    "Oaks Parcel": {
+      "file": "oaks-parcel.png",
+      "kind": "sprite",
+      "sourcePath": "sprites/items/oaks-parcel.png"
+    },
+    "Old Amber": {
+      "file": "old-amber.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/old-amber.png"
+    },
+    "Poke Flute": {
+      "file": "poke-flute.png",
+      "kind": "sprite",
+      "sourcePath": "sprites/items/poke-flute.png"
+    },
+    "Pokedex": {
+      "file": "pokedex.png",
+      "kind": "artwork",
+      "source": "Imagem fornecida pelo usuário",
+      "originalFileName": "pngaaa.com-259210.png"
+    },
+    "Silph Scope": {
+      "file": "silph-scope.png",
+      "kind": "sprite",
+      "sourcePath": "sprites/items/silph-scope.png"
+    },
+    "Ss Ticket": {
+      "file": "ss-ticket.png",
+      "kind": "sprite",
+      "sourcePath": "sprites/items/ss-ticket.png"
+    },
+    "Thunder Stone": {
+      "file": "thunder-stone.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/thunder-stone.png"
+    },
+    "Town Map": {
+      "file": "town-map.png",
+      "kind": "sprite",
+      "sourcePath": "sprites/items/town-map.png"
+    },
+    "Water Stone": {
+      "file": "water-stone.png",
+      "kind": "artwork",
+      "sourcePath": "sprites/items/dream-world/water-stone.png"
+    }
+  }
+}

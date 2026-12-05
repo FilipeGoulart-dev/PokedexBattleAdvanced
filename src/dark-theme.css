@@ -1,0 +1,508 @@
+/* Dark palette is shared by every view; sprites keep their original colors. */
+:root {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #141e1d;
+  --panel: #1d2a27;
+  --text: #edf3ef;
+  --muted: #acbcb5;
+  --line: #3a5047;
+  --sidebar: #182420;
+  --orange: #f5b18e;
+  --soft-orange: #3b302a;
+  --green: #99c8ae;
+  --surface-raised: #263831;
+  --accent-text: #f5b18e;
+  --success-text: #add5b5;
+  --focus-ring: #ffc49e;
+  color: var(--text);
+  background: var(--bg);
+  scrollbar-color: #587267 var(--bg);
+}
+[data-theme='dark'] ::selection {
+  background: #a6ceb7;
+  color: #14251c;
+}
+[data-theme='dark'] :is(button, a, input, select, summary, [role='button']):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+[data-theme='dark'] :is(input:not([type='checkbox']):not([type='radio']), select) {
+  background-color: var(--bg);
+  color: var(--text);
+  border-color: var(--line);
+}
+[data-theme='dark'] :is(input, select)::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+[data-theme='dark'] :is(input[type='checkbox'], input[type='radio']) {
+  accent-color: var(--green);
+}
+[data-theme='dark'] select option {
+  color: var(--text);
+  background: var(--panel);
+}
+
+/* Text hierarchy: do not let light-theme olive text disappear on dark panels. */
+[data-theme='dark']
+  :is(
+    .brand-name,
+    .breadcrumb strong,
+    .hero h1,
+    .card-bottom h3,
+    .journey-card h3,
+    .map-preview-card h3,
+    .chapter-art h2,
+    .chapter-body h3,
+    .leaders-banner h3,
+    .chapter-list strong,
+    .destination-item strong,
+    .destination-panel h4,
+    .stat strong,
+    .detail-measure,
+    .settings-stats strong,
+    .tip-card h4,
+    .guide-intro h3,
+    .story-card h4,
+    .trainer-team strong,
+    .journey-next strong,
+    .collection-label strong,
+    .evolution-line strong
+  ) {
+  color: var(--text);
+}
+[data-theme='dark']
+  :is(
+    .brand-subtitle,
+    .sidebar-eyebrow,
+    .nav-link,
+    .sidebar-progress h4,
+    .sidebar-progress p,
+    .collection-label,
+    .sidebar-footer,
+    .sidebar-footer small,
+    .breadcrumb,
+    .edition-label,
+    .profile-text small,
+    .hero-kicker,
+    .hero-copy > p,
+    .hero-meta,
+    .hero-meta strong,
+    .hero-map-link,
+    .tag-number,
+    .tag-types,
+    .section-heading p,
+    .eyebrow,
+    .rail-eyebrow,
+    .journey-card > p,
+    .journey-progress-label,
+    .journey-progress-label strong,
+    .journey-next small,
+    .map-preview-card > p,
+    .tip-card p,
+    .data-note,
+    .empty-state,
+    .results-info,
+    .results-info strong,
+    .card-top,
+    .pokemon-number,
+    .caught-indicator,
+    .map-toolbar,
+    .map-legend,
+    .map-disclaimer,
+    .destination-panel > p,
+    .destination-item small,
+    .poi-list li,
+    .poi-list svg,
+    .pokemon-description,
+    .abilities span,
+    .stat > span,
+    .stat-total,
+    .source-note,
+    .detail-pagination button,
+    .guide-intro p,
+    .guide-intro > span,
+    .chapter-list small,
+    .chapter-art p,
+    .step-list li p,
+    .beginner-tip p,
+    .chapter-navigation button,
+    .trainer-level,
+    .trainer-overview .eyebrow,
+    .trainer-team small,
+    .trainer-tip p,
+    .story-card > p,
+    .rival-starters,
+    .leaders-banner p,
+    .leader-tabs button,
+    .setting-row small,
+    .sources-list li > span,
+    .about-modal > p,
+    .site-footer,
+    .site-footer button,
+    .map-encounter-values,
+    .map-more-records,
+    .map-reference-pois,
+    .trainer-avatar-tile > span,
+    .trainer-storage-note
+  ) {
+  color: var(--muted);
+}
+[data-theme='dark']
+  :is(
+    .hero h1 > span,
+    .hero-pokemon-tag strong,
+    .map-open-link,
+    .tip-card button,
+    .text-button,
+    .destination-heading,
+    .map-encounter-values b,
+    .map-source-link:hover,
+    .map-more-records:hover,
+    .wiki-original-link,
+    .sources-list a,
+    .trainer-name-error
+  ) {
+  color: var(--accent-text);
+}
+[data-theme='dark']
+  :is(
+    .icon-button,
+    .filter-button,
+    .type-select,
+    .sort-select,
+    .view-switch button,
+    .segmented button
+  ) {
+  color: var(--muted);
+}
+
+/* Surfaces and selection states. */
+[data-theme='dark'] .hero {
+  background:
+    radial-gradient(ellipse at 84% 30%, #5c4b333d, transparent 62%),
+    linear-gradient(120deg, #253b30, #2a3329);
+  border-color: var(--line);
+}
+[data-theme='dark'] .hero-ring {
+  opacity: 0.15;
+}
+[data-theme='dark'] .hero-pokemon-tag {
+  background: #1b2a24f2;
+  border-color: #526246;
+  box-shadow: 0 8px 24px #0003;
+}
+[data-theme='dark'] :is(.tag-icon, .tip-icon) {
+  background: #44392b;
+  color: #f0c28b;
+}
+[data-theme='dark'] :is(.sidebar-progress, .journey-card, .guide-intro) {
+  background: linear-gradient(125deg, #25392d, #203028);
+  border-color: var(--line);
+}
+[data-theme='dark'] :is(.tip-card, .beginner-tip) {
+  background: #302e24;
+  border-color: #514a35;
+}
+[data-theme='dark'] :is(.tip-card h4, .beginner-tip > span, .trainer-tip svg) {
+  color: #e5c891;
+}
+[data-theme='dark']
+  :is(.view-switch, .expanded-filters, .info-note, .trainer-tip, .step-list li > span) {
+  background: var(--surface-raised);
+  color: var(--muted);
+  border-color: var(--line);
+}
+[data-theme='dark'] :is(.view-switch button.active, .segmented button.active) {
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow: 0 2px 6px #0003;
+}
+[data-theme='dark']
+  :is(
+    .nav-link.active,
+    .chapter-list > button.active,
+    .destination-item.active,
+    .filter-button.active
+  ) {
+  background: var(--soft-orange);
+  color: var(--accent-text);
+  border-color: #a07458;
+}
+[data-theme='dark']
+  :is(
+    .nav-link.active > span,
+    .chapter-list > button.active strong,
+    .destination-item.active strong,
+    .leader-tabs button.active
+  ) {
+  color: var(--accent-text);
+}
+[data-theme='dark']
+  :is(
+    .chapter-number,
+    .chapter-list .chapter-number,
+    .reference-chip,
+    .section-heading h2 > span,
+    .mini-tag,
+    .leader-tabs button > span
+  ) {
+  background: var(--surface-raised);
+  color: var(--success-text);
+  border-color: var(--line);
+}
+[data-theme='dark'] :is(.nav-count, .chapter-list > button.active .chapter-number) {
+  background: #513c2e;
+  color: #ffd1b4;
+  border-color: #916b4c;
+}
+[data-theme='dark']
+  :is(
+    .chapter-list > button.completed .chapter-number,
+    .complete-chapter.done,
+    .caught-indicator.is-caught
+  ) {
+  background: #294233;
+  color: #b9dfb8;
+  border-color: #638465;
+}
+[data-theme='dark'] :is(.progress-track, .guide-intro .progress-track) {
+  background: #42594a;
+}
+[data-theme='dark']
+  :is(.journey-next, .mini-map, .chapter-list > button, .empty-state, .beginner-tip) {
+  border-color: var(--line);
+}
+[data-theme='dark'] .chapter-art,
+[data-theme='dark'] .leaders-banner {
+  background: linear-gradient(120deg, #2b3a2e, #393528);
+  border-color: var(--line);
+}
+[data-theme='dark'] :is(.chapter-art .eyebrow, .trainer-level) {
+  color: #d3c29e;
+}
+[data-theme='dark'] .chapter-trainer {
+  opacity: 1;
+}
+[data-theme='dark']
+  :is(.pokemon-card, .trainer-card, .map-main, .destination-panel, .chapter-content) {
+  box-shadow: 0 4px 18px #00000012;
+}
+[data-theme='dark'] .pokemon-card:hover {
+  border-color: #749880;
+}
+[data-theme='dark'] .favorite-button {
+  color: #b7c7bd;
+}
+[data-theme='dark'] :is(.favorite-button.is-favorite, .favorite-active) {
+  color: #ffb8a6;
+  background: #49342f;
+}
+[data-theme='dark'] .type-badge {
+  color: color-mix(in srgb, var(--type-color) 40%, #fff);
+  background: color-mix(in srgb, var(--type-color) 17%, var(--panel));
+}
+[data-theme='dark'] .detail-hero > .eyebrow {
+  color: color-mix(in srgb, var(--poke-color) 35%, #fff);
+}
+[data-theme='dark'] .evolution-line > .current {
+  background: var(--surface-raised);
+  border-color: #77977b;
+}
+[data-theme='dark'] .evolution-line {
+  color: var(--muted);
+}
+[data-theme='dark'] :is(.primary-button, .dark-button, .rail-button, .complete-chapter) {
+  background: var(--green);
+  color: #14271d;
+  border-color: transparent;
+}
+[data-theme='dark'] :is(.primary-button, .dark-button, .rail-button, .complete-chapter):hover {
+  background: #b9ddc5;
+  color: #14271d;
+}
+[data-theme='dark'] .primary-button.captured {
+  background: #bdd69e;
+  color: #1c2b13;
+}
+[data-theme='dark'] :is(.secondary-button, .load-more) {
+  color: var(--text);
+  background: var(--surface-raised);
+  border-color: var(--line);
+}
+[data-theme='dark']
+  :is(
+    .icon-button,
+    .nav-link:not(.active),
+    .trainer-profile-button,
+    .secondary-button,
+    .filter-button:not(.active),
+    .map-zoom button
+  ):hover {
+  background: var(--surface-raised);
+  color: var(--text);
+}
+[data-theme='dark'] .danger-button {
+  color: #ffb3a4;
+  border-color: #784e45;
+  background: #352825;
+}
+[data-theme='dark'] .danger-button:hover {
+  background: #49312c;
+}
+
+/* Fiches, encounters, dialogs and trainer customization. */
+[data-theme='dark'] .modal-backdrop {
+  background: #070f0de0;
+}
+[data-theme='dark'] .modal {
+  box-shadow: 0 25px 90px #0008;
+  border-color: #52695b;
+}
+[data-theme='dark'] .modal-close {
+  color: var(--text);
+  background: var(--surface-raised);
+}
+[data-theme='dark'] .profile-avatar {
+  background: var(--surface-raised);
+  border-color: #49634f;
+}
+[data-theme='dark']
+  :is(
+    .trainer-avatar-option.selected .trainer-avatar-tile,
+    .trainer-avatar-option:hover .trainer-avatar-tile,
+    .map-encounter:hover
+  ) {
+  border-color: var(--accent-text);
+}
+[data-theme='dark'] .trainer-avatar-option.selected .trainer-avatar-tile {
+  background: #3b302a;
+  box-shadow: inset 0 0 0 1px var(--accent-text);
+}
+[data-theme='dark'] .trainer-avatar-option.selected .trainer-avatar-tile > span {
+  color: var(--text);
+}
+[data-theme='dark'] .trainer-avatar-check {
+  color: var(--accent-text);
+}
+[data-theme='dark'] .trainer-avatar-option input:focus-visible + .trainer-avatar-tile {
+  outline-color: var(--focus-ring);
+}
+[data-theme='dark'] .wiki-period {
+  background: #3f3626;
+  color: #f3d29c;
+}
+[data-theme='dark'] .wiki-period.period-noite {
+  background: #353347;
+  color: #d4c6f1;
+}
+[data-theme='dark'] .wiki-period.period-sempre {
+  background: #293f31;
+  color: #bce0b2;
+}
+[data-theme='dark'] .wiki-chance {
+  color: #bce0b2;
+}
+[data-theme='dark'] .wiki-pin {
+  color: #b9d4bc;
+  background: #293f31;
+}
+[data-theme='dark'] .toast {
+  color: #e7f3e9;
+  background: #304e3b;
+  border: 1px solid #72917d;
+  box-shadow: 0 6px 24px #0005;
+}
+
+/* The map uses a night palette, not a filter that recolors its text or sprites. */
+[data-theme='dark'] .kanto-svg {
+  --map-water: #203e40;
+  --map-land: #3b5542;
+  --map-shore: #6c7752;
+  --map-island: #425d48;
+  --map-forest: #273f30;
+  --map-safari: #2c4931;
+  --map-tree: #638c66;
+  --map-tree-light: #789c71;
+  --map-mountain: #67684f;
+  --map-mountain-edge: #8a896a;
+  --map-road: #aeb286;
+  --map-road-dashes: #57624a;
+  --map-sea-route: #89b4b0;
+  --map-label: #1c3028;
+  --map-label-text: #e3eddc;
+  --map-active-label: #f5b18e;
+  --map-active-text: #17271f;
+  --map-active: #aa5037;
+  --map-city: #c9caa6;
+  --map-poi: #79998b;
+  --map-route: #233b2e;
+  --map-route-water: #234344;
+  --map-route-text: #edf1cd;
+  --map-route-border: #a8b486;
+  --map-compass: #bfd8cc;
+  --map-ocean-text: #aed0c9;
+}
+[data-theme='dark'] .map-canvas {
+  background: #203e40;
+}
+[data-theme='dark'] .isometric {
+  background: linear-gradient(140deg, #23382d, #1b3436);
+}
+[data-theme='dark'] .isometric .map-transform {
+  box-shadow:
+    7px 12px 0 #253e32,
+    10px 17px 0 #172c24,
+    14px 23px 22px #0006;
+}
+[data-theme='dark'] :is(.map-corner, .mini-map > span) {
+  background: #182b25ed;
+  color: #cfdfd1;
+}
+[data-theme='dark'] .mini-map:after {
+  box-shadow: inset 0 0 30px #142c2233;
+}
+[data-theme='dark'] .map-zoom button {
+  color: var(--text);
+}
+[data-theme='dark'] :is(.map-town:hover, .map-town:focus-visible) > :is(.city-marker, .route-dot) {
+  fill: #aa5037;
+  stroke: #fff0da;
+}
+[data-theme='dark']
+  :is(
+    .sidebar-progress > button,
+    .sidebar-bottom > button,
+    .sidebar-actions > button,
+    .results-line,
+    .hero-pokemon-tag div > span,
+    .main-footer,
+    .main-footer button,
+    .rival-starters small
+  ) {
+  color: var(--muted);
+}
+[data-theme='dark'] :is(.results-line strong, .guide-intro strong) {
+  color: var(--text);
+}
+[data-theme='dark'] :is(.round-icon, .fire-medallion) {
+  color: #f0c28b;
+  background: #44392b;
+}
+[data-theme='dark'] .mini-map {
+  background: #203e40;
+}
+[data-theme='dark'] .map-legend .legend-route-number {
+  color: #edf1cd;
+  background: #233b2e;
+  border-color: #a8b486;
+}
+[data-theme='dark'] .search-box input {
+  background: transparent;
+}
+[data-theme='dark'] .search-box input:not([type='checkbox']):not([type='radio']) {
+  background-color: transparent;
+}
