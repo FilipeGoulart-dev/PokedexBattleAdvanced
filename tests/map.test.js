@@ -20,7 +20,7 @@ const index = buildMapIndex(data, pokemon, mapNodes);
 test('map covers 25 numbered routes and keeps every Markdown encounter exactly once', () => {
   assert.equal(new Set(mapNodes.map((n) => n.id)).size, mapNodes.length);
   assert.equal(mapNodes.filter((n) => n.kind === 'route').length, 25);
-  assert.equal(index.areaCount, 134);
+  assert.equal(index.areaCount, 132);
   assert.equal(index.recordCount, 1016);
   assert.equal(index.groups.length, 47);
   for (const p of pokemon) {
@@ -44,6 +44,8 @@ test('source subareas group with their numbered routes and original names remain
     ['route_25_cove', 'route-25'],
     ['Rota 6 (lagoa)', 'route-6'],
     ['Floresta Viridiana', 'forest'],
+    ['Parte interna da Floresta de Viridian', 'forest'],
+    ['Arredores da Floresta de Viridian', 'forest'],
     ['Zona Safari Norte', 'safari'],
     ['Torre Pokémon 3F', 'tower'],
   ])

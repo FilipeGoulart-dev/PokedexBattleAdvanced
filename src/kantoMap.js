@@ -39,7 +39,12 @@ export function mapNodeForArea(name) {
   const route = normalized.match(/\b(?:rota|route) (\d+)\b/);
   if (route && Number(route[1]) >= 1 && Number(route[1]) <= 25) return `route-${Number(route[1])}`;
   if (aliases.has(normalized)) return aliases.get(normalized);
-  if (/^floresta viridian/.test(normalized)) return 'forest';
+  if (
+    /^floresta viridian/.test(normalized) ||
+    normalized === 'parte interna da floresta de viridian' ||
+    normalized === 'arredores da floresta de viridian'
+  )
+    return 'forest';
   if (normalized.includes('safari')) return 'safari';
   if (normalized.startsWith('monte lua')) return 'moon';
   if (normalized.startsWith('torre pokemon')) return 'tower';
