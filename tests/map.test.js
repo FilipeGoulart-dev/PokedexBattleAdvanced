@@ -1,0 +1,111 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { parseLocationsMarkdown } from '../src/parseLocationsMarkdown.js';
+import { mapNodes } from '../src/data/kanto-map.js';
+import {
+  buildMapIndex,
+  mapNodeForArea,
+  filterMapRecords,
+  searchMapGroups,
+} from '../src/kantoMap.js';
+
+const pokemon = JSON.parse(readFileSync(new URL('../src/data/pokemon.json', import.meta.url)));
+const data = parseLocationsMarkdown(
+  readFileSync(new URL('../src/data/pba_localizacoes_pokemon.md', import.meta.url), 'utf8'),
+  pokemon,
+);
+const index = buildMapIndex(data, pokemon, mapNodes);
+
+test('map covers 25 numbered routes and keeps every Markdown encounter exactly once', () => {
+  assert.equal(new Set(mapNodes.map((n) => n.id)).size, mapNodes.length);
+  assert.equal(mapNodes.filter((n) => n.kind === 'route').length, 25);
+  assert.equal(index.areaCount, 134);
+  assert.equal(index.recordCount, 1016);
+  assert.equal(index.groups.length, 47);
+  for (const p of pokemon) {
+    const actual = index.groups
+      .flatMap((g) => g.records)
+      .filter((e) => e.pokemonId === p.id)
+      .map(({ pokemonId, pokemonName, ...record }) => record);
+    const sort = (rows) => rows.map((row) => JSON.stringify(row)).sort();
+    assert.deepEqual(sort(actual), sort(data.species[p.id].encounters), p.name);
+  }
+  assert.ok(
+    index.groups.every((g) => !('pokemon' in g)),
+    'No hardcoded reference-game Pokémon claims',
+  );
+  assert.ok(index.groups.flatMap((g) => g.records).every((e) => e.pokemonId <= 151));
+});
+
+test('source subareas group with their numbered routes and original names remain untouched', () => {
+  for (const [name, id] of [
+    ['route_24_water', 'route-24'],
+    ['route_25_cove', 'route-25'],
+    ['Rota 6 (lagoa)', 'route-6'],
+    ['Floresta Viridiana', 'forest'],
+    ['Zona Safari Norte', 'safari'],
+    ['Torre Pokémon 3F', 'tower'],
+  ])
+    assert.equal(mapNodeForArea(name), id);
+  assert.ok(
+    index.groups.find((g) => g.id === 'route-24').areas.some((a) => a.name === 'route_24_water'),
+  );
+  assert.equal(mapNodeForArea('Rota 26'), 'unmapped');
+  assert.equal(mapNodeForArea('Local futuro ainda não posicionado'), 'unmapped');
+});
+
+test('ambiguous locations retain all records without invented map coordinates', () => {
+  const group = index.groups.find((g) => g.id === 'unmapped');
+  assert.equal(group.x, undefined);
+  assert.equal(group.y, undefined);
+  assert.ok(group.areas.some((a) => a.name === 'Nadadores de lagoa'));
+  for (const area of group.areas) assert.equal(mapNodeForArea(area.name), 'unmapped');
+  assert.ok(
+    searchMapGroups(index.groups, { query: 'Nadadores de lagoa' }).some((g) => g.id === 'unmapped'),
+  );
+});
+
+test('map search composes name, number, layer, area and time filters', () => {
+  assert.deepEqual(
+    searchMapGroups(index.groups, { query: 'Bulbasaur' }).map((g) => g.id),
+    ['forest'],
+  );
+  assert.deepEqual(
+    searchMapGroups(index.groups, { query: '#001' }).map((g) => g.id),
+    ['forest'],
+  );
+  assert.equal(searchMapGroups(index.groups, { query: 'Bulbasaur', period: 'dia' }).length, 0);
+  assert.equal(searchMapGroups(index.groups, { query: 'Bulbasaur', period: 'noite' }).length, 1);
+  assert.equal(searchMapGroups(index.groups, { layer: 'routes' }).length, 25);
+  assert.ok(searchMapGroups(index.groups, { layer: 'cities' }).every((g) => g.kind === 'city'));
+  assert.ok(
+    searchMapGroups(index.groups, { layer: 'points' }).every(
+      (g) => !['city', 'route'].includes(g.kind),
+    ),
+  );
+  const forest = index.groups.find((g) => g.id === 'forest');
+  const rows = filterMapRecords(forest.records, {
+    query: 'Bulbasaur',
+    period: 'noite',
+    area: 'Floresta Viridiana',
+  });
+  assert.equal(rows.length, 1);
+  assert.deepEqual([rows[0].min, rows[0].max, rows[0].chance], [4, 6, 0.09]);
+  const pikachu = index.groups.flatMap((g) => g.records).filter((e) => e.pokemonId === 25);
+  assert.equal(filterMapRecords(pikachu, { period: 'dia' }).length, 3);
+  assert.equal(filterMapRecords(pikachu, { period: 'noite' }).length, 2);
+  assert.equal(
+    filterMapRecords(pikachu, { period: 'noite' }).find((e) => e.period === 'sempre').chance,
+    27.99,
+  );
+});
+
+test('destinations without source records never get inferred catches', () => {
+  assert.deepEqual(index.groups.find((g) => g.id === 'indigo').records, []);
+  assert.equal(
+    index.groups.flatMap((g) => g.records).filter((e) => e.pokemonId === 2 || e.pokemonId === 150)
+      .length,
+    0,
+  );
+});

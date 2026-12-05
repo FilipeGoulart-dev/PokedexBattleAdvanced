@@ -1,0 +1,6 @@
+# Preserve the supplied location data exactly as received.
+src/data/pba_localizacoes_pokemon.md
+
+# Preserve retained source rows in the first-generation item and move guides.
+src/data/pba_itens_pokemon.md
+src/data/pba_golpes_pokemon.md

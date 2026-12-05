@@ -1,0 +1,143 @@
+import { test, expect } from '@playwright/test';
+
+test('sidebar opens move catalogue with English names, Portuguese data and shared type badges', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Golpes', exact: true }).click();
+  await expect(page).toHaveURL(/#moves$/);
+  await expect(page.locator('.catalogue-results')).toContainText('155 golpes encontrados');
+  await expect(page.locator('.move-card')).toHaveCount(24);
+  await page.getByRole('button', { name: 'Mostrar mais golpes', exact: true }).click();
+  await expect(page.locator('.move-card')).toHaveCount(48);
+  await page.getByLabel('Buscar golpes').fill('TM24');
+  await expect(page.locator('.move-card')).toHaveCount(1);
+  await expect(page.locator('.move-card h2')).toHaveText('Thunderbolt');
+  await expect(page.locator('.move-card .reference-portuguese-name')).toHaveText('Trovão');
+  await expect(page.locator('.move-card .type-badge')).toHaveClass(/type-electric/);
+  await expect(page.locator('.move-card .type-badge')).toHaveText('Elétrico');
+  await expect(page.locator('.move-attributes')).toContainText('TM24');
+  await page.getByLabel('Buscar golpes').fill('trovão');
+  await expect(page.locator('.move-card h2').filter({ hasText: /^Thunder$/ })).toHaveCount(1);
+  await expect(page.locator('.move-card h2').filter({ hasText: /^Thunderbolt$/ })).toHaveCount(1);
+  await page.getByLabel('Tipo do golpe').selectOption('Fire');
+  await expect(page.locator('.catalogue-empty')).toContainText('Nenhum resultado encontrado');
+  await page.locator('.catalogue-empty').getByRole('button', { name: 'Limpar filtros' }).click();
+  await page.getByRole('button', { name: 'Status', exact: true }).click();
+  await page.getByLabel('Com TM indicada').check();
+  await expect(page.locator('.move-card .move-category').first()).toHaveText('Status');
+  await expect(page.locator('.move-card .move-tm-value').first()).toContainText('TM');
+});
+
+test('later-generation moves are removed and original move descriptions are retained', async ({
+  page,
+}) => {
+  await page.goto('/#moves');
+  await page.getByLabel('Buscar golpes').fill('Curse');
+  await expect(page.locator('.catalogue-empty')).toBeVisible();
+  await page.getByLabel('Tipo do golpe').selectOption('all');
+  await page.getByLabel('Buscar golpes').fill('Agility');
+  await expect(page.locator('.move-card h2')).toHaveText('Agility');
+  await expect(page.locator('.move-attributes dd').nth(1)).toHaveText('—');
+  await page.getByLabel('Buscar golpes').fill('Growth');
+  await expect(page.locator('.reference-description')).toHaveText(
+    'Descrição não informada no guia.',
+  );
+  await page.reload();
+  await expect(page.locator('.moves-page')).toBeVisible();
+});
+
+test('items use English headings, Portuguese subtitles, local artwork, price and acquisition', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Itens', exact: true }).click();
+  await expect(page.locator('.catalogue-results')).toContainText('78 itens encontrados');
+  await page.getByLabel('Buscar itens').fill('Antídoto');
+  await expect(page.locator('.item-card')).toHaveCount(1);
+  await expect(page.locator('.item-card h2')).toHaveText('Antidote');
+  await expect(page.locator('.reference-portuguese-name')).toHaveText('Antídoto');
+  await expect(page.locator('.reference-description')).toContainText(
+    'Cura um Pokémon de envenenamento',
+  );
+  await expect(page.locator('.item-art img')).toHaveAttribute('src', '/items/antidote.png');
+  await expect
+    .poll(() => page.locator('.item-art img').evaluate((image) => image.naturalHeight))
+    .toBeGreaterThan(30);
+  await expect(page.locator('.item-price')).toContainText('100');
+  await page.getByText('Como obter', { exact: true }).click();
+  await expect(page.locator('.item-obtain p')).toContainText('Celadon 2º andar itens');
+  await page.getByLabel('Buscar itens').fill('master ball');
+  await expect(page.locator('.item-card h2')).toHaveText('Master Ball');
+  await expect(page.locator('.item-price')).toContainText('0');
+  await page.getByText('Como obter', { exact: true }).click();
+  await expect(page.locator('.item-obtain p')).toHaveText('Não vendida em lojas.');
+  await expect(page.locator('.item-card')).not.toContainText('gratuito');
+});
+
+test('only first-generation TM slots and moves remain, and removed items cannot be searched', async ({
+  page,
+}) => {
+  await page.goto('/#items');
+  await page.getByLabel('Categoria do item').selectOption('MTs (Máquinas Técnicas)');
+  await expect(page.locator('.catalogue-results')).toContainText('17 itens encontrados');
+  await page.getByLabel('Buscar itens').fill('Flamethrower');
+  await expect(page.locator('.item-card h2')).toHaveText('TM35');
+  await expect(page.locator('.item-taught-move strong')).toHaveText('Flamethrower');
+  await expect(page.locator('.item-art img')).toHaveAttribute('src', '/items/tm-fire.png');
+  await page.getByLabel('Buscar itens').fill('TM48');
+  await expect(page.locator('.catalogue-empty')).toBeVisible();
+  await page.getByRole('button', { name: 'Limpar filtros', exact: true }).first().click();
+  await page.getByLabel('Buscar itens').fill('Pokedex');
+  await expect(page.locator('.item-card h2')).toHaveText('Pokédex');
+  await expect(page.locator('.item-art img')).toHaveAttribute('src', '/items/pokedex.png');
+  await expect
+    .poll(() => page.locator('.item-art img').evaluate((image) => image.naturalWidth))
+    .toBeGreaterThan(0);
+  await expect(page.locator('.item-art-missing')).toHaveCount(0);
+  for (const query of ['Flashlight', 'Leftovers', 'Premier Ball', 'Oran Berry', 'TM80']) {
+    await page.getByLabel('Buscar itens').fill(query);
+    await expect(page.locator('.catalogue-empty')).toBeVisible();
+  }
+});
+
+test('catalogues work offline from external hosts, and remain usable on mobile in dark mode', async ({
+  page,
+}) => {
+  const external = [];
+  await page.route('**/*', (route) => {
+    const url = new URL(route.request().url());
+    if (!['localhost', '127.0.0.1'].includes(url.hostname)) {
+      external.push(url.href);
+      return route.abort();
+    }
+    return route.continue();
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await page.goto('/#items');
+  await page.getByLabel('Buscar itens').fill('poção');
+  await expect(page.locator('.item-card').first()).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  ).toBeTruthy();
+  await page.getByRole('button', { name: 'Abrir menu', exact: true }).click();
+  await page.locator('.sidebar').getByRole('button', { name: 'Golpes', exact: true }).click();
+  await page.getByLabel('Tipo do golpe').selectOption('Fire');
+  await expect(page.locator('.catalogue-results')).toContainText('5 golpes encontrados');
+  await expect(page.locator('.move-card .type-badge').first()).toHaveText('Fogo');
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  ).toBeTruthy();
+  expect(external).toEqual([]);
+});
+
+test('unexpected item image failures do not leave broken images', async ({ page }) => {
+  await page.route('**/items/antidote.png', (route) => route.abort());
+  await page.goto('/#items');
+  await page.getByLabel('Buscar itens').fill('antidote');
+  await expect(page.locator('.item-art-missing')).toContainText('Sem imagem');
+  await expect(page.locator('.item-art img')).toHaveCount(0);
+  await expect(page.locator('.reference-description')).toContainText('envenenamento');
+});

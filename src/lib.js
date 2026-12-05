@@ -1,0 +1,75 @@
+export const typeNames = {
+  Grass: 'Planta',
+  Poison: 'Veneno',
+  Fire: 'Fogo',
+  Flying: 'Voador',
+  Water: 'Água',
+  Bug: 'Inseto',
+  Normal: 'Normal',
+  Electric: 'Elétrico',
+  Ground: 'Terra',
+  Fairy: 'Fada',
+  Fighting: 'Lutador',
+  Psychic: 'Psíquico',
+  Rock: 'Pedra',
+  Ice: 'Gelo',
+  Ghost: 'Fantasma',
+  Dragon: 'Dragão',
+  Steel: 'Aço',
+  Dark: 'Sombrio',
+};
+export const typeColors = {
+  Grass: '#76a877',
+  Poison: '#a47ab5',
+  Fire: '#e88a5f',
+  Flying: '#939fc9',
+  Water: '#77a8d0',
+  Bug: '#a3ae64',
+  Normal: '#aaa494',
+  Electric: '#d9b748',
+  Ground: '#c49b70',
+  Fighting: '#bb7865',
+  Psychic: '#cd84a3',
+  Rock: '#aaa17d',
+  Ice: '#7bbab8',
+  Ghost: '#9082b5',
+  Dragon: '#797bb4',
+  Steel: '#8b9da5',
+  Dark: '#887e72',
+};
+export const pad = (id) => String(id).padStart(3, '0');
+export const descriptions = {
+  1: 'A semente em suas costas cresce junto com ele. Um parceiro equilibrado para os primeiros desafios de Kanto.',
+  4: 'A chama na ponta de sua cauda indica sua vitalidade. Evolui em um dos Pokémon mais emblemáticos de Kanto.',
+  6: 'Sobrevoa o céu em busca de adversários fortes. Apesar da aparência, em FireRed/LeafGreen é do tipo Fogo e Voador.',
+  7: 'Protege-se dentro de seu casco e ataca com jatos de água. Uma boa escolha para atravessar cavernas e enfrentar Pokémon de Pedra.',
+  25: 'Armazena eletricidade nas bochechas. Pode ser encontrado na Floresta de Viridian, mas é um encontro raro.',
+  133: 'Sua evolução se adapta a diferentes condições. Em Kanto, Water Stone, Thunder Stone e Fire Stone oferecem três caminhos.',
+  150: 'Um Pokémon criado a partir de pesquisas genéticas, com notável poder psíquico.',
+  151: 'Um Pokémon mítico de Kanto, conhecido por sua grande versatilidade de golpes.',
+};
+export function filterPokemon(
+  data,
+  { search = '', type = 'all', status = 'all', caught = [], favorites = [], sort = 'number' },
+) {
+  const q = search.toLowerCase().trim().replace('#', '');
+  const list = data.filter(
+    (p) =>
+      (!q || p.name.toLowerCase().includes(q) || pad(p.id).includes(q)) &&
+      (type === 'all' || p.types.includes(type)) &&
+      (status === 'all' ||
+        (status === 'caught'
+          ? caught.includes(p.id)
+          : status === 'missing'
+            ? !caught.includes(p.id)
+            : favorites.includes(p.id))),
+  );
+  return [...list].sort((a, b) =>
+    sort === 'name'
+      ? a.name.localeCompare(b.name)
+      : sort === 'total'
+        ? Object.values(b.stats).reduce((a, b) => a + b, 0) -
+          Object.values(a.stats).reduce((a, b) => a + b, 0)
+        : a.id - b.id,
+  );
+}
