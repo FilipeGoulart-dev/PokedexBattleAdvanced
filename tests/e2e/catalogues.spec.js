@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pokeatlas-onboarded', 'true'));
+});
+
 test('sidebar opens move catalogue with English names, Portuguese data and shared type badges', async ({
   page,
 }) => {

@@ -1,4 +1,9 @@
 import { test, expect } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pokeatlas-onboarded', 'true'));
+});
+
 test('search, details, captures and favorites persist', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -41,8 +46,15 @@ test('151 local animations and static sprites resolve', async ({ page, request }
     expect((await request.get(`/sprites/${id}.png`)).status()).toBe(200);
   }
 });
-test('map modes, destinations and related guide', async ({ page }) => {
+test('map modes, destinations and related guide', async ({ page, request }) => {
+  expect((await request.get('/art/kanto-map.png')).status()).toBe(200);
   await page.goto('/#map');
+  await expect(page.locator('.map-main .kanto-svg image')).toHaveAttribute(
+    'href',
+    '/art/kanto-map.png',
+  );
+  await expect(page.locator('.map-main .city-plaque').first()).toContainText('CIDADE');
+  await expect(page.locator('.map-main .route-marker').first()).toContainText('ROTA');
   await page.getByRole('button', { name: 'Visão 3D' }).click();
   await expect(page.locator('.map-canvas')).toHaveClass(/isometric/);
   await page

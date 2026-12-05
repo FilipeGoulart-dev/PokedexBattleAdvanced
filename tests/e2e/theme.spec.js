@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pokeatlas-onboarded', 'true'));
+});
+
 // Resolve CSS Color 4 (color-mix included) through canvas, then composite surfaces.
 async function expectReadable(page, selectors) {
   const measurements = await page.evaluate((selectors) => {

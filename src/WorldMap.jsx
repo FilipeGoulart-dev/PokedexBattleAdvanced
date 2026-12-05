@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   MapPin,
   Plus,
@@ -54,6 +54,7 @@ export default function WorldMap({ onGuide, onPokemon }) {
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [drag, setDrag] = useState(null);
+  const dragMoved = useRef(false);
   const [query, setQuery] = useState('');
   const [layer, setLayer] = useState('all');
   const [period, setPeriod] = useState('all');
@@ -61,11 +62,17 @@ export default function WorldMap({ onGuide, onPokemon }) {
   const [limit, setLimit] = useState(6);
   const results = searchMapGroups(region.groups, { query, layer, period });
   const town = region.groups.find((t) => t.id === selected);
-  const nameMatches = normalizeMapText(`${town.name} ${town.pt}`).includes(normalizeMapText(query));
+  const nameMatches = normalizeMapText(
+    `${town.name} ${town.pt} ${(town.plaque || []).join(' ')}`,
+  ).includes(normalizeMapText(query));
   const records = filterMapRecords(town.records, { period, area, query: nameMatches ? '' : query });
   const speciesCount = new Set(records.map((e) => e.pokemonId)).size;
 
   function selectDestination(id) {
+    if (dragMoved.current) {
+      dragMoved.current = false;
+      return;
+    }
     setSelected(id);
     setArea('all');
     setLimit(6);
@@ -178,21 +185,38 @@ export default function WorldMap({ onGuide, onPokemon }) {
             <span className="map-drag-hint">Arraste para explorar</span>
           </div>
           <div
-            className={`map-canvas ${mode === '3d' ? 'isometric' : ''} ${drag ? 'dragging' : ''}`}
+            className={`map-canvas ${mode === '3d' ? 'isometric' : ''} ${drag?.captured ? 'dragging' : ''}`}
             onPointerDown={(e) => {
-              if (e.button !== 0 || e.target.closest('[role="button"],button')) return;
-              e.currentTarget.setPointerCapture(e.pointerId);
-              setDrag({ x: e.clientX, y: e.clientY, pan });
+              if (e.button !== 0 || e.target.closest('button')) return;
+              dragMoved.current = false;
+              setDrag({ x: e.clientX, y: e.clientY, pan, captured: false });
             }}
             onPointerMove={(e) => {
-              if (drag)
+              if (!drag) return;
+              const dx = e.clientX - drag.x;
+              const dy = e.clientY - drag.y;
+              if (!drag.captured && Math.hypot(dx, dy) > 4) {
+                dragMoved.current = true;
+                e.currentTarget.setPointerCapture(e.pointerId);
+                setDrag((d) => (d ? { ...d, captured: true } : null));
+              }
+              if (drag.captured || Math.hypot(dx, dy) > 4) {
                 setPan({
-                  x: Math.max(-450, Math.min(450, drag.pan.x + e.clientX - drag.x)),
-                  y: Math.max(-450, Math.min(450, drag.pan.y + e.clientY - drag.y)),
+                  x: Math.max(-520, Math.min(520, drag.pan.x + dx)),
+                  y: Math.max(-520, Math.min(520, drag.pan.y + dy)),
                 });
+              }
             }}
-            onPointerUp={() => setDrag(null)}
-            onPointerCancel={() => setDrag(null)}
+            onPointerUp={() => {
+              setDrag(null);
+              setTimeout(() => {
+                dragMoved.current = false;
+              }, 0);
+            }}
+            onPointerCancel={() => {
+              setDrag(null);
+              dragMoved.current = false;
+            }}
           >
             <div
               className="map-transform"
@@ -209,20 +233,20 @@ export default function WorldMap({ onGuide, onPokemon }) {
             )}
             <span className="map-corner">
               <span className="live-dot" /> KANTO ·{' '}
-              {mode === '3d' ? 'PROJEÇÃO ISOMÉTRICA' : 'VISTA SUPERIOR'}
+              {mode === '3d' ? 'PROJEÇÃO 3D' : 'MAPA ISOMÉTRICO'}
             </span>
             <div className="map-zoom">
               <button
                 aria-label="Aproximar mapa"
-                disabled={zoom >= 1.7}
-                onClick={() => setZoom((z) => Math.min(1.7, z + 0.15))}
+                disabled={zoom >= 2.2}
+                onClick={() => setZoom((z) => Math.min(2.2, +(z + 0.15).toFixed(2)))}
               >
                 <Plus size={17} />
               </button>
               <button
                 aria-label="Afastar mapa"
                 disabled={zoom <= 0.7}
-                onClick={() => setZoom((z) => Math.max(0.7, z - 0.15))}
+                onClick={() => setZoom((z) => Math.max(0.7, +(z - 0.15).toFixed(2)))}
               >
                 <Minus size={17} />
               </button>
@@ -243,8 +267,8 @@ export default function WorldMap({ onGuide, onPokemon }) {
             </span>
           </div>
           <p className="map-disclaimer">
-            Mapa esquemático, sem escala. As posições são ilustrativas: o Markdown fornece
-            encontros, não coordenadas. A visão 3D é uma projeção isométrica.
+            Mapa isométrico ilustrado, sem escala. Clique nas plaquinhas para consultar os encontros
+            registrados no Markdown da PBA Wiki.
           </p>
         </div>
         <aside className="destination-panel" aria-label="Detalhes do destino">

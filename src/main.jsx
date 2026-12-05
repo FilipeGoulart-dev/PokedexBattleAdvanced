@@ -48,15 +48,19 @@ import { defenseMatchups } from './typeChart';
 import PokemonLocations from './PokemonLocations';
 import wikiLocations from './data/pba-locations.js';
 import TrainerProfileEditor from './TrainerProfileEditor.jsx';
+import WelcomeOnboarding from './WelcomeOnboarding.jsx';
 import {
   resolveTrainerProfile,
   trainerAvatarPath,
   DEFAULT_TRAINER_NAME,
   DEFAULT_TRAINER_AVATAR,
+  hasCompletedOnboarding,
+  markOnboardingCompleted,
 } from './trainerProfile.js';
 import TypeBadge from './TypeBadge.jsx';
 import { MovesPage, ItemsPage } from './ReferenceCatalogues.jsx';
-import { Swords, Backpack } from 'lucide-react';
+import { BreedingSimulatorPage } from './BreedingSimulator.jsx';
+import { Swords, Backpack, Egg } from 'lucide-react';
 import './styles.css';
 import './dark-theme.css';
 
@@ -581,7 +585,16 @@ function Guide({ progress, setProgress, chapter, setChapter, onPokemon, onLeader
 function App() {
   const initialPage = () => {
     const p = window.location.hash.slice(1);
-    return ['pokedex', 'map', 'guide', 'leaders', 'favorites', 'moves', 'items'].includes(p)
+    return [
+      'pokedex',
+      'map',
+      'guide',
+      'leaders',
+      'favorites',
+      'moves',
+      'items',
+      'breeding',
+    ].includes(p)
       ? p
       : 'pokedex';
   };
@@ -607,6 +620,7 @@ function App() {
     'pokeatlas-trainer-avatar',
     DEFAULT_TRAINER_AVATAR,
   );
+  const [showOnboarding, setShowOnboarding] = useState(() => !hasCompletedOnboarding());
   const profile = resolveTrainerProfile(trainerName, trainerAvatar);
   const [caught, setCaught] = useSaved('pokeatlas-caught', []),
     [favorites, setFavorites] = useSaved('pokeatlas-favorites', []),
@@ -673,6 +687,7 @@ function App() {
     ['leaders', 'Líderes e adversários', Shield],
     ['moves', 'Golpes', Swords],
     ['items', 'Itens', Backpack],
+    ['breeding', 'PokeCriação', Egg],
     ['favorites', 'Meus favoritos', Heart],
   ];
   const title = {
@@ -683,7 +698,31 @@ function App() {
     favorites: 'Meus favoritos',
     moves: 'Golpes',
     items: 'Itens',
+    breeding: 'PokeCriação',
   }[page];
+  const completeOnboarding = (targetPage) => {
+    markOnboardingCompleted();
+    setShowOnboarding(false);
+    if (targetPage) {
+      navigate(targetPage);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+  if (showOnboarding) {
+    return (
+      <WelcomeOnboarding
+        profile={profile}
+        dark={dark}
+        onToggleDark={() => setDark(!dark)}
+        onSaveProfile={(nextName, nextAvatar) => {
+          setTrainerName(nextName);
+          setTrainerAvatar(nextAvatar);
+        }}
+        onComplete={completeOnboarding}
+      />
+    );
+  }
   return (
     <div className="app">
       <aside className={`sidebar ${mobileMenu ? 'mobile-open' : ''}`}>
@@ -762,8 +801,11 @@ function App() {
             Sobre o projeto <ArrowUpRight size={14} />
           </button>
           <div className="sidebar-footer">
-            <span className="live-dot" /> Feito para explorar Kanto.
-            <small>Projeto de fã. Não oficial.</small>
+            <span className="live-dot" /> Criado por{' '}
+            <a href="https://github.com/FilipeGoulart-dev" target="_blank" rel="noreferrer">
+              Filipe Goulart
+            </a>
+            <small>Projeto de fã · Não oficial</small>
           </div>
         </div>
       </aside>
@@ -1155,6 +1197,7 @@ function App() {
           )}
           {page === 'moves' && <MovesPage />}
           {page === 'items' && <ItemsPage />}
+          {page === 'breeding' && <BreedingSimulatorPage onPokemon={setSelected} />}
           {page === 'map' && (
             <WorldMap
               onPokemon={(id) => {
@@ -1304,12 +1347,16 @@ function App() {
           )}
           <footer className="main-footer">
             <span>
-              <Pokeball size={15} /> A sua próxima descoberta está logo ali.
+              <Pokeball size={15} /> Criado por{' '}
+              <a href="https://github.com/FilipeGoulart-dev" target="_blank" rel="noreferrer">
+                Filipe Goulart
+              </a>{' '}
+              · A sua próxima descoberta está logo ali.
             </span>
             <span>
               Feito por fãs, para treinadores.{' '}
               <button onClick={() => setAbout(true)}>
-                Sobre & fontes <ArrowUpRight size={12} />
+                Sobre & créditos <ArrowUpRight size={12} />
               </button>
             </span>
           </footer>
@@ -1405,6 +1452,17 @@ function App() {
             </span>
           </div>
           <button
+            className="secondary-button"
+            style={{ width: '100%', justifyContent: 'center', marginBottom: 10 }}
+            onClick={() => {
+              setSettings(false);
+              setShowOnboarding(true);
+            }}
+          >
+            <Sparkles size={15} />
+            Rever tela de boas-vindas
+          </button>
+          <button
             className="danger-button"
             onClick={() => {
               if (
@@ -1435,6 +1493,27 @@ function App() {
             PokéAtlas é um guia independente para acompanhar sua aventura em Pokémon Battle
             Advanced, de Daigan Games.
           </p>
+          <div className="author-credit-card">
+            <div className="eyebrow">IDEALIZAÇÃO E DESENVOLVIMENTO</div>
+            <strong>Filipe Goularte de Andrade Resende</strong>
+            <p>
+              Projeto criado e mantido por <strong>@FilipeGoulart-dev</strong> para reunir em um
+              único guia offline a Pokédex de Kanto, o Mapa Isométrico interativo com plaquinhas, os
+              catálogos de Golpes e Itens e o simulador de PokeCriação.
+            </p>
+            <div className="author-credit-links">
+              <a href="https://github.com/FilipeGoulart-dev" target="_blank" rel="noreferrer">
+                GitHub · @FilipeGoulart-dev <ExternalLink size={12} />
+              </a>
+              <a
+                href="https://github.com/FilipeGoulart-dev/PokedexBattleAdvanced"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Repositório do Projeto <ExternalLink size={12} />
+              </a>
+            </div>
+          </div>
           <div className="info-note">
             <Shield size={21} />
             <p>
@@ -1442,8 +1521,8 @@ function App() {
               <br />
               As localizações são lidas do Markdown fornecido, extraído da PBA Wiki. A base cobre os
               151 Pokémon de Kanto; ausência de encontro registrado não significa impossibilidade de
-              obtenção. Tipos, atributos, evoluções, equipes e roteiro continuam como referência de
-              FireRed/LeafGreen. Este não é um guia oficial do fangame.
+              obtenção. Tipos, atributos, evoluções, equipes, grupos de ovos e roteiro seguem como
+              referência de FireRed/LeafGreen. Este não é um guia oficial do fangame.
             </p>
           </div>
           <h3>Fontes e créditos</h3>
@@ -1487,11 +1566,12 @@ function App() {
             </li>
             <li>
               <a href="https://github.com/pret/pokefirered" target="_blank" rel="noreferrer">
-                pret/pokefirered <ExternalLink size={14} />
+                pret/pokefirered · dados e PokeCriação <ExternalLink size={14} />
               </a>
               <span>
-                Atributos e tipos da Geração III e sprites de treinadores. Não é fonte de
-                localizações.
+                Atributos, tipos, habilidades, grupos de ovos, ciclos de eclosão e movimentos de ovo
+                da Geração III (species_info.h e egg_moves.h) para os 151 Pokémon de Kanto, além de
+                sprites de treinadores. Não é fonte de localizações.
               </span>
             </li>
             <li>
@@ -1499,8 +1579,9 @@ function App() {
                 PokéAPI / sprites <ExternalLink size={14} />
               </a>
               <span>
-                Sprites animados de Black/White, sprites estáticos de FR/LG, ilustrações oficiais e
-                imagens de itens (artes Dream World e sprites de inventário).
+                Sprites animados de Black/White, sprites estáticos de FR/LG usados na PokeCriação e
+                nos guias, ilustrações oficiais e imagens de itens (artes Dream World e sprites de
+                inventário).
               </span>
             </li>
             <li>
@@ -1515,9 +1596,11 @@ function App() {
             </li>
           </ul>
           <p className="fine-print">
-            O mapa é uma ilustração esquemática com projeção isométrica, não um modelo dos mapas do
-            fangame. Pokémon e personagens pertencem a Nintendo, Game Freak e Creatures. Projeto sem
-            afiliação oficial. Seus dados são armazenados apenas localmente.
+            O mapa utiliza arte isométrica ilustrada da região de Kanto com plaquinhas interativas
+            esquemáticas, não um modelo extraído dos mapas do fangame. Pokémon e personagens
+            pertencem a Nintendo, Game Freak e Creatures. Projeto independente desenvolvido por
+            Filipe Goularte de Andrade Resende, sem afiliação oficial. Seus dados ficam salvos
+            apenas localmente.
           </p>
         </Modal>
       )}

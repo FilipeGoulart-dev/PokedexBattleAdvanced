@@ -1,0 +1,1547 @@
+{
+  "1": {
+    "eggGroups": ["monster", "grass"],
+    "eggCycles": 20,
+    "gender": "f12_5",
+    "baseSpeciesId": 1,
+    "eggMoves": [
+      "LIGHT_SCREEN",
+      "SKULL_BASH",
+      "SAFEGUARD",
+      "CHARM",
+      "PETAL_DANCE",
+      "MAGICAL_LEAF",
+      "GRASS_WHISTLE",
+      "CURSE"
+    ]
+  },
+  "2": {
+    "eggGroups": ["monster", "grass"],
+    "eggCycles": 20,
+    "gender": "f12_5",
+    "baseSpeciesId": 1,
+    "eggMoves": [
+      "LIGHT_SCREEN",
+      "SKULL_BASH",
+      "SAFEGUARD",
+      "CHARM",
+      "PETAL_DANCE",
+      "MAGICAL_LEAF",
+      "GRASS_WHISTLE",
+      "CURSE"
+    ]
+  },
+  "3": {
+    "eggGroups": ["monster", "grass"],
+    "eggCycles": 20,
+    "gender": "f12_5",
+    "baseSpeciesId": 1,
+    "eggMoves": [
+      "LIGHT_SCREEN",
+      "SKULL_BASH",
+      "SAFEGUARD",
+      "CHARM",
+      "PETAL_DANCE",
+      "MAGICAL_LEAF",
+      "GRASS_WHISTLE",
+      "CURSE"
+    ]
+  },
+  "4": {
+    "eggGroups": ["monster", "dragon"],
+    "eggCycles": 20,
+    "gender": "f12_5",
+    "baseSpeciesId": 4,
+    "eggMoves": [
+      "BELLY_DRUM",
+      "ANCIENT_POWER",
+      "ROCK_SLIDE",
+      "BITE",
+      "OUTRAGE",
+      "BEAT_UP",
+      "SWORDS_DANCE",
+      "DRAGON_DANCE"
+    ]
+  },
+  "5": {
+    "eggGroups": ["monster", "dragon"],
+    "eggCycles": 20,
+    "gender": "f12_5",
+    "baseSpeciesId": 4,
+    "eggMoves": [
+      "BELLY_DRUM",
+      "ANCIENT_POWER",
+      "ROCK_SLIDE",
+      "BITE",
+      "OUTRAGE",
+      "BEAT_UP",
+      "SWORDS_DANCE",
+      "DRAGON_DANCE"
+    ]
+  },
+  "6": {
+    "eggGroups": ["monster", "dragon"],
+    "eggCycles": 20,
+    "gender": "f12_5",
+    "baseSpeciesId": 4,
+    "eggMoves": [
+      "BELLY_DRUM",
+      "ANCIENT_POWER",
+      "ROCK_SLIDE",
+      "BITE",
+      "OUTRAGE",
+      "BEAT_UP",
+      "SWORDS_DANCE",
+      "DRAGON_DANCE"
+    ]
+  },
+  "7": {
+    "eggGroups": ["monster", "water_1"],
+    "eggCycles": 20,
+    "gender": "f12_5",
+    "baseSpeciesId": 7,
+    "eggMoves": [
+      "MIRROR_COAT",
+      "HAZE",
+      "MIST",
+      "FORESIGHT",
+      "FLAIL",
+      "REFRESH",
+      "MUD_SPORT",
+      "YAWN"
+    ]
+  },
+  "8": {
+    "eggGroups": ["monster", "water_1"],
+    "eggCycles": 20,
+    "gender": "f12_5",
+    "baseSpeciesId": 7,
+    "eggMoves": [
+      "MIRROR_COAT",
+      "HAZE",
+      "MIST",
+      "FORESIGHT",
+      "FLAIL",
+      "REFRESH",
+      "MUD_SPORT",
+      "YAWN"
+    ]
+  },
+  "9": {
+    "eggGroups": ["monster", "water_1"],
+    "eggCycles": 20,
+    "gender": "f12_5",
+    "baseSpeciesId": 7,
+    "eggMoves": [
+      "MIRROR_COAT",
+      "HAZE",
+      "MIST",
+      "FORESIGHT",
+      "FLAIL",
+      "REFRESH",
+      "MUD_SPORT",
+      "YAWN"
+    ]
+  },
+  "10": {
+    "eggGroups": ["bug"],
+    "eggCycles": 15,
+    "gender": "f50",
+    "baseSpeciesId": 10,
+    "eggMoves": []
+  },
+  "11": {
+    "eggGroups": ["bug"],
+    "eggCycles": 15,
+    "gender": "f50",
+    "baseSpeciesId": 10,
+    "eggMoves": []
+  },
+  "12": {
+    "eggGroups": ["bug"],
+    "eggCycles": 15,
+    "gender": "f50",
+    "baseSpeciesId": 10,
+    "eggMoves": []
+  },
+  "13": {
+    "eggGroups": ["bug"],
+    "eggCycles": 15,
+    "gender": "f50",
+    "baseSpeciesId": 13,
+    "eggMoves": []
+  },
+  "14": {
+    "eggGroups": ["bug"],
+    "eggCycles": 15,
+    "gender": "f50",
+    "baseSpeciesId": 13,
+    "eggMoves": []
+  },
+  "15": {
+    "eggGroups": ["bug"],
+    "eggCycles": 15,
+    "gender": "f50",
+    "baseSpeciesId": 13,
+    "eggMoves": []
+  },
+  "16": {
+    "eggGroups": ["flying"],
+    "eggCycles": 15,
+    "gender": "f50",
+    "baseSpeciesId": 16,
+    "eggMoves": ["PURSUIT", "FAINT_ATTACK", "FORESIGHT", "STEEL_WING", "AIR_CUTTER"]
+  },
+  "17": {
+    "eggGroups": ["flying"],
+    "eggCycles": 15,
+    "gender": "f50",
+    "baseSpeciesId": 16,
+    "eggMoves": ["PURSUIT", "FAINT_ATTACK", "FORESIGHT", "STEEL_WING", "AIR_CUTTER"]
+  },
+  "18": {
+    "eggGroups": ["flying"],
+    "eggCycles": 15,
+    "gender": "f50",
+    "baseSpeciesId": 16,
+    "eggMoves": ["PURSUIT", "FAINT_ATTACK", "FORESIGHT", "STEEL_WING", "AIR_CUTTER"]
+  },
+  "19": {
+    "eggGroups": ["field"],
+    "eggCycles": 15,
+    "gender": "f50",
+    "baseSpeciesId": 19,
+    "eggMoves": [
+      "SCREECH",
+      "FLAME_WHEEL",
+      "FURY_SWIPES",
+      "BITE",
+      "COUNTER",
+      "REVERSAL",
+      "UPROAR",
+      "SWAGGER"
+    ]
+  },
+  "20": {
+    "eggGroups": ["field"],
+    "eggCycles": 15,
+    "gender": "f50",
+    "baseSpeciesId": 19,
+    "eggMoves": [
+      "SCREECH",
+      "FLAME_WHEEL",
+      "FURY_SWIPES",
+      "BITE",
+      "COUNTER",
+      "REVERSAL",
+      "UPROAR",
+      "SWAGGER"
+    ]
+  },
+  "21": {
+    "eggGroups": ["flying"],
+    "eggCycles": 15,
+    "gender": "f50",
+    "baseSpeciesId": 21,
+    "eggMoves": [
+      "FAINT_ATTACK",
+      "FALSE_SWIPE",
+      "SCARY_FACE",
+      "QUICK_ATTACK",
+      "TRI_ATTACK",
+      "ASTONISH",
+      "SKY_ATTACK"
+    ]
+  },
+  "22": {
+    "eggGroups": ["flying"],
+    "eggCycles": 15,
+    "gender": "f50",
+    "baseSpeciesId": 21,
+    "eggMoves": [
+      "FAINT_ATTACK",
+      "FALSE_SWIPE",
+      "SCARY_FACE",
+      "QUICK_ATTACK",
+      "TRI_ATTACK",
+      "ASTONISH",
+      "SKY_ATTACK"
+    ]
+  },
+  "23": {
+    "eggGroups": ["field", "dragon"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 23,
+    "eggMoves": ["PURSUIT", "SLAM", "SPITE", "BEAT_UP", "POISON_FANG"]
+  },
+  "24": {
+    "eggGroups": ["field", "dragon"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 23,
+    "eggMoves": ["PURSUIT", "SLAM", "SPITE", "BEAT_UP", "POISON_FANG"]
+  },
+  "25": {
+    "eggGroups": ["field", "fairy"],
+    "eggCycles": 10,
+    "gender": "f50",
+    "baseSpeciesId": 25,
+    "eggMoves": ["REVERSAL", "BIDE", "PRESENT", "ENCORE", "DOUBLE_SLAP", "WISH", "CHARGE"]
+  },
+  "26": {
+    "eggGroups": ["field", "fairy"],
+    "eggCycles": 10,
+    "gender": "f50",
+    "baseSpeciesId": 25,
+    "eggMoves": ["REVERSAL", "BIDE", "PRESENT", "ENCORE", "DOUBLE_SLAP", "WISH", "CHARGE"]
+  },
+  "27": {
+    "eggGroups": ["field"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 27,
+    "eggMoves": [
+      "FLAIL",
+      "SAFEGUARD",
+      "COUNTER",
+      "RAPID_SPIN",
+      "ROCK_SLIDE",
+      "METAL_CLAW",
+      "SWORDS_DANCE",
+      "CRUSH_CLAW"
+    ]
+  },
+  "28": {
+    "eggGroups": ["field"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 27,
+    "eggMoves": [
+      "FLAIL",
+      "SAFEGUARD",
+      "COUNTER",
+      "RAPID_SPIN",
+      "ROCK_SLIDE",
+      "METAL_CLAW",
+      "SWORDS_DANCE",
+      "CRUSH_CLAW"
+    ]
+  },
+  "29": {
+    "eggGroups": ["monster", "field"],
+    "eggCycles": 20,
+    "gender": "female_only",
+    "baseSpeciesId": 29,
+    "eggMoves": [
+      "SUPERSONIC",
+      "DISABLE",
+      "TAKE_DOWN",
+      "FOCUS_ENERGY",
+      "CHARM",
+      "COUNTER",
+      "BEAT_UP"
+    ]
+  },
+  "30": {
+    "eggGroups": ["undiscovered"],
+    "eggCycles": 20,
+    "gender": "female_only",
+    "baseSpeciesId": 29,
+    "eggMoves": [
+      "SUPERSONIC",
+      "DISABLE",
+      "TAKE_DOWN",
+      "FOCUS_ENERGY",
+      "CHARM",
+      "COUNTER",
+      "BEAT_UP"
+    ]
+  },
+  "31": {
+    "eggGroups": ["undiscovered"],
+    "eggCycles": 20,
+    "gender": "female_only",
+    "baseSpeciesId": 29,
+    "eggMoves": [
+      "SUPERSONIC",
+      "DISABLE",
+      "TAKE_DOWN",
+      "FOCUS_ENERGY",
+      "CHARM",
+      "COUNTER",
+      "BEAT_UP"
+    ]
+  },
+  "32": {
+    "eggGroups": ["monster", "field"],
+    "eggCycles": 20,
+    "gender": "male_only",
+    "baseSpeciesId": 32,
+    "eggMoves": ["COUNTER", "DISABLE", "SUPERSONIC", "TAKE_DOWN", "AMNESIA", "CONFUSION", "BEAT_UP"]
+  },
+  "33": {
+    "eggGroups": ["monster", "field"],
+    "eggCycles": 20,
+    "gender": "male_only",
+    "baseSpeciesId": 32,
+    "eggMoves": ["COUNTER", "DISABLE", "SUPERSONIC", "TAKE_DOWN", "AMNESIA", "CONFUSION", "BEAT_UP"]
+  },
+  "34": {
+    "eggGroups": ["monster", "field"],
+    "eggCycles": 20,
+    "gender": "male_only",
+    "baseSpeciesId": 32,
+    "eggMoves": ["COUNTER", "DISABLE", "SUPERSONIC", "TAKE_DOWN", "AMNESIA", "CONFUSION", "BEAT_UP"]
+  },
+  "35": {
+    "eggGroups": ["fairy"],
+    "eggCycles": 10,
+    "gender": "f75",
+    "baseSpeciesId": 35,
+    "eggMoves": [
+      "PRESENT",
+      "METRONOME",
+      "AMNESIA",
+      "BELLY_DRUM",
+      "SPLASH",
+      "MIMIC",
+      "WISH",
+      "SUBSTITUTE"
+    ]
+  },
+  "36": {
+    "eggGroups": ["fairy"],
+    "eggCycles": 10,
+    "gender": "f75",
+    "baseSpeciesId": 35,
+    "eggMoves": [
+      "PRESENT",
+      "METRONOME",
+      "AMNESIA",
+      "BELLY_DRUM",
+      "SPLASH",
+      "MIMIC",
+      "WISH",
+      "SUBSTITUTE"
+    ]
+  },
+  "37": {
+    "eggGroups": ["field"],
+    "eggCycles": 20,
+    "gender": "f75",
+    "baseSpeciesId": 37,
+    "eggMoves": [
+      "FAINT_ATTACK",
+      "HYPNOSIS",
+      "FLAIL",
+      "SPITE",
+      "DISABLE",
+      "HOWL",
+      "PSYCH_UP",
+      "HEAT_WAVE"
+    ]
+  },
+  "38": {
+    "eggGroups": ["field"],
+    "eggCycles": 20,
+    "gender": "f75",
+    "baseSpeciesId": 37,
+    "eggMoves": [
+      "FAINT_ATTACK",
+      "HYPNOSIS",
+      "FLAIL",
+      "SPITE",
+      "DISABLE",
+      "HOWL",
+      "PSYCH_UP",
+      "HEAT_WAVE"
+    ]
+  },
+  "39": {
+    "eggGroups": ["fairy"],
+    "eggCycles": 10,
+    "gender": "f75",
+    "baseSpeciesId": 39,
+    "eggMoves": ["PERISH_SONG", "PRESENT", "FAINT_ATTACK", "WISH", "FAKE_TEARS"]
+  },
+  "40": {
+    "eggGroups": ["fairy"],
+    "eggCycles": 10,
+    "gender": "f75",
+    "baseSpeciesId": 39,
+    "eggMoves": ["PERISH_SONG", "PRESENT", "FAINT_ATTACK", "WISH", "FAKE_TEARS"]
+  },
+  "41": {
+    "eggGroups": ["flying"],
+    "eggCycles": 15,
+    "gender": "f50",
+    "baseSpeciesId": 41,
+    "eggMoves": ["QUICK_ATTACK", "PURSUIT", "FAINT_ATTACK", "GUST", "WHIRLWIND", "CURSE"]
+  },
+  "42": {
+    "eggGroups": ["flying"],
+    "eggCycles": 15,
+    "gender": "f50",
+    "baseSpeciesId": 41,
+    "eggMoves": ["QUICK_ATTACK", "PURSUIT", "FAINT_ATTACK", "GUST", "WHIRLWIND", "CURSE"]
+  },
+  "43": {
+    "eggGroups": ["grass"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 43,
+    "eggMoves": ["SWORDS_DANCE", "RAZOR_LEAF", "FLAIL", "SYNTHESIS", "CHARM", "INGRAIN"]
+  },
+  "44": {
+    "eggGroups": ["grass"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 43,
+    "eggMoves": ["SWORDS_DANCE", "RAZOR_LEAF", "FLAIL", "SYNTHESIS", "CHARM", "INGRAIN"]
+  },
+  "45": {
+    "eggGroups": ["grass"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 43,
+    "eggMoves": ["SWORDS_DANCE", "RAZOR_LEAF", "FLAIL", "SYNTHESIS", "CHARM", "INGRAIN"]
+  },
+  "46": {
+    "eggGroups": ["bug", "grass"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 46,
+    "eggMoves": [
+      "FALSE_SWIPE",
+      "SCREECH",
+      "COUNTER",
+      "PSYBEAM",
+      "FLAIL",
+      "SWEET_SCENT",
+      "LIGHT_SCREEN",
+      "PURSUIT"
+    ]
+  },
+  "47": {
+    "eggGroups": ["bug", "grass"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 46,
+    "eggMoves": [
+      "FALSE_SWIPE",
+      "SCREECH",
+      "COUNTER",
+      "PSYBEAM",
+      "FLAIL",
+      "SWEET_SCENT",
+      "LIGHT_SCREEN",
+      "PURSUIT"
+    ]
+  },
+  "48": {
+    "eggGroups": ["bug"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 48,
+    "eggMoves": ["BATON_PASS", "SCREECH", "GIGA_DRAIN", "SIGNAL_BEAM"]
+  },
+  "49": {
+    "eggGroups": ["bug"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 48,
+    "eggMoves": ["BATON_PASS", "SCREECH", "GIGA_DRAIN", "SIGNAL_BEAM"]
+  },
+  "50": {
+    "eggGroups": ["field"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 50,
+    "eggMoves": [
+      "FAINT_ATTACK",
+      "SCREECH",
+      "ANCIENT_POWER",
+      "PURSUIT",
+      "BEAT_UP",
+      "UPROAR",
+      "ROCK_SLIDE"
+    ]
+  },
+  "51": {
+    "eggGroups": ["field"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 50,
+    "eggMoves": [
+      "FAINT_ATTACK",
+      "SCREECH",
+      "ANCIENT_POWER",
+      "PURSUIT",
+      "BEAT_UP",
+      "UPROAR",
+      "ROCK_SLIDE"
+    ]
+  },
+  "52": {
+    "eggGroups": ["field"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 52,
+    "eggMoves": ["SPITE", "CHARM", "HYPNOSIS", "AMNESIA", "PSYCH_UP", "ASSIST"]
+  },
+  "53": {
+    "eggGroups": ["field"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 52,
+    "eggMoves": ["SPITE", "CHARM", "HYPNOSIS", "AMNESIA", "PSYCH_UP", "ASSIST"]
+  },
+  "54": {
+    "eggGroups": ["water_1", "field"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 54,
+    "eggMoves": [
+      "HYPNOSIS",
+      "PSYBEAM",
+      "FORESIGHT",
+      "LIGHT_SCREEN",
+      "FUTURE_SIGHT",
+      "PSYCHIC",
+      "CROSS_CHOP",
+      "REFRESH"
+    ]
+  },
+  "55": {
+    "eggGroups": ["water_1", "field"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 54,
+    "eggMoves": [
+      "HYPNOSIS",
+      "PSYBEAM",
+      "FORESIGHT",
+      "LIGHT_SCREEN",
+      "FUTURE_SIGHT",
+      "PSYCHIC",
+      "CROSS_CHOP",
+      "REFRESH"
+    ]
+  },
+  "56": {
+    "eggGroups": ["field"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 56,
+    "eggMoves": [
+      "ROCK_SLIDE",
+      "FORESIGHT",
+      "MEDITATE",
+      "COUNTER",
+      "REVERSAL",
+      "BEAT_UP",
+      "REVENGE",
+      "SMELLING_SALT"
+    ]
+  },
+  "57": {
+    "eggGroups": ["field"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 56,
+    "eggMoves": [
+      "ROCK_SLIDE",
+      "FORESIGHT",
+      "MEDITATE",
+      "COUNTER",
+      "REVERSAL",
+      "BEAT_UP",
+      "REVENGE",
+      "SMELLING_SALT"
+    ]
+  },
+  "58": {
+    "eggGroups": ["field"],
+    "eggCycles": 20,
+    "gender": "f25",
+    "baseSpeciesId": 58,
+    "eggMoves": ["BODY_SLAM", "SAFEGUARD", "CRUNCH", "THRASH", "FIRE_SPIN", "HOWL", "HEAT_WAVE"]
+  },
+  "59": {
+    "eggGroups": ["field"],
+    "eggCycles": 20,
+    "gender": "f25",
+    "baseSpeciesId": 58,
+    "eggMoves": ["BODY_SLAM", "SAFEGUARD", "CRUNCH", "THRASH", "FIRE_SPIN", "HOWL", "HEAT_WAVE"]
+  },
+  "60": {
+    "eggGroups": ["water_1"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 60,
+    "eggMoves": ["MIST", "SPLASH", "BUBBLE_BEAM", "HAZE", "MIND_READER", "WATER_SPORT", "ICE_BALL"]
+  },
+  "61": {
+    "eggGroups": ["water_1"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 60,
+    "eggMoves": ["MIST", "SPLASH", "BUBBLE_BEAM", "HAZE", "MIND_READER", "WATER_SPORT", "ICE_BALL"]
+  },
+  "62": {
+    "eggGroups": ["water_1"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 60,
+    "eggMoves": ["MIST", "SPLASH", "BUBBLE_BEAM", "HAZE", "MIND_READER", "WATER_SPORT", "ICE_BALL"]
+  },
+  "63": {
+    "eggGroups": ["human_like"],
+    "eggCycles": 20,
+    "gender": "f25",
+    "baseSpeciesId": 63,
+    "eggMoves": ["ENCORE", "BARRIER", "KNOCK_OFF", "FIRE_PUNCH", "THUNDER_PUNCH", "ICE_PUNCH"]
+  },
+  "64": {
+    "eggGroups": ["human_like"],
+    "eggCycles": 20,
+    "gender": "f25",
+    "baseSpeciesId": 63,
+    "eggMoves": ["ENCORE", "BARRIER", "KNOCK_OFF", "FIRE_PUNCH", "THUNDER_PUNCH", "ICE_PUNCH"]
+  },
+  "65": {
+    "eggGroups": ["human_like"],
+    "eggCycles": 20,
+    "gender": "f25",
+    "baseSpeciesId": 63,
+    "eggMoves": ["ENCORE", "BARRIER", "KNOCK_OFF", "FIRE_PUNCH", "THUNDER_PUNCH", "ICE_PUNCH"]
+  },
+  "66": {
+    "eggGroups": ["human_like"],
+    "eggCycles": 20,
+    "gender": "f25",
+    "baseSpeciesId": 66,
+    "eggMoves": [
+      "LIGHT_SCREEN",
+      "MEDITATE",
+      "ROLLING_KICK",
+      "ENCORE",
+      "SMELLING_SALT",
+      "COUNTER",
+      "ROCK_SLIDE"
+    ]
+  },
+  "67": {
+    "eggGroups": ["human_like"],
+    "eggCycles": 20,
+    "gender": "f25",
+    "baseSpeciesId": 66,
+    "eggMoves": [
+      "LIGHT_SCREEN",
+      "MEDITATE",
+      "ROLLING_KICK",
+      "ENCORE",
+      "SMELLING_SALT",
+      "COUNTER",
+      "ROCK_SLIDE"
+    ]
+  },
+  "68": {
+    "eggGroups": ["human_like"],
+    "eggCycles": 20,
+    "gender": "f25",
+    "baseSpeciesId": 66,
+    "eggMoves": [
+      "LIGHT_SCREEN",
+      "MEDITATE",
+      "ROLLING_KICK",
+      "ENCORE",
+      "SMELLING_SALT",
+      "COUNTER",
+      "ROCK_SLIDE"
+    ]
+  },
+  "69": {
+    "eggGroups": ["grass"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 69,
+    "eggMoves": [
+      "SWORDS_DANCE",
+      "ENCORE",
+      "REFLECT",
+      "SYNTHESIS",
+      "LEECH_LIFE",
+      "INGRAIN",
+      "MAGICAL_LEAF"
+    ]
+  },
+  "70": {
+    "eggGroups": ["grass"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 69,
+    "eggMoves": [
+      "SWORDS_DANCE",
+      "ENCORE",
+      "REFLECT",
+      "SYNTHESIS",
+      "LEECH_LIFE",
+      "INGRAIN",
+      "MAGICAL_LEAF"
+    ]
+  },
+  "71": {
+    "eggGroups": ["grass"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 69,
+    "eggMoves": [
+      "SWORDS_DANCE",
+      "ENCORE",
+      "REFLECT",
+      "SYNTHESIS",
+      "LEECH_LIFE",
+      "INGRAIN",
+      "MAGICAL_LEAF"
+    ]
+  },
+  "72": {
+    "eggGroups": ["water_3"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 72,
+    "eggMoves": ["AURORA_BEAM", "MIRROR_COAT", "RAPID_SPIN", "HAZE", "SAFEGUARD", "CONFUSE_RAY"]
+  },
+  "73": {
+    "eggGroups": ["water_3"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 72,
+    "eggMoves": ["AURORA_BEAM", "MIRROR_COAT", "RAPID_SPIN", "HAZE", "SAFEGUARD", "CONFUSE_RAY"]
+  },
+  "74": {
+    "eggGroups": ["mineral"],
+    "eggCycles": 15,
+    "gender": "f50",
+    "baseSpeciesId": 74,
+    "eggMoves": ["MEGA_PUNCH", "ROCK_SLIDE", "BLOCK"]
+  },
+  "75": {
+    "eggGroups": ["mineral"],
+    "eggCycles": 15,
+    "gender": "f50",
+    "baseSpeciesId": 74,
+    "eggMoves": ["MEGA_PUNCH", "ROCK_SLIDE", "BLOCK"]
+  },
+  "76": {
+    "eggGroups": ["mineral"],
+    "eggCycles": 15,
+    "gender": "f50",
+    "baseSpeciesId": 74,
+    "eggMoves": ["MEGA_PUNCH", "ROCK_SLIDE", "BLOCK"]
+  },
+  "77": {
+    "eggGroups": ["field"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 77,
+    "eggMoves": ["FLAME_WHEEL", "THRASH", "DOUBLE_KICK", "HYPNOSIS", "CHARM", "DOUBLE_EDGE"]
+  },
+  "78": {
+    "eggGroups": ["field"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 77,
+    "eggMoves": ["FLAME_WHEEL", "THRASH", "DOUBLE_KICK", "HYPNOSIS", "CHARM", "DOUBLE_EDGE"]
+  },
+  "79": {
+    "eggGroups": ["monster", "water_1"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 79,
+    "eggMoves": [
+      "SAFEGUARD",
+      "BELLY_DRUM",
+      "FUTURE_SIGHT",
+      "STOMP",
+      "MUD_SPORT",
+      "SLEEP_TALK",
+      "SNORE"
+    ]
+  },
+  "80": {
+    "eggGroups": ["monster", "water_1"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 79,
+    "eggMoves": [
+      "SAFEGUARD",
+      "BELLY_DRUM",
+      "FUTURE_SIGHT",
+      "STOMP",
+      "MUD_SPORT",
+      "SLEEP_TALK",
+      "SNORE"
+    ]
+  },
+  "81": {
+    "eggGroups": ["mineral"],
+    "eggCycles": 20,
+    "gender": "genderless",
+    "baseSpeciesId": 81,
+    "eggMoves": []
+  },
+  "82": {
+    "eggGroups": ["mineral"],
+    "eggCycles": 20,
+    "gender": "genderless",
+    "baseSpeciesId": 81,
+    "eggMoves": []
+  },
+  "83": {
+    "eggGroups": ["flying", "field"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 83,
+    "eggMoves": [
+      "STEEL_WING",
+      "FORESIGHT",
+      "MIRROR_MOVE",
+      "GUST",
+      "QUICK_ATTACK",
+      "FLAIL",
+      "FEATHER_DANCE",
+      "CURSE"
+    ]
+  },
+  "84": {
+    "eggGroups": ["flying"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 84,
+    "eggMoves": ["QUICK_ATTACK", "SUPERSONIC", "HAZE", "FAINT_ATTACK", "FLAIL", "ENDEAVOR"]
+  },
+  "85": {
+    "eggGroups": ["flying"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 84,
+    "eggMoves": ["QUICK_ATTACK", "SUPERSONIC", "HAZE", "FAINT_ATTACK", "FLAIL", "ENDEAVOR"]
+  },
+  "86": {
+    "eggGroups": ["water_1", "field"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 86,
+    "eggMoves": [
+      "LICK",
+      "PERISH_SONG",
+      "DISABLE",
+      "HORN_DRILL",
+      "SLAM",
+      "ENCORE",
+      "FAKE_OUT",
+      "ICICLE_SPEAR"
+    ]
+  },
+  "87": {
+    "eggGroups": ["water_1", "field"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 86,
+    "eggMoves": [
+      "LICK",
+      "PERISH_SONG",
+      "DISABLE",
+      "HORN_DRILL",
+      "SLAM",
+      "ENCORE",
+      "FAKE_OUT",
+      "ICICLE_SPEAR"
+    ]
+  },
+  "88": {
+    "eggGroups": ["amorphous"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 88,
+    "eggMoves": ["HAZE", "MEAN_LOOK", "LICK", "IMPRISON", "CURSE", "SHADOW_PUNCH", "EXPLOSION"]
+  },
+  "89": {
+    "eggGroups": ["amorphous"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 88,
+    "eggMoves": ["HAZE", "MEAN_LOOK", "LICK", "IMPRISON", "CURSE", "SHADOW_PUNCH", "EXPLOSION"]
+  },
+  "90": {
+    "eggGroups": ["water_3"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 90,
+    "eggMoves": ["BUBBLE_BEAM", "TAKE_DOWN", "BARRIER", "RAPID_SPIN", "SCREECH", "ICICLE_SPEAR"]
+  },
+  "91": {
+    "eggGroups": ["water_3"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 90,
+    "eggMoves": ["BUBBLE_BEAM", "TAKE_DOWN", "BARRIER", "RAPID_SPIN", "SCREECH", "ICICLE_SPEAR"]
+  },
+  "92": {
+    "eggGroups": ["amorphous"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 92,
+    "eggMoves": ["PSYWAVE", "PERISH_SONG", "HAZE", "ASTONISH", "WILL_O_WISP", "GRUDGE", "EXPLOSION"]
+  },
+  "93": {
+    "eggGroups": ["amorphous"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 92,
+    "eggMoves": ["PSYWAVE", "PERISH_SONG", "HAZE", "ASTONISH", "WILL_O_WISP", "GRUDGE", "EXPLOSION"]
+  },
+  "94": {
+    "eggGroups": ["amorphous"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 92,
+    "eggMoves": ["PSYWAVE", "PERISH_SONG", "HAZE", "ASTONISH", "WILL_O_WISP", "GRUDGE", "EXPLOSION"]
+  },
+  "95": {
+    "eggGroups": ["mineral"],
+    "eggCycles": 25,
+    "gender": "f50",
+    "baseSpeciesId": 95,
+    "eggMoves": ["ROCK_SLIDE", "FLAIL", "EXPLOSION", "BLOCK"]
+  },
+  "96": {
+    "eggGroups": ["human_like"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 96,
+    "eggMoves": ["BARRIER", "ASSIST", "ROLE_PLAY", "FIRE_PUNCH", "THUNDER_PUNCH", "ICE_PUNCH"]
+  },
+  "97": {
+    "eggGroups": ["human_like"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 96,
+    "eggMoves": ["BARRIER", "ASSIST", "ROLE_PLAY", "FIRE_PUNCH", "THUNDER_PUNCH", "ICE_PUNCH"]
+  },
+  "98": {
+    "eggGroups": ["water_3"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 98,
+    "eggMoves": ["DIG", "HAZE", "AMNESIA", "FLAIL", "SLAM", "KNOCK_OFF", "SWORDS_DANCE"]
+  },
+  "99": {
+    "eggGroups": ["water_3"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 98,
+    "eggMoves": ["DIG", "HAZE", "AMNESIA", "FLAIL", "SLAM", "KNOCK_OFF", "SWORDS_DANCE"]
+  },
+  "100": {
+    "eggGroups": ["mineral"],
+    "eggCycles": 20,
+    "gender": "genderless",
+    "baseSpeciesId": 100,
+    "eggMoves": []
+  },
+  "101": {
+    "eggGroups": ["mineral"],
+    "eggCycles": 20,
+    "gender": "genderless",
+    "baseSpeciesId": 100,
+    "eggMoves": []
+  },
+  "102": {
+    "eggGroups": ["grass"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 102,
+    "eggMoves": [
+      "SYNTHESIS",
+      "MOONLIGHT",
+      "REFLECT",
+      "ANCIENT_POWER",
+      "PSYCH_UP",
+      "INGRAIN",
+      "CURSE"
+    ]
+  },
+  "103": {
+    "eggGroups": ["grass"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 102,
+    "eggMoves": [
+      "SYNTHESIS",
+      "MOONLIGHT",
+      "REFLECT",
+      "ANCIENT_POWER",
+      "PSYCH_UP",
+      "INGRAIN",
+      "CURSE"
+    ]
+  },
+  "104": {
+    "eggGroups": ["monster"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 104,
+    "eggMoves": [
+      "ROCK_SLIDE",
+      "ANCIENT_POWER",
+      "BELLY_DRUM",
+      "SCREECH",
+      "SKULL_BASH",
+      "PERISH_SONG",
+      "SWORDS_DANCE"
+    ]
+  },
+  "105": {
+    "eggGroups": ["monster"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 104,
+    "eggMoves": [
+      "ROCK_SLIDE",
+      "ANCIENT_POWER",
+      "BELLY_DRUM",
+      "SCREECH",
+      "SKULL_BASH",
+      "PERISH_SONG",
+      "SWORDS_DANCE"
+    ]
+  },
+  "106": {
+    "eggGroups": ["human_like"],
+    "eggCycles": 25,
+    "gender": "male_only",
+    "baseSpeciesId": 106,
+    "eggMoves": ["RAPID_SPIN", "HI_JUMP_KICK", "MACH_PUNCH", "MIND_READER", "HELPING_HAND"]
+  },
+  "107": {
+    "eggGroups": ["human_like"],
+    "eggCycles": 25,
+    "gender": "male_only",
+    "baseSpeciesId": 107,
+    "eggMoves": ["RAPID_SPIN", "HI_JUMP_KICK", "MACH_PUNCH", "MIND_READER", "HELPING_HAND"]
+  },
+  "108": {
+    "eggGroups": ["monster"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 108,
+    "eggMoves": [
+      "BELLY_DRUM",
+      "MAGNITUDE",
+      "BODY_SLAM",
+      "CURSE",
+      "SMELLING_SALT",
+      "SLEEP_TALK",
+      "SNORE",
+      "SUBSTITUTE"
+    ]
+  },
+  "109": {
+    "eggGroups": ["amorphous"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 109,
+    "eggMoves": ["SCREECH", "PSYWAVE", "PSYBEAM", "DESTINY_BOND", "PAIN_SPLIT", "WILL_O_WISP"]
+  },
+  "110": {
+    "eggGroups": ["amorphous"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 109,
+    "eggMoves": ["SCREECH", "PSYWAVE", "PSYBEAM", "DESTINY_BOND", "PAIN_SPLIT", "WILL_O_WISP"]
+  },
+  "111": {
+    "eggGroups": ["monster", "field"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 111,
+    "eggMoves": [
+      "CRUNCH",
+      "REVERSAL",
+      "ROCK_SLIDE",
+      "COUNTER",
+      "MAGNITUDE",
+      "SWORDS_DANCE",
+      "CURSE",
+      "CRUSH_CLAW"
+    ]
+  },
+  "112": {
+    "eggGroups": ["monster", "field"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 111,
+    "eggMoves": [
+      "CRUNCH",
+      "REVERSAL",
+      "ROCK_SLIDE",
+      "COUNTER",
+      "MAGNITUDE",
+      "SWORDS_DANCE",
+      "CURSE",
+      "CRUSH_CLAW"
+    ]
+  },
+  "113": {
+    "eggGroups": ["fairy"],
+    "eggCycles": 40,
+    "gender": "female_only",
+    "baseSpeciesId": 113,
+    "eggMoves": ["PRESENT", "METRONOME", "HEAL_BELL", "AROMATHERAPY", "SUBSTITUTE"]
+  },
+  "114": {
+    "eggGroups": ["grass"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 114,
+    "eggMoves": [
+      "FLAIL",
+      "CONFUSION",
+      "MEGA_DRAIN",
+      "REFLECT",
+      "AMNESIA",
+      "LEECH_SEED",
+      "NATURE_POWER"
+    ]
+  },
+  "115": {
+    "eggGroups": ["monster"],
+    "eggCycles": 20,
+    "gender": "female_only",
+    "baseSpeciesId": 115,
+    "eggMoves": [
+      "STOMP",
+      "FORESIGHT",
+      "FOCUS_ENERGY",
+      "SAFEGUARD",
+      "DISABLE",
+      "COUNTER",
+      "CRUSH_CLAW",
+      "SUBSTITUTE"
+    ]
+  },
+  "116": {
+    "eggGroups": ["water_1", "dragon"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 116,
+    "eggMoves": [
+      "FLAIL",
+      "AURORA_BEAM",
+      "OCTAZOOKA",
+      "DISABLE",
+      "SPLASH",
+      "DRAGON_RAGE",
+      "DRAGON_BREATH"
+    ]
+  },
+  "117": {
+    "eggGroups": ["water_1", "dragon"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 116,
+    "eggMoves": [
+      "FLAIL",
+      "AURORA_BEAM",
+      "OCTAZOOKA",
+      "DISABLE",
+      "SPLASH",
+      "DRAGON_RAGE",
+      "DRAGON_BREATH"
+    ]
+  },
+  "118": {
+    "eggGroups": ["water_2"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 118,
+    "eggMoves": ["PSYBEAM", "HAZE", "HYDRO_PUMP", "SLEEP_TALK", "MUD_SPORT"]
+  },
+  "119": {
+    "eggGroups": ["water_2"],
+    "eggCycles": 20,
+    "gender": "f50",
+    "baseSpeciesId": 118,
+    "eggMoves": ["PSYBEAM", "HAZE", "HYDRO_PUMP", "SLEEP_TALK", "MUD_SPORT"]
+  },
+  "120": {
+    "eggGroups": ["water_3"],
+    "eggCycles": 20,
+    "gender": "genderless",
+    "baseSpeciesId": 120,
+    "eggMoves": []
+  },
+  "121": {
+    "eggGroups": ["water_3"],
+    "eggCycles": 20,
+    "gender": "genderless",
+    "baseSpeciesId": 120,
+    "eggMoves": []
+  },
+  "122": {
+    "eggGroups": ["human_like"],
+    "eggCycles": 25,
+    "gender": "f50",
+    "baseSpeciesId": 122,
+    "eggMoves": ["FUTURE_SIGHT", "HYPNOSIS", "MIMIC", "PSYCH_UP", "FAKE_OUT", "TRICK"]
+  },
+  "123": {
+    "eggGroups": ["bug"],
+    "eggCycles": 25,
+    "gender": "f50",
+    "baseSpeciesId": 123,
+    "eggMoves": [
+      "COUNTER",
+      "SAFEGUARD",
+      "BATON_PASS",
+      "RAZOR_WIND",
+      "REVERSAL",
+      "LIGHT_SCREEN",
+      "ENDURE",
+      "SILVER_WIND"
+    ]
+  },
+  "124": {
+    "eggGroups": ["human_like"],
+    "eggCycles": 25,
+    "gender": "female_only",
+    "baseSpeciesId": 124,
+    "eggMoves": ["MEDITATE", "PSYCH_UP", "FAKE_OUT", "WISH", "ICE_PUNCH"]
+  },
+  "125": {
+    "eggGroups": ["human_like"],
+    "eggCycles": 25,
+    "gender": "f25",
+    "baseSpeciesId": 125,
+    "eggMoves": [
+      "KARATE_CHOP",
+      "BARRIER",
+      "ROLLING_KICK",
+      "MEDITATE",
+      "CROSS_CHOP",
+      "FIRE_PUNCH",
+      "ICE_PUNCH"
+    ]
+  },
+  "126": {
+    "eggGroups": ["human_like"],
+    "eggCycles": 25,
+    "gender": "f25",
+    "baseSpeciesId": 126,
+    "eggMoves": ["KARATE_CHOP", "MEGA_PUNCH", "BARRIER", "SCREECH", "CROSS_CHOP", "THUNDER_PUNCH"]
+  },
+  "127": {
+    "eggGroups": ["bug"],
+    "eggCycles": 25,
+    "gender": "f50",
+    "baseSpeciesId": 127,
+    "eggMoves": ["FURY_ATTACK", "FLAIL", "FALSE_SWIPE", "FAINT_ATTACK"]
+  },
+  "128": {
+    "eggGroups": ["field"],
+    "eggCycles": 20,
+    "gender": "male_only",
+    "baseSpeciesId": 128,
+    "eggMoves": []
+  },
+  "129": {
+    "eggGroups": ["water_2", "dragon"],
+    "eggCycles": 5,
+    "gender": "f50",
+    "baseSpeciesId": 129,
+    "eggMoves": []
+  },
+  "130": {
+    "eggGroups": ["water_2", "dragon"],
+    "eggCycles": 5,
+    "gender": "f50",
+    "baseSpeciesId": 129,
+    "eggMoves": []
+  },
+  "131": {
+    "eggGroups": ["monster", "water_1"],
+    "eggCycles": 40,
+    "gender": "f50",
+    "baseSpeciesId": 131,
+    "eggMoves": [
+      "FORESIGHT",
+      "SUBSTITUTE",
+      "TICKLE",
+      "REFRESH",
+      "DRAGON_DANCE",
+      "CURSE",
+      "SLEEP_TALK",
+      "HORN_DRILL"
+    ]
+  },
+  "132": {
+    "eggGroups": ["ditto"],
+    "eggCycles": 20,
+    "gender": "genderless",
+    "baseSpeciesId": 132,
+    "eggMoves": []
+  },
+  "133": {
+    "eggGroups": ["field"],
+    "eggCycles": 35,
+    "gender": "f12_5",
+    "baseSpeciesId": 133,
+    "eggMoves": ["CHARM", "FLAIL", "ENDURE", "CURSE", "TICKLE", "WISH"]
+  },
+  "134": {
+    "eggGroups": ["field"],
+    "eggCycles": 35,
+    "gender": "f12_5",
+    "baseSpeciesId": 133,
+    "eggMoves": ["CHARM", "FLAIL", "ENDURE", "CURSE", "TICKLE", "WISH"]
+  },
+  "135": {
+    "eggGroups": ["field"],
+    "eggCycles": 35,
+    "gender": "f12_5",
+    "baseSpeciesId": 133,
+    "eggMoves": ["CHARM", "FLAIL", "ENDURE", "CURSE", "TICKLE", "WISH"]
+  },
+  "136": {
+    "eggGroups": ["field"],
+    "eggCycles": 35,
+    "gender": "f12_5",
+    "baseSpeciesId": 133,
+    "eggMoves": ["CHARM", "FLAIL", "ENDURE", "CURSE", "TICKLE", "WISH"]
+  },
+  "137": {
+    "eggGroups": ["mineral"],
+    "eggCycles": 20,
+    "gender": "genderless",
+    "baseSpeciesId": 137,
+    "eggMoves": []
+  },
+  "138": {
+    "eggGroups": ["water_1", "water_3"],
+    "eggCycles": 30,
+    "gender": "f12_5",
+    "baseSpeciesId": 138,
+    "eggMoves": ["BUBBLE_BEAM", "AURORA_BEAM", "SLAM", "SUPERSONIC", "HAZE", "ROCK_SLIDE", "SPIKES"]
+  },
+  "139": {
+    "eggGroups": ["water_1", "water_3"],
+    "eggCycles": 30,
+    "gender": "f12_5",
+    "baseSpeciesId": 138,
+    "eggMoves": ["BUBBLE_BEAM", "AURORA_BEAM", "SLAM", "SUPERSONIC", "HAZE", "ROCK_SLIDE", "SPIKES"]
+  },
+  "140": {
+    "eggGroups": ["water_1", "water_3"],
+    "eggCycles": 30,
+    "gender": "f12_5",
+    "baseSpeciesId": 140,
+    "eggMoves": [
+      "BUBBLE_BEAM",
+      "AURORA_BEAM",
+      "RAPID_SPIN",
+      "DIG",
+      "FLAIL",
+      "KNOCK_OFF",
+      "CONFUSE_RAY"
+    ]
+  },
+  "141": {
+    "eggGroups": ["water_1", "water_3"],
+    "eggCycles": 30,
+    "gender": "f12_5",
+    "baseSpeciesId": 140,
+    "eggMoves": [
+      "BUBBLE_BEAM",
+      "AURORA_BEAM",
+      "RAPID_SPIN",
+      "DIG",
+      "FLAIL",
+      "KNOCK_OFF",
+      "CONFUSE_RAY"
+    ]
+  },
+  "142": {
+    "eggGroups": ["flying"],
+    "eggCycles": 35,
+    "gender": "f12_5",
+    "baseSpeciesId": 142,
+    "eggMoves": ["WHIRLWIND", "PURSUIT", "FORESIGHT", "STEEL_WING", "DRAGON_BREATH", "CURSE"]
+  },
+  "143": {
+    "eggGroups": ["monster"],
+    "eggCycles": 40,
+    "gender": "f12_5",
+    "baseSpeciesId": 143,
+    "eggMoves": ["LICK", "CHARM", "DOUBLE_EDGE", "CURSE", "FISSURE", "SUBSTITUTE"]
+  },
+  "144": {
+    "eggGroups": ["undiscovered"],
+    "eggCycles": 80,
+    "gender": "genderless",
+    "baseSpeciesId": 144,
+    "eggMoves": []
+  },
+  "145": {
+    "eggGroups": ["undiscovered"],
+    "eggCycles": 80,
+    "gender": "genderless",
+    "baseSpeciesId": 145,
+    "eggMoves": []
+  },
+  "146": {
+    "eggGroups": ["undiscovered"],
+    "eggCycles": 80,
+    "gender": "genderless",
+    "baseSpeciesId": 146,
+    "eggMoves": []
+  },
+  "147": {
+    "eggGroups": ["water_1", "dragon"],
+    "eggCycles": 40,
+    "gender": "f50",
+    "baseSpeciesId": 147,
+    "eggMoves": ["LIGHT_SCREEN", "MIST", "HAZE", "SUPERSONIC", "DRAGON_BREATH", "DRAGON_DANCE"]
+  },
+  "148": {
+    "eggGroups": ["water_1", "dragon"],
+    "eggCycles": 40,
+    "gender": "f50",
+    "baseSpeciesId": 147,
+    "eggMoves": ["LIGHT_SCREEN", "MIST", "HAZE", "SUPERSONIC", "DRAGON_BREATH", "DRAGON_DANCE"]
+  },
+  "149": {
+    "eggGroups": ["water_1", "dragon"],
+    "eggCycles": 40,
+    "gender": "f50",
+    "baseSpeciesId": 147,
+    "eggMoves": ["LIGHT_SCREEN", "MIST", "HAZE", "SUPERSONIC", "DRAGON_BREATH", "DRAGON_DANCE"]
+  },
+  "150": {
+    "eggGroups": ["undiscovered"],
+    "eggCycles": 120,
+    "gender": "genderless",
+    "baseSpeciesId": 150,
+    "eggMoves": []
+  },
+  "151": {
+    "eggGroups": ["undiscovered"],
+    "eggCycles": 120,
+    "gender": "genderless",
+    "baseSpeciesId": 151,
+    "eggMoves": []
+  }
+}

@@ -7,6 +7,9 @@ import {
   cleanTrainerName,
   resolveTrainerProfile,
   TRAINER_NAME_LIMIT,
+  ONBOARDING_STORAGE_KEY,
+  hasCompletedOnboarding,
+  markOnboardingCompleted,
 } from '../src/trainerProfile.js';
 
 test('trainer avatars are a fixed local catalogue of original game sprites', () => {
@@ -43,4 +46,20 @@ test('invalid stored names and avatar IDs fall back to safe defaults', () => {
     name: 'Filipe',
     avatar: { id: 'leaf', name: 'Leaf' },
   });
+});
+
+test('first-time onboarding state starts false and persists true once completed', () => {
+  const store = new Map();
+  const mockStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+  };
+  assert.equal(hasCompletedOnboarding(mockStorage), false);
+  store.set(ONBOARDING_STORAGE_KEY, 'false');
+  assert.equal(hasCompletedOnboarding(mockStorage), false);
+  store.set(ONBOARDING_STORAGE_KEY, '{malformed');
+  assert.equal(hasCompletedOnboarding(mockStorage), false);
+
+  markOnboardingCompleted(mockStorage);
+  assert.equal(hasCompletedOnboarding(mockStorage), true);
 });

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseLocationsMarkdown } from '../src/parseLocationsMarkdown.js';
-import { mapNodes } from '../src/data/kanto-map.js';
+import { MAP_HEIGHT, MAP_WIDTH, mapNodes } from '../src/data/kanto-map.js';
 import {
   buildMapIndex,
   mapNodeForArea,
@@ -107,5 +107,21 @@ test('destinations without source records never get inferred catches', () => {
     index.groups.flatMap((g) => g.records).filter((e) => e.pokemonId === 2 || e.pokemonId === 150)
       .length,
     0,
+  );
+});
+
+test('all 46 positioned plaques stay inside the 1509x1042 isometric map and match Portuguese plaque queries', () => {
+  const positioned = mapNodes.filter((n) => n.kind !== 'unmapped');
+  assert.equal(positioned.length, 46);
+  for (const node of positioned) {
+    assert.ok(node.x > 0 && node.x < MAP_WIDTH, node.id);
+    assert.ok(node.y > 0 && node.y < MAP_HEIGHT, node.id);
+    assert.ok(Array.isArray(node.plaque) && node.plaque.length >= 1, node.id);
+  }
+  assert.ok(
+    searchMapGroups(index.groups, { query: 'Cidade Cerulean' }).some((g) => g.id === 'cerulean'),
+  );
+  assert.ok(
+    searchMapGroups(index.groups, { query: 'Ilha Cinnabar' }).some((g) => g.id === 'cinnabar'),
   );
 });

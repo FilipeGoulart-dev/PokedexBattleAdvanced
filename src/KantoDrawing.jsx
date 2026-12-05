@@ -1,6 +1,28 @@
 import { useId } from 'react';
-import { mapNodes, routePaths, seaPath } from './data/kanto-map.js';
+import { BASE } from './assetPath.js';
+import { MAP_HEIGHT, MAP_WIDTH, mapNodes } from './data/kanto-map.js';
 import { matchesMapLayer } from './kantoMap.js';
+
+function plaquePath(x, y, w, h, rRight) {
+  const rl = h / 2;
+  const rr = Math.min(rRight, h / 2);
+  return [
+    `M ${x + rl} ${y}`,
+    `H ${x + w - rr}`,
+    `A ${rr} ${rr} 0 0 1 ${x + w} ${y + rr}`,
+    `V ${y + h - rr}`,
+    `A ${rr} ${rr} 0 0 1 ${x + w - rr} ${y + h}`,
+    `H ${x + rl}`,
+    `A ${rl} ${rl} 0 0 1 ${x + rl} ${y}`,
+    'Z',
+  ].join(' ');
+}
+
+function kindPriority(kind) {
+  if (kind === 'route') return 0;
+  if (kind === 'city' || kind === 'league') return 2;
+  return 1;
+}
 
 export default function KantoDrawing({
   selected = 'pallet',
@@ -10,137 +32,319 @@ export default function KantoDrawing({
   nodes = mapNodes,
 }) {
   const uid = useId().replaceAll(':', '');
-  const water = `${uid}-water`,
-    grass = `${uid}-grass`,
-    shadow = `${uid}-shadow`;
+  const ids = {
+    clip: `${uid}-clip`,
+    shadow: `${uid}-shadow`,
+    activeShadow: `${uid}-active-shadow`,
+    silverFrame: `${uid}-silver-frame`,
+    goldFrame: `${uid}-gold-frame`,
+    blueFace: `${uid}-blue-face`,
+    poiFace: `${uid}-poi-face`,
+    activeFace: `${uid}-active-face`,
+    glass: `${uid}-glass`,
+    post: `${uid}-post`,
+    goldPost: `${uid}-gold-post`,
+    pokeRed: `${uid}-poke-red`,
+    pokeWhite: `${uid}-poke-white`,
+  };
+
   const markers = nodes
     .filter(
       (t) =>
         Number.isFinite(t.x) &&
         Number.isFinite(t.y) &&
         matchesMapLayer(t, layer) &&
-        (!compact || t.kind !== 'route'),
+        (!compact || t.kind === 'city'),
     )
-    .sort((a, b) => Number(a.id === selected) - Number(b.id === selected));
-  const land =
-    'M62 70 115 46 279 60 327 40 420 62 482 47 603 63 701 90 720 195 699 240 726 324 688 367 647 389 653 472 608 521 504 538 450 516 393 536 333 497 270 479 234 428 165 438 127 405 144 340 106 285 117 217 72 176Z';
+    .sort((a, b) => {
+      const selDiff = Number(a.id === selected) - Number(b.id === selected);
+      if (selDiff !== 0) return selDiff;
+      return kindPriority(a.kind) - kindPriority(b.kind);
+    });
+
   return (
     <svg
       className="kanto-svg"
-      viewBox="0 0 780 660"
+      viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
+      preserveAspectRatio={compact ? 'xMidYMid slice' : 'xMidYMid meet'}
       role={compact ? 'img' : 'group'}
-      aria-label="Mapa esquemático interativo de Kanto, sem escala"
+      aria-label="Mapa isométrico interativo de Kanto"
     >
       <defs>
-        <pattern id={water} width="28" height="25" patternUnits="userSpaceOnUse">
-          <path d="M3 13q5 3 10 0" fill="none" stroke="#fff" strokeWidth="1.2" opacity=".3" />
-        </pattern>
-        <pattern id={grass} width="18" height="18" patternUnits="userSpaceOnUse">
-          <circle cx="3" cy="3" r=".8" fill="#6a9770" opacity=".2" />
-        </pattern>
-        <filter id={shadow}>
-          <feDropShadow dx="0" dy="7" stdDeviation="0" floodColor="#75a89d" floodOpacity=".4" />
+        <clipPath id={ids.clip}>
+          <rect width={MAP_WIDTH} height={MAP_HEIGHT} rx="18" />
+        </clipPath>
+
+        <filter id={ids.shadow} x="-22%" y="-22%" width="144%" height="156%">
+          <feDropShadow dx="0" dy="4" stdDeviation="3.2" floodColor="#061733" floodOpacity="0.52" />
         </filter>
+
+        <filter id={ids.activeShadow} x="-30%" y="-30%" width="160%" height="170%">
+          <feDropShadow dx="0" dy="0" stdDeviation="5" floodColor="#ffbe3b" floodOpacity="0.65" />
+          <feDropShadow dx="0" dy="5" stdDeviation="3.5" floodColor="#061733" floodOpacity="0.58" />
+        </filter>
+
+        <linearGradient id={ids.silverFrame} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="22%" stopColor="#dce5f0" />
+          <stop offset="55%" stopColor="#9aaac0" />
+          <stop offset="85%" stopColor="#66778f" />
+          <stop offset="100%" stopColor="#aebcd0" />
+        </linearGradient>
+
+        <linearGradient id={ids.goldFrame} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#fff9d6" />
+          <stop offset="25%" stopColor="#ffd86b" />
+          <stop offset="62%" stopColor="#e59a1a" />
+          <stop offset="88%" stopColor="#a86406" />
+          <stop offset="100%" stopColor="#f5be49" />
+        </linearGradient>
+
+        <linearGradient id={ids.blueFace} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#286ad0" />
+          <stop offset="48%" stopColor="#164694" />
+          <stop offset="100%" stopColor="#0b2659" />
+        </linearGradient>
+
+        <linearGradient id={ids.poiFace} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#2562c2" />
+          <stop offset="50%" stopColor="#143f87" />
+          <stop offset="100%" stopColor="#0a224f" />
+        </linearGradient>
+
+        <linearGradient id={ids.activeFace} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#317bf0" />
+          <stop offset="50%" stopColor="#1952ad" />
+          <stop offset="100%" stopColor="#0d2c68" />
+        </linearGradient>
+
+        <linearGradient id={ids.glass} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.26" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0.02" />
+        </linearGradient>
+
+        <linearGradient id={ids.post} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#56667a" />
+          <stop offset="32%" stopColor="#eef4fb" />
+          <stop offset="68%" stopColor="#97a7bc" />
+          <stop offset="100%" stopColor="#48576a" />
+        </linearGradient>
+
+        <linearGradient id={ids.goldPost} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#9b5f08" />
+          <stop offset="35%" stopColor="#fff0b3" />
+          <stop offset="70%" stopColor="#e09b22" />
+          <stop offset="100%" stopColor="#804b04" />
+        </linearGradient>
+
+        <radialGradient id={ids.pokeRed} cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stopColor="#ff7469" />
+          <stop offset="42%" stopColor="#e82121" />
+          <stop offset="85%" stopColor="#b00d0d" />
+          <stop offset="100%" stopColor="#7d0707" />
+        </radialGradient>
+
+        <linearGradient id={ids.pokeWhite} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="65%" stopColor="#e2e9f2" />
+          <stop offset="100%" stopColor="#b7c4d6" />
+        </linearGradient>
       </defs>
-      <rect width="780" height="660" rx="20" fill="var(--map-water, #b5d7d4)" />
-      <rect width="780" height="660" rx="20" fill={`url(#${water})`} />
-      <path
-        d={land}
-        fill="var(--map-land, #cbdab0)"
-        stroke="var(--map-shore, #e9e7be)"
-        strokeWidth="11"
-        filter={`url(#${shadow})`}
-      />
-      <path d={land} fill={`url(#${grass})`} />
-      <path
-        d="M152 565q-10-25 32-26l47 9 14 34-25 24-55-6Z M310 568l32-16 34 11 6 31-36 11-41-17Z M97 554l24-13 17 21-14 26-29-10Z"
-        fill="var(--map-island, #c9d9b5)"
-        stroke="var(--map-shore, #e9e7be)"
-        strokeWidth="8"
+
+      <rect width={MAP_WIDTH} height={MAP_HEIGHT} rx="18" fill="var(--map-water, #0b5aa6)" />
+      <image
+        href={`${BASE}art/kanto-map.png`}
+        width={MAP_WIDTH}
+        height={MAP_HEIGHT}
+        preserveAspectRatio="none"
+        clipPath={`url(#${ids.clip})`}
       />
       <rect
-        x="173"
-        y="173"
-        width="55"
-        height="71"
-        rx="15"
-        fill="var(--map-forest, #8eb28b)"
-        opacity=".55"
+        width={MAP_WIDTH}
+        height={MAP_HEIGHT}
+        rx="18"
+        fill="none"
+        stroke="rgba(255, 255, 255, 0.24)"
+        strokeWidth="2"
+        pointerEvents="none"
       />
-      <rect
-        x="448"
-        y="412"
-        width="65"
-        height="46"
-        rx="10"
-        fill="var(--map-safari, #90ad7e)"
-        opacity=".45"
-      />
-      <g opacity=".8">
-        {Array.from({ length: 128 }, (_, i) => {
-          const x = 110 + ((i * 67) % 575),
-            y = 90 + ((i * 47) % 420);
-          if (
-            (x > 170 && x < 225) ||
-            (y > 245 && y < 285) ||
-            (y > 365 && y < 395) ||
-            (x > 455 && x < 500)
-          )
-            return null;
+
+      {markers.map((t) => {
+        const active = !compact && selected === t.id;
+        const isRoute = t.kind === 'route';
+        const isMajor = t.kind === 'city' || t.kind === 'league';
+        const lines =
+          Array.isArray(t.plaque) && t.plaque.length ? t.plaque : [t.name.toUpperCase()];
+
+        if (isRoute) {
+          const w = 56;
+          const h = 43;
+          const postH = 8;
+          const yTop = -postH - h;
+          const border = 3.5;
+
           return (
-            <g key={i} transform={`translate(${x} ${y})`}>
-              <ellipse cy="8" rx="7" ry="3" fill="#427c5e" opacity=".13" />
-              <path
-                d="M0-13 -9 2h4l-6 7h22L5 2h4Z"
-                fill={i % 3 === 0 ? 'var(--map-tree, #719e79)' : 'var(--map-tree-light, #8aae81)'}
+            <g
+              key={t.id}
+              className={`map-town route-marker ${active ? 'selected' : ''}`}
+              role={compact ? undefined : 'button'}
+              tabIndex={compact ? undefined : 0}
+              aria-label={t.name}
+              aria-pressed={compact ? undefined : active}
+              onClick={compact ? undefined : () => onSelect(t.id)}
+              onKeyDown={(e) => {
+                if (!compact && (e.key === 'Enter' || e.key === ' ')) {
+                  e.preventDefault();
+                  onSelect(t.id);
+                }
+              }}
+              transform={`translate(${t.x} ${t.y})`}
+            >
+              <title>
+                {t.name}
+                {t.pt !== t.name ? ` · ${t.pt}` : ''}
+              </title>
+              <rect
+                className="map-hitbox"
+                x={-w / 2 - 4}
+                y={yTop - 4}
+                width={w + 8}
+                height={h + postH + 10}
+                fill="transparent"
               />
-              <path d="M0 7v5" stroke="#768165" strokeWidth="2" />
+              <ellipse cx="0" cy="0" rx="10" ry="3.8" fill="#06162e" opacity="0.44" />
+              {active && (
+                <>
+                  <ellipse cx="0" cy="0" rx="18" ry="6.8" fill="#ffc43d" opacity="0.34" />
+                  <ellipse
+                    cx="0"
+                    cy="0"
+                    rx="21"
+                    ry="8"
+                    fill="none"
+                    stroke="#ffe17d"
+                    strokeWidth="2"
+                  />
+                </>
+              )}
+              <g className="plaque-visual">
+                <ellipse
+                  cx="0"
+                  cy="-1"
+                  rx="6"
+                  ry="2.4"
+                  fill={active ? '#d89216' : '#6c7d93'}
+                  stroke="#1c2a3d"
+                  strokeWidth="1"
+                />
+                <rect
+                  x="-3.6"
+                  y={-postH - 3}
+                  width="7.2"
+                  height={postH + 2.2}
+                  rx="1.8"
+                  fill={`url(#${active ? ids.goldPost : ids.post})`}
+                  stroke="#1c2a3d"
+                  strokeWidth="1"
+                />
+                <g filter={`url(#${active ? ids.activeShadow : ids.shadow})`}>
+                  <rect
+                    className="route-dot"
+                    x={-w / 2}
+                    y={yTop}
+                    width={w}
+                    height={h}
+                    rx="11"
+                    fill={`url(#${active ? ids.goldFrame : ids.silverFrame})`}
+                    stroke={active ? '#5e3400' : '#1b2b40'}
+                    strokeWidth="1.3"
+                  />
+                  <rect
+                    x={-w / 2 + border}
+                    y={yTop + border}
+                    width={w - border * 2}
+                    height={h - border * 2}
+                    rx="8"
+                    fill={`url(#${active ? ids.activeFace : ids.blueFace})`}
+                    stroke="#091d42"
+                    strokeWidth="1"
+                  />
+                  <rect
+                    x={-w / 2 + border + 1}
+                    y={yTop + border + 1}
+                    width={w - (border + 1) * 2}
+                    height={(h - (border + 1) * 2) * 0.44}
+                    rx="6.5"
+                    fill={`url(#${ids.glass})`}
+                  />
+                </g>
+                <text
+                  x="0"
+                  y={yTop + 15.5}
+                  textAnchor="middle"
+                  fontSize="9.2"
+                  fontWeight="800"
+                  letterSpacing="0.5"
+                  fill="#ffffff"
+                  stroke="#081a3a"
+                  strokeWidth="2.2"
+                  strokeLinejoin="round"
+                  paintOrder="stroke"
+                >
+                  {lines[0]}
+                </text>
+                <text
+                  x="0"
+                  y={yTop + 34}
+                  textAnchor="middle"
+                  fontSize="17.5"
+                  fontWeight="900"
+                  fill="#ffffff"
+                  stroke="#081a3a"
+                  strokeWidth="2.6"
+                  strokeLinejoin="round"
+                  paintOrder="stroke"
+                >
+                  {lines[1]}
+                </text>
+              </g>
             </g>
           );
-        })}
-      </g>
-      <g
-        fill="var(--map-mountain, #b6b293)"
-        stroke="var(--map-mountain-edge, #cecaac)"
-        strokeWidth="3"
-      >
-        {[270, 310, 350, 560, 600, 640].map((x, i) => (
-          <path key={x} d={`M${x - 35} ${95 + (i % 2) * 10}l32-54 35 54Z`} />
-        ))}
-        <path d="m60 125 30-59 35 59Z" />
-      </g>
-      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-        {routePaths.map((d, i) => (
-          <g key={i}>
-            <path d={d} stroke="var(--map-road, #f9f2d4)" strokeWidth="14" />
-            <path
-              d={d}
-              stroke="var(--map-road-dashes, #c4b78c)"
-              strokeWidth="2.5"
-              strokeDasharray="3 7"
-            />
-          </g>
-        ))}
-        <path
-          d={seaPath}
-          stroke="var(--map-sea-route, #e4f3e5)"
-          strokeWidth="7"
-          strokeDasharray="4 9"
-        />
-        <path d="M357 347h64l59 35" stroke="#b3b797" strokeWidth="4" strokeDasharray="2 8" />
-      </g>
-      {markers.map((t) => {
-        const active = selected === t.id,
-          isRoute = t.kind === 'route';
-        const showLabel = !isRoute || active;
-        const label = t.kind === 'forest' && t.id === 'forest' ? 'Viridian Forest' : t.name;
-        const width = Math.max(88, Math.min(152, label.length * 5.1 + 16));
-        const labelX = t.x > 680 ? -26 : t.x < 110 ? 12 : 0;
-        const below = ['forest', 'safari', 'volcano'].includes(t.id);
+        }
+
+        const topText = lines[0] || '';
+        const botText = lines[1] || '';
+        const h = isMajor ? 48 : 41;
+        const postH = isMajor ? 10 : 8.5;
+        const rRight = isMajor ? 14 : 12;
+        const border = isMajor ? 3.7 : 3.3;
+        const topSize = isMajor ? 10.2 : 8.8;
+        const botSize = isMajor ? 13.0 : 11.1;
+        const textWidth = Math.max(
+          topText.length * (topSize * 0.68),
+          botText.length * (botSize * 0.69),
+        );
+        const w = Math.round(Math.max(isMajor ? 146 : 128, h + textWidth + (isMajor ? 22 : 18)));
+        const yTop = -postH - h;
+        const cy = yTop + h / 2;
+        const ballCx = -w / 2 + h / 2;
+        const ballR = isMajor ? 16.6 : 14.0;
+        const textCx = (-w / 2 + h + 2 + (w / 2 - 8)) / 2;
+
+        const outerD = plaquePath(-w / 2, yTop, w, h, rRight);
+        const innerD = plaquePath(
+          -w / 2 + border,
+          yTop + border,
+          w - border * 2,
+          h - border * 2,
+          Math.max(7, rRight - border),
+        );
+        const shineH = (h - (border + 1) * 2) * 0.45;
+
         return (
           <g
             key={t.id}
-            className={`map-town ${isRoute ? 'route-marker' : ''} ${active ? 'selected' : ''}`}
+            className={`map-town ${isMajor ? 'city-plaque' : 'poi-plaque'} ${active ? 'selected' : ''}`}
             role={compact ? undefined : 'button'}
             tabIndex={compact ? undefined : 0}
             aria-label={t.name}
@@ -160,118 +364,183 @@ export default function KantoDrawing({
             </title>
             <rect
               className="map-hitbox"
-              x={showLabel ? labelX - width / 2 - 2 : -16}
-              y={showLabel && !below ? -36 : -16}
-              width={showLabel ? width + 4 : 32}
-              height={showLabel ? 66 : 32}
+              x={-w / 2 - 4}
+              y={yTop - 4}
+              width={w + 8}
+              height={h + postH + 10}
               fill="transparent"
             />
-            {active && <circle r="22" fill="var(--map-active, #ed7452)" opacity=".2" />}
-            {isRoute ? (
+            <ellipse
+              cx="0"
+              cy="0"
+              rx={isMajor ? 14 : 11.5}
+              ry={isMajor ? 4.8 : 4}
+              fill="#06162e"
+              opacity="0.44"
+            />
+            {active && (
               <>
-                <circle
-                  className="route-dot"
-                  r={active ? 12 : 10}
-                  fill={
-                    active
-                      ? 'var(--map-active, #ed7452)'
-                      : t.number >= 19 && t.number <= 21
-                        ? 'var(--map-route-water, #e4f1eb)'
-                        : 'var(--map-route, #fff9e9)'
-                  }
-                  stroke={active ? '#fff' : 'var(--map-route-border, #b3b79a)'}
-                  strokeWidth="1.5"
+                <ellipse cx="0" cy="0" rx="22" ry="8" fill="#ffc43d" opacity="0.34" />
+                <ellipse
+                  cx="0"
+                  cy="0"
+                  rx="26"
+                  ry="9.5"
+                  fill="none"
+                  stroke="#ffe17d"
+                  strokeWidth="2.2"
                 />
-                <text
-                  textAnchor="middle"
-                  y="3"
-                  fontSize="8"
-                  fontWeight="700"
-                  fill={active ? '#fff' : 'var(--map-route-text, #858b68)'}
-                >
-                  {t.number}
-                </text>
               </>
-            ) : (
-              <>
-                <rect
+            )}
+            <g className="plaque-visual">
+              <ellipse
+                cx="0"
+                cy="-1"
+                rx={isMajor ? 7 : 6}
+                ry="2.6"
+                fill={active ? '#d89216' : '#6c7d93'}
+                stroke="#1c2a3d"
+                strokeWidth="1"
+              />
+              <rect
+                x={isMajor ? -4.2 : -3.6}
+                y={-postH - 3}
+                width={isMajor ? 8.4 : 7.2}
+                height={postH + 2.2}
+                rx="2"
+                fill={`url(#${active ? ids.goldPost : ids.post})`}
+                stroke="#1c2a3d"
+                strokeWidth="1"
+              />
+              <g filter={`url(#${active ? ids.activeShadow : ids.shadow})`}>
+                <path
                   className="city-marker"
-                  x="-11"
-                  y="-10"
-                  width="22"
-                  height="20"
-                  rx="5"
-                  fill={
-                    active
-                      ? 'var(--map-active, #ed7452)'
-                      : t.kind === 'city'
-                        ? 'var(--map-city, #f6f0dc)'
-                        : t.kind === 'league'
-                          ? '#c7a365'
-                          : 'var(--map-poi, #96aaa0)'
-                  }
-                  stroke={active ? '#fff' : '#879b80'}
-                  strokeWidth="2"
+                  d={outerD}
+                  fill={`url(#${active ? ids.goldFrame : ids.silverFrame})`}
+                  stroke={active ? '#5e3400' : '#1b2b40'}
+                  strokeWidth="1.35"
                 />
-                {t.kind === 'city' ? (
-                  <>
-                    <path
-                      d="m-6 0 6-6 6 6"
-                      fill="none"
-                      stroke={active ? '#fff' : '#bd8d6c'}
-                      strokeWidth="2"
-                    />
-                    <path d="M-4 0v6h8V0" fill={active ? '#fff' : '#bd8d6c'} />
-                  </>
-                ) : (
-                  <path d="m-5 5 5-10 5 10Z" fill="#fff" opacity=".85" />
-                )}
-              </>
-            )}
-            {showLabel && (
-              <>
+                <path
+                  d={innerD}
+                  fill={`url(#${active ? ids.activeFace : isMajor ? ids.blueFace : ids.poiFace})`}
+                  stroke="#091d42"
+                  strokeWidth="1"
+                />
                 <rect
-                  x={labelX - width / 2}
-                  y={below ? 15 : -34}
-                  width={width}
-                  height="17"
-                  rx="4"
-                  fill={active ? 'var(--map-active-label, #354b40)' : 'var(--map-label, #fffdf1)'}
-                  opacity=".96"
+                  x={ballCx}
+                  y={yTop + border + 1}
+                  width={w / 2 - ballCx - border - 3}
+                  height={shineH}
+                  rx="6"
+                  fill={`url(#${ids.glass})`}
                 />
+              </g>
+
+              {/* 3D Pokéball emblem */}
+              <g aria-hidden="true">
+                <circle
+                  cx={ballCx + 0.8}
+                  cy={cy + 1.4}
+                  r={ballR + 0.8}
+                  fill="#051329"
+                  opacity="0.52"
+                />
+                <circle cx={ballCx} cy={cy} r={ballR} fill={`url(#${ids.pokeWhite})`} />
+                <path
+                  d={`M ${ballCx - ballR} ${cy} A ${ballR} ${ballR} 0 0 1 ${ballCx + ballR} ${cy} Z`}
+                  fill={`url(#${ids.pokeRed})`}
+                />
+                <ellipse
+                  cx={ballCx - ballR * 0.34}
+                  cy={cy - ballR * 0.44}
+                  rx={ballR * 0.33}
+                  ry={ballR * 0.16}
+                  transform={`rotate(-30 ${ballCx - ballR * 0.34} ${cy - ballR * 0.44})`}
+                  fill="#ffffff"
+                  opacity="0.68"
+                />
+                <line
+                  x1={ballCx - ballR}
+                  y1={cy}
+                  x2={ballCx + ballR}
+                  y2={cy}
+                  stroke="#161f2c"
+                  strokeWidth={ballR * 0.19}
+                />
+                <circle
+                  cx={ballCx}
+                  cy={cy}
+                  r={ballR}
+                  fill="none"
+                  stroke="#161f2c"
+                  strokeWidth={ballR * 0.13}
+                />
+                <circle cx={ballCx} cy={cy} r={ballR * 0.35} fill="#161f2c" />
+                <circle cx={ballCx} cy={cy} r={ballR * 0.22} fill="#ffffff" />
+                <circle
+                  cx={ballCx}
+                  cy={cy}
+                  r={ballR * 0.12}
+                  fill="none"
+                  stroke="#aebcd0"
+                  strokeWidth="0.7"
+                />
+              </g>
+
+              {botText ? (
+                <>
+                  <text
+                    x={textCx}
+                    y={cy - (isMajor ? 4.2 : 3.4)}
+                    textAnchor="middle"
+                    fontSize={topSize}
+                    fontWeight="800"
+                    letterSpacing="0.45"
+                    fill="#eaf2ff"
+                    stroke="#081a3a"
+                    strokeWidth="2.3"
+                    strokeLinejoin="round"
+                    paintOrder="stroke"
+                  >
+                    {topText}
+                  </text>
+                  <text
+                    x={textCx}
+                    y={cy + (isMajor ? 11.2 : 9.6)}
+                    textAnchor="middle"
+                    fontSize={botSize}
+                    fontWeight="900"
+                    letterSpacing="0.35"
+                    fill="#ffffff"
+                    stroke="#081a3a"
+                    strokeWidth="2.6"
+                    strokeLinejoin="round"
+                    paintOrder="stroke"
+                  >
+                    {botText}
+                  </text>
+                </>
+              ) : (
                 <text
-                  x={labelX}
-                  y={below ? 27 : -22}
+                  x={textCx}
+                  y={cy + 4.5}
                   textAnchor="middle"
-                  fontSize="9.5"
-                  fontWeight="600"
-                  fill={active ? 'var(--map-active-text, #fff)' : 'var(--map-label-text, #4d6250)'}
+                  fontSize={botSize}
+                  fontWeight="900"
+                  letterSpacing="0.35"
+                  fill="#ffffff"
+                  stroke="#081a3a"
+                  strokeWidth="2.6"
+                  strokeLinejoin="round"
+                  paintOrder="stroke"
                 >
-                  {label}
+                  {topText}
                 </text>
-              </>
-            )}
+              )}
+            </g>
           </g>
         );
       })}
-      <g transform="translate(714 550)" fill="var(--map-compass, #4b7773)">
-        <path d="m0-28-7 27 7-6 7 6Z" />
-        <path d="m0 20-7-19 7 4 7-4Z" opacity=".4" />
-        <text y="-35" textAnchor="middle" fontSize="11" fontWeight="bold">
-          N
-        </text>
-      </g>
-      <text
-        x="76"
-        y="620"
-        fill="var(--map-ocean-text, #568b8a)"
-        fontSize="14"
-        fontFamily="Georgia"
-        fontStyle="italic"
-        letterSpacing="5"
-      >
-        OCEANO DE KANTO
-      </text>
     </svg>
   );
 }
