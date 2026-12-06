@@ -4,13 +4,21 @@ import { readFileSync, existsSync } from 'node:fs';
 import { filterPokemon } from '../src/lib.js';
 import { defenseMatchups } from '../src/typeChart.js';
 const pokemon = JSON.parse(readFileSync(new URL('../src/data/pokemon.json', import.meta.url)));
-test('Pokédex has exactly 151 unique, ordered entries and local sprites', () => {
-  assert.equal(pokemon.length, 151);
+test('Pokédex has 151 Kanto entries and the Coop evolutionary line, with local sprites', () => {
+  assert.equal(pokemon.length, 154);
   for (let i = 1; i <= 151; i++) {
     assert.equal(pokemon[i - 1].id, i);
     assert.ok(existsSync(`public/pokemon/${i}.gif`));
     assert.ok(existsSync(`public/sprites/${i}.png`));
     assert.equal(Object.keys(pokemon[i - 1].stats).length, 6);
+  }
+  assert.deepEqual(
+    pokemon.slice(151).map((p) => p.id),
+    [443, 444, 445],
+  );
+  for (const p of pokemon.slice(151)) {
+    assert.ok(existsSync(`public/pokemon/${p.id}.gif`));
+    assert.ok(existsSync(`public/sprites/${p.id}.png`));
   }
 });
 test('types, stats and abilities use original Generation III data', () => {
@@ -39,4 +47,16 @@ test('Generation III defensive type multipliers include double weaknesses and im
   assert.equal(charizard.find((x) => x.type === 'Rock').multiplier, 4);
   assert.equal(charizard.find((x) => x.type === 'Ground').multiplier, 0);
   assert.equal(defenseMatchups(['Steel']).find((x) => x.type === 'Ghost').multiplier, 0.5);
+});
+
+test('Coop Gible family has official stats and linked evolutions', () => {
+  const [gible, gabite, garchomp] = pokemon.slice(151);
+  assert.deepEqual(gible.types, ['Dragon', 'Ground']);
+  assert.equal(gible.stats.HP, 58);
+  assert.equal(gabite.stats.Speed, 82);
+  assert.equal(garchomp.stats.Attack, 130);
+  assert.deepEqual(gible.evolution.next, [['444', 'Level 24']]);
+  assert.deepEqual(gabite.evolution.next, [['445', 'Level 48']]);
+  assert.deepEqual(garchomp.evolution.prev, ['444', 'Level 48']);
+  assert.equal(filterPokemon(pokemon, { search: '#0443' })[0].name, 'Gible');
 });

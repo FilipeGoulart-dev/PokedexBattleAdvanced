@@ -37,7 +37,7 @@ export const typeColors = {
   Steel: '#8b9da5',
   Dark: '#887e72',
 };
-export const pad = (id) => String(id).padStart(3, '0');
+export const pad = (id) => String(id).padStart(id > 151 ? 4 : 3, '0');
 export const descriptions = {
   1: 'A semente em suas costas cresce junto com ele. Um parceiro equilibrado para os primeiros desafios de Kanto.',
   4: 'A chama na ponta de sua cauda indica sua vitalidade. Evolui em um dos Pokémon mais emblemáticos de Kanto.',
@@ -47,6 +47,9 @@ export const descriptions = {
   133: 'Sua evolução se adapta a diferentes condições. Em Kanto, Water Stone, Thunder Stone e Fire Stone oferecem três caminhos.',
   150: 'Um Pokémon criado a partir de pesquisas genéticas, com notável poder psíquico.',
   151: 'Um Pokémon mítico de Kanto, conhecido por sua grande versatilidade de golpes.',
+  443: 'Um Pokémon Dragão e Terra que vive em cavernas. Adicionado pelo mod Pokémon Battle Advanced Coop.',
+  444: 'A evolução de Gible. Seus hábitos estão ligados às cavernas; faz parte do mod Pokémon Battle Advanced Coop.',
+  445: 'A forma final da linha de Gible, conhecida por sua velocidade. Faz parte do mod Pokémon Battle Advanced Coop.',
 };
 export function filterPokemon(
   data,
@@ -55,7 +58,10 @@ export function filterPokemon(
   const q = search.toLowerCase().trim().replace('#', '');
   const list = data.filter(
     (p) =>
-      (!q || p.name.toLowerCase().includes(q) || pad(p.id).includes(q)) &&
+      (!q ||
+        p.name.toLowerCase().includes(q) ||
+        pad(p.id).includes(q) ||
+        String(p.id).padStart(4, '0').includes(q)) &&
       (type === 'all' || p.types.includes(type)) &&
       (status === 'all' ||
         (status === 'caught'

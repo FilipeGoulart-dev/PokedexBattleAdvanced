@@ -1,6 +1,12 @@
 import markdown from './pba_localizacoes_pokemon.md?raw';
 import catalogue from './pokemon.json';
 import { parseLocationsMarkdown } from '../parseLocationsMarkdown.js';
+import { withCoopLocations } from '../coopLocations.js';
 
-// The supplied Markdown is the only location dataset; edits are picked up by Vite.
-export default parseLocationsMarkdown(markdown, catalogue);
+// Preserve the Wiki dataset and add the separately attributed Coop records.
+export default withCoopLocations(
+  parseLocationsMarkdown(
+    markdown,
+    catalogue.filter((p) => !p.special),
+  ),
+);

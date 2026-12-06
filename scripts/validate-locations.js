@@ -9,7 +9,10 @@ try {
   const catalogue = JSON.parse(
     await readFile(new URL('../src/data/pokemon.json', import.meta.url), 'utf8'),
   );
-  const { coverage } = parseLocationsMarkdown(markdown, catalogue);
+  const { coverage } = parseLocationsMarkdown(
+    markdown,
+    catalogue.filter((p) => !p.special),
+  );
   console.log(
     `Markdown válido: ${coverage.includedSpecies} Pokémon da Pokédex e ${coverage.includedRecords} registros de aparição.`,
   );

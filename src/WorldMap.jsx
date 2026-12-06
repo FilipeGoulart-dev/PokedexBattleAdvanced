@@ -100,10 +100,10 @@ export default function WorldMap({ onGuide, onPokemon }) {
         <div>
           <div className="eyebrow">EXPLORE CADA CAMINHO</div>
           <h1>Seu próximo destino.</h1>
-          <p>Explore Kanto e encontre seus parceiros nas áreas do Markdown.</p>
+          <p>Explore Kanto e encontre seus parceiros, incluindo a adição do mod Coop.</p>
         </div>
         <span className="reference-chip">
-          <Compass size={14} /> Encontros · PBA Wiki
+          <Compass size={14} /> Encontros · PBA Wiki e Coop
         </span>
       </div>
       <div className="region-overview">
@@ -268,7 +268,7 @@ export default function WorldMap({ onGuide, onPokemon }) {
           </div>
           <p className="map-disclaimer">
             Mapa isométrico ilustrado, sem escala. Clique nas plaquinhas para consultar os encontros
-            registrados no Markdown da PBA Wiki.
+            registrados na PBA Wiki e no mod Coop.
           </p>
         </div>
         <aside className="destination-panel" aria-label="Detalhes do destino">
@@ -281,7 +281,7 @@ export default function WorldMap({ onGuide, onPokemon }) {
           <p className="destination-description">
             {town.kind === 'unmapped'
               ? town.desc
-              : `${town.areas.length} ${town.areas.length === 1 ? 'área registrada' : 'áreas registradas'} no Markdown.`}
+              : `${town.areas.length} ${town.areas.length === 1 ? 'área registrada' : 'áreas registradas'} nas fontes.`}
           </p>
           {town.areas.length > 1 && (
             <label className="destination-area-select">
@@ -325,13 +325,19 @@ export default function WorldMap({ onGuide, onPokemon }) {
                         <small>{e.location}</small>
                         <span className="map-encounter-values">
                           <span>
-                            Nv. {e.min}
-                            {e.min !== e.max ? `–${e.max}` : ''}
+                            {e.min == null
+                              ? 'Nível não informado'
+                              : `Nv. ${e.min}${e.min !== e.max ? `–${e.max}` : ''}`}
                           </span>
-                          <b>{formatChance(e.chance)}</b>
+                          <b>
+                            {formatChance(e.chance)}
+                            {e.estimated ? ' estimada · Coop' : ''}
+                          </b>
                           <span title={periodLabels[e.period]}>
                             <PeriodIcon size={10} />
-                            {e.period === 'sempre' ? 'Sempre' : periodLabels[e.period]}
+                            {e.period === 'sempre'
+                              ? 'Sempre'
+                              : periodLabels[e.period] || 'Horário não informado'}
                           </span>
                         </span>
                       </span>
@@ -351,7 +357,7 @@ export default function WorldMap({ onGuide, onPokemon }) {
               <p>
                 {town.records.length
                   ? 'Nenhum registro corresponde aos filtros.'
-                  : 'Nenhum encontro registrado para este destino no Markdown.'}
+                  : 'Nenhum encontro registrado para este destino nas fontes.'}
               </p>
             </div>
           )}
