@@ -51,6 +51,10 @@ const chart = {
   Dark: { Fighting: 0.5, Psychic: 2, Ghost: 2, Dark: 0.5, Steel: 0.5 },
   Steel: { Fire: 0.5, Water: 0.5, Electric: 0.5, Ice: 2, Rock: 2, Steel: 0.5 },
 };
+export const TYPES = Object.keys(chart);
+export function attackMultiplier(attack, defenderTypes) {
+  return defenderTypes.reduce((total, defense) => total * (chart[attack]?.[defense] ?? 1), 1);
+}
 export function defenseMatchups(types) {
   return Object.keys(chart).map((attack) => ({
     type: attack,

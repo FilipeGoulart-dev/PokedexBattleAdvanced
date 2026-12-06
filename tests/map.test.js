@@ -141,3 +141,23 @@ test('Coop Gible is indexed in Rock Tunnel with estimated chance and unknown tim
   assert.equal(filterMapRecords(rock.records, { query: '0443' }).length, 1);
   assert.equal(filterMapRecords(rock.records, { query: 'Gible', period: 'dia' }).length, 0);
 });
+
+test('mapa conta o que falta capturar por destino e respeita dia/noite', async () => {
+  const { missingByGroup, nextTargets } = await import('../src/kantoMap.js');
+  const all = missingByGroup(index.groups, []);
+  for (const group of index.groups) assert.equal(all[group.id], group.pokemonIds.length, group.id);
+  const route1 = index.groups.find((g) => g.id === 'route-1');
+  const caughtRoute1 = missingByGroup(index.groups, route1.pokemonIds);
+  assert.equal(caughtRoute1['route-1'], 0);
+  const night = missingByGroup(index.groups, [], 'noite');
+  assert.ok(index.groups.every((g) => night[g.id] <= all[g.id]));
+
+  const targets = nextTargets(data.species, pokemon, [], { limit: 5 });
+  assert.equal(targets.length, 5);
+  for (let i = 1; i < targets.length; i++)
+    assert.ok((targets[i - 1].encounter.chance || 0) >= (targets[i].encounter.chance || 0));
+  const first = targets[0].pokemon.id;
+  assert.ok(
+    !nextTargets(data.species, pokemon, [first], { limit: 5 }).some((t) => t.pokemon.id === first),
+  );
+});

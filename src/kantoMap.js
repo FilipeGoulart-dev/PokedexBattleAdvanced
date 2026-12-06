@@ -127,3 +127,46 @@ export function searchMapGroups(groups, { query = '', layer = 'all', period = 'a
     );
   });
 }
+
+/** Espécies ainda não capturadas em cada destino (respeitando o horário escolhido). */
+export function missingByGroup(groups, caught = [], period = 'all') {
+  const owned = new Set(caught);
+  const result = {};
+  for (const group of groups) {
+    const missing = new Set(
+      filterMapRecords(group.records, { period })
+        .filter((record) => !owned.has(record.pokemonId))
+        .map((record) => record.pokemonId),
+    );
+    result[group.id] = missing.size;
+  }
+  return result;
+}
+
+/**
+ * Próximos alvos: Pokémon não capturados com o encontro de maior chance registrado.
+ * Encontros com chance estimada (Coop) ficam depois dos confirmados pela Wiki.
+ */
+export function nextTargets(species, catalogue, caught = [], { limit = 3, period = 'all' } = {}) {
+  const owned = new Set(caught);
+  const targets = [];
+  for (const p of catalogue) {
+    if (owned.has(p.id)) continue;
+    const encounters = (species[p.id]?.encounters || []).filter(
+      (e) => period === 'all' || !e.period || e.period === period || e.period === 'sempre',
+    );
+    if (!encounters.length) continue;
+    const best = [...encounters].sort(
+      (a, b) => Number(!!a.estimated) - Number(!!b.estimated) || (b.chance || 0) - (a.chance || 0),
+    )[0];
+    targets.push({ pokemon: p, encounter: best });
+  }
+  return targets
+    .sort(
+      (a, b) =>
+        Number(!!a.encounter.estimated) - Number(!!b.encounter.estimated) ||
+        (b.encounter.chance || 0) - (a.encounter.chance || 0) ||
+        a.pokemon.id - b.pokemon.id,
+    )
+    .slice(0, limit);
+}

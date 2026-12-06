@@ -1,0 +1,131 @@
+// Conquistas e estatísticas do treinador, calculadas a partir do progresso salvo.
+
+const has = (set, ids) => ids.every((id) => set.has(id));
+const hasAny = (set, ids) => ids.some((id) => set.has(id));
+
+/** Progresso de captura por tipo (apenas os 151 de Kanto). */
+export function typeProgress(pokemon, caught) {
+  const owned = new Set(caught);
+  const rows = {};
+  for (const p of pokemon) {
+    if (p.special) continue;
+    for (const type of p.types) {
+      rows[type] ||= { type, total: 0, caught: 0 };
+      rows[type].total++;
+      if (owned.has(p.id)) rows[type].caught++;
+    }
+  }
+  return Object.values(rows).sort(
+    (a, b) => b.caught / b.total - a.caught / a.total || b.total - a.total,
+  );
+}
+
+/**
+ * Lista de conquistas. `state` = { pokemon, caught, favorites, progress, chapters,
+ * team, quizBest, completedAreas, nuzlocke }.
+ */
+export function computeAchievements(state) {
+  const {
+    pokemon = [],
+    caught = [],
+    favorites = [],
+    progress = [],
+    chapters = 12,
+    team = [],
+    quizBest = 0,
+    completedAreas = 0,
+    nuzlockeEncounters = 0,
+  } = state;
+  const owned = new Set(caught);
+  const kantoCaught = caught.filter((id) => id >= 1 && id <= 151).length;
+  const types = typeProgress(pokemon, caught);
+  const completeTypes = types.filter((t) => t.caught === t.total).length;
+  const list = [
+    ['first-catch', 'Primeira captura', 'Registre seu primeiro Pokémon.', kantoCaught, 1],
+    ['collector', 'Colecionador', 'Capture 25 Pokémon de Kanto.', kantoCaught, 25],
+    ['researcher', 'Pesquisador', 'Capture 75 Pokémon de Kanto.', kantoCaught, 75],
+    ['dex-master', 'Pokédex completa', 'Capture os 151 Pokémon de Kanto.', kantoCaught, 151],
+    [
+      'starters',
+      'Trio inicial',
+      'Tenha um Pokémon de cada linha inicial (Bulbasaur, Charmander e Squirtle).',
+      [hasAny(owned, [1, 2, 3]), hasAny(owned, [4, 5, 6]), hasAny(owned, [7, 8, 9])].filter(Boolean)
+        .length,
+      3,
+    ],
+    [
+      'eeveelutions',
+      'Evolução versátil',
+      'Capture Vaporeon, Jolteon e Flareon.',
+      [134, 135, 136].filter((id) => owned.has(id)).length,
+      3,
+    ],
+    [
+      'fossils',
+      'Paleontólogo',
+      'Capture Omanyte, Kabuto e Aerodactyl.',
+      [138, 140, 142].filter((id) => owned.has(id)).length,
+      3,
+    ],
+    [
+      'birds',
+      'Aves lendárias',
+      'Capture Articuno, Zapdos e Moltres.',
+      [144, 145, 146].filter((id) => owned.has(id)).length,
+      3,
+    ],
+    [
+      'legends',
+      'Lendas de Kanto',
+      'Capture Mewtwo e Mew.',
+      [150, 151].filter((id) => owned.has(id)).length,
+      2,
+    ],
+    [
+      'coop',
+      'Dragão das cavernas',
+      'Capture Garchomp, da linha adicionada pelo mod Coop.',
+      has(owned, [445]) ? 1 : 0,
+      1,
+    ],
+    ['type-expert', 'Especialista', 'Complete todos os Pokémon de um tipo.', completeTypes, 1],
+    [
+      'explorer',
+      'Explorador',
+      'Capture todas as espécies de um destino do mapa.',
+      completedAreas,
+      1,
+    ],
+    ['cartographer', 'Cartógrafo', 'Complete 10 destinos do mapa.', completedAreas, 10],
+    ['first-steps', 'Primeiros passos', 'Conclua uma etapa do guia.', progress.length, 1],
+    ['champion', 'Hall da Fama', 'Conclua todas as etapas do guia.', progress.length, chapters],
+    ['full-team', 'Equipe completa', 'Monte uma equipe com 6 Pokémon.', team.length, 6],
+    ['fan', 'Fã número 1', 'Favorite 10 Pokémon.', favorites.length, 10],
+    ['quiz-eye', 'Olho de treinador', 'Acerte 10 seguidos no quiz.', quizBest, 10],
+    ['quiz-master', 'Mestre do quiz', 'Acerte 25 seguidos no quiz.', quizBest, 25],
+    [
+      'nuzlocke',
+      'Desafio Nuzlocke',
+      'Registre 8 encontros no modo Nuzlocke.',
+      nuzlockeEncounters,
+      8,
+    ],
+  ];
+  return list.map(([id, title, description, value, goal]) => ({
+    id,
+    title,
+    description,
+    value: Math.min(value, goal),
+    goal,
+    unlocked: value >= goal,
+  }));
+}
+
+export function achievementSummary(achievements) {
+  const unlocked = achievements.filter((a) => a.unlocked).length;
+  return {
+    unlocked,
+    total: achievements.length,
+    percent: Math.round((unlocked / achievements.length) * 100),
+  };
+}

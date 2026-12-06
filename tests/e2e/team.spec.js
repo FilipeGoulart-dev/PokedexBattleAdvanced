@@ -1,0 +1,227 @@
+import { test, expect } from '@playwright/test';
+
+// Resolve CSS Color 4 (color-mix included) through canvas, then composite surfaces.
+async function expectReadable(page, selectors) {
+  const measurements = await page.evaluate((selectors) => {
+    const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    function rgba(value) {
+      context.clearRect(0, 0, 1, 1);
+      context.fillStyle = value;
+      context.fillRect(0, 0, 1, 1);
+      const bytes = Array.from(context.getImageData(0, 0, 1, 1).data);
+      return [...bytes.slice(0, 3), bytes[3] / 255];
+    }
+    const lum = (color) =>
+      color
+        .slice(0, 3)
+        .map((x) => {
+          x /= 255;
+          return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+        })
+        .reduce((total, x, i) => total + x * [0.2126, 0.7152, 0.0722][i], 0);
+    return selectors.flatMap((selector) =>
+      Array.from(document.querySelectorAll(selector)).map((element) => {
+        const style = getComputedStyle(element);
+        const parents = [];
+        for (let p = element; p; p = p.parentElement) parents.unshift(p);
+        let bg = [255, 255, 255];
+        for (const p of parents) {
+          const c = rgba(getComputedStyle(p).backgroundColor);
+          bg = bg.map((v, i) => c[i] * c[3] + v * (1 - c[3]));
+        }
+        const fg = rgba(style.color);
+        const L = lum(fg),
+          B = lum(bg);
+        return {
+          selector,
+          text: element.textContent.trim().slice(0, 55),
+          ratio: (Math.max(L, B) + 0.05) / (Math.min(L, B) + 0.05),
+        };
+      }),
+    );
+  }, selectors);
+  for (const selector of selectors)
+    expect(
+      measurements.some((m) => m.selector === selector),
+      `nenhum elemento: ${selector}`,
+    ).toBe(true);
+  const failures = measurements.filter((m) => m.ratio < 4.5);
+  expect(failures, JSON.stringify(failures.slice(0, 12), null, 1)).toEqual([]);
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('pokeatlas-onboarded', 'true');
+  });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+});
+
+test('monta a equipe pela ficha e pelo seletor, com análise e melhor build', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Ver detalhes de Charizard', exact: true }).click();
+  await page.getByRole('tab', { name: 'Melhor build', exact: true }).click();
+  await expect(page.locator('.build-summary')).toContainText('Atacante especial veloz');
+  await expect(page.locator('.build-summary')).toContainText('Natureza Tímida');
+  await expect(page.locator('.build-stats')).toContainText('167');
+  await expect(page.locator('.suggested-moves li')).toHaveCount(4);
+  await page.getByRole('tab', { name: 'Golpes', exact: true }).click();
+  await expect(page.locator('.learnset-table')).toContainText('Flamethrower');
+  await page.getByRole('button', { name: /Adicionar à equipe/ }).click();
+  await page.getByRole('tab', { name: 'Melhor build', exact: true }).click();
+  await page.getByRole('button', { name: 'Abrir no Montador de Equipe' }).click();
+  await expect(page).toHaveURL(/#team$/);
+  await expect(page.locator('.team-slot:not(.empty)')).toHaveCount(1);
+
+  for (const name of ['Blastoise', 'Pikachu']) {
+    await page.getByLabel('Buscar Pokémon para a equipe').fill(name);
+    await page.getByRole('button', { name: `Adicionar ${name} à equipe`, exact: true }).click();
+  }
+  await expect(page.locator('.team-slot:not(.empty)')).toHaveCount(3);
+  await expect(page.locator('.team-summary-cards')).toContainText('Elétrico');
+  expect(JSON.parse(await page.evaluate(() => localStorage.getItem('pokeatlas-team')))).toEqual([
+    6, 9, 25,
+  ]);
+
+  await page.getByRole('tab', { name: 'Contra líderes' }).click();
+  await expect(page.locator('.matchup-card').first()).toBeVisible();
+  await page.getByRole('tab', { name: 'Melhor build' }).click();
+  await expect(page.locator('.team-build-detail')).toContainText('Onde treinar os EVs');
+
+  await page.reload();
+  await expect(page.locator('.team-slot:not(.empty)')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Remover Pikachu da equipe' }).click();
+  await expect(page.locator('.team-slot:not(.empty)')).toHaveCount(2);
+});
+
+test('ferramentas: calculadora de tipos e estimativa de dano', async ({ page }) => {
+  await page.goto('/#tools');
+  await expect(page.locator('.type-result')).toContainText('×4');
+  await page.getByLabel('Tipo do golpe').selectOption('Ground');
+  await expect(page.locator('.type-result')).toContainText('×0');
+  await page.getByRole('tab', { name: /Comparar/ }).click();
+  await expect(page.locator('.compare-table')).toContainText('534');
+  await expect(page.locator('.damage-block').first()).toContainText('Fire Blast');
+  await expect(page.locator('.compare-insights')).toContainText('Charizard age primeiro');
+});
+
+test('quiz revela a resposta e conta a sequência', async ({ page }) => {
+  await page.goto('/#quiz');
+  const answer = await page.locator('.quiz-stage img').getAttribute('src');
+  const id = Number(answer.match(/(\d+)\.png/)[1]);
+  const names = await page.locator('.quiz-option').allTextContents();
+  const pokemon = await page.evaluate(
+    async (id) =>
+      (await (await fetch('/src/data/pokemon.json')).json()).find((p) => p.id === id).name,
+    id,
+  );
+  const index = names.findIndex((n) => n.endsWith(pokemon));
+  await page.keyboard.press(String(index + 1));
+  await expect(page.locator('.quiz-reveal')).toContainText('Acertou');
+  await expect(page.locator('.quiz-streak')).toContainText('1');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.quiz-reveal')).toHaveCount(0);
+});
+
+test('treinador: conquistas, Nuzlocke e backup com código de transferência', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('progress')) return;
+    sessionStorage.setItem('progress', '1');
+    localStorage.setItem('pokeatlas-caught', '[1,4,7]');
+  });
+  await page.goto('/#trainer');
+  await expect(page.locator('.achievement-grid li.unlocked')).toHaveCount(2);
+  await page.getByRole('tab', { name: 'Nuzlocke' }).click();
+  await page.getByLabel('Primeiro encontro em Rota 1', { exact: true }).selectOption({ index: 1 });
+  await page.getByLabel('Apelido do encontro em Rota 1', { exact: true }).fill('Birdie');
+  await expect(page.locator('.nuzlocke-summary')).toContainText('1 encontros');
+
+  await page.getByRole('button', { name: 'Backup do progresso' }).click();
+  await page.getByRole('button', { name: 'Copiar código' }).click();
+  const code = await page.locator('.transfer-code textarea').first().inputValue();
+  expect(code).toMatch(/^PKA1\./);
+
+  await page.evaluate(() => {
+    localStorage.removeItem('pokeatlas-caught');
+    localStorage.removeItem('pokeatlas-nuzlocke');
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Backup do progresso' }).click();
+  await page.getByRole('button', { name: 'Colar código' }).click();
+  await page.getByLabel('Código de transferência').fill(code);
+  await page.getByRole('button', { name: 'Ler código' }).click();
+  await expect(page.locator('.backup-confirm')).toContainText('3 capturas');
+  await page.getByRole('button', { name: 'Restaurar agora' }).click();
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('pokeatlas-nuzlocke')))
+    .toContain('Birdie');
+  expect(await page.evaluate(() => localStorage.getItem('pokeatlas-caught'))).toBe('[1,4,7]');
+});
+
+test('mapa mostra quanto falta capturar e filtra destinos completos', async ({ page }) => {
+  await page.goto('/#map');
+  await page.getByText('Só o que falta capturar').click();
+  await expect(page.locator('.destination-missing')).toContainText(/Faltam \d+ de \d+/);
+  await expect(page.locator('.map-missing-badge').first()).toBeAttached();
+});
+
+for (const theme of ['light', 'dark']) {
+  test(`novas páginas mantêm contraste WCAG >= 4.5 no tema ${theme}`, async ({ page }) => {
+    await page.addInitScript(
+      (dark) => {
+        localStorage.setItem('pokeatlas-dark', dark);
+        localStorage.setItem('pokeatlas-team', '[6,9,25]');
+      },
+      String(theme === 'dark'),
+    );
+    await page.goto('/#team');
+    await page.locator('.team-slots').waitFor();
+    await expectReadable(page, [
+      '.team-slot-main strong',
+      '.team-slot-role',
+      '.team-summary-cards strong',
+      '.team-summary-cards small',
+      '.team-tabs button',
+      '.type-matrix tbody th',
+      '.team-picker-grid strong',
+      '.team-picker-grid small',
+    ]);
+    await page.getByRole('tab', { name: 'Melhor build' }).click();
+    await expectReadable(page, [
+      '.build-headline > span',
+      '.build-role-summary',
+      '.build-stats td',
+      '.suggested-moves strong',
+      '.suggested-moves small',
+      '.build-reasons li',
+      '.ev-spot-row strong',
+    ]);
+    await page.goto('/#tools');
+    await page.getByRole('tab', { name: /Comparar/ }).click();
+    await expectReadable(page, [
+      '.tool-select span',
+      '.compare-heads strong',
+      '.compare-heads small',
+      '.compare-table td b',
+      '.compare-insights p',
+      '.damage-result span',
+    ]);
+    await page.goto('/#quiz');
+    await page.locator('.quiz-option').first().waitFor();
+    await expectReadable(page, ['.quiz-option', '.quiz-side article span', '.quiz-streak']);
+    await page.goto('/#trainer');
+    await page.locator('.achievement-grid').waitFor();
+    await expectReadable(page, [
+      '.achievement-grid strong',
+      '.achievement-grid small',
+      '.trainer-hero p',
+    ]);
+    await page.getByRole('tab', { name: 'Nuzlocke' }).click();
+    await expectReadable(page, [
+      '.nuzlocke-intro li',
+      '.nuzlocke-table tbody th strong',
+      '.nuzlocke-table tbody th small',
+    ]);
+  });
+}

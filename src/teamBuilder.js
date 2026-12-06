@@ -1,0 +1,645 @@
+import { TYPES, attackMultiplier, defenseMatchups } from './typeChart.js';
+
+// ---------------------------------------------------------------------------
+// Atributos (Geração III: IVs 0–31, EVs até 255 por atributo e 510 no total)
+// ---------------------------------------------------------------------------
+export const STAT_KEYS = ['HP', 'Attack', 'Defense', 'Sp. Attack', 'Sp. Defense', 'Speed'];
+export const STAT_LABELS = {
+  HP: 'HP',
+  Attack: 'Ataque',
+  Defense: 'Defesa',
+  'Sp. Attack': 'Atq. especial',
+  'Sp. Defense': 'Def. especial',
+  Speed: 'Velocidade',
+};
+export const STAT_SHORT = {
+  HP: 'HP',
+  Attack: 'Atq',
+  Defense: 'Def',
+  'Sp. Attack': 'AtE',
+  'Sp. Defense': 'DfE',
+  Speed: 'Vel',
+};
+export const MAX_TEAM = 6;
+export const EV_TOTAL_LIMIT = 510;
+
+// Mesmos nomes em português usados na PokeCriação.
+export const NATURES = {
+  hardy: { name: 'Forte', up: null, down: null },
+  lonely: { name: 'Solitária', up: 'Attack', down: 'Defense' },
+  brave: { name: 'Valente', up: 'Attack', down: 'Speed' },
+  adamant: { name: 'Firme', up: 'Attack', down: 'Sp. Attack' },
+  naughty: { name: 'Danada', up: 'Attack', down: 'Sp. Defense' },
+  bold: { name: 'Ousada', up: 'Defense', down: 'Attack' },
+  relaxed: { name: 'Relaxada', up: 'Defense', down: 'Speed' },
+  impish: { name: 'Arteira', up: 'Defense', down: 'Sp. Attack' },
+  lax: { name: 'Desleixada', up: 'Defense', down: 'Sp. Defense' },
+  timid: { name: 'Tímida', up: 'Speed', down: 'Attack' },
+  hasty: { name: 'Apressada', up: 'Speed', down: 'Defense' },
+  jolly: { name: 'Alegre', up: 'Speed', down: 'Sp. Attack' },
+  naive: { name: 'Ingênua', up: 'Speed', down: 'Sp. Defense' },
+  modest: { name: 'Modesta', up: 'Sp. Attack', down: 'Attack' },
+  mild: { name: 'Suave', up: 'Sp. Attack', down: 'Defense' },
+  quiet: { name: 'Quieta', up: 'Sp. Attack', down: 'Speed' },
+  rash: { name: 'Precipitada', up: 'Sp. Attack', down: 'Sp. Defense' },
+  calm: { name: 'Calma', up: 'Sp. Defense', down: 'Attack' },
+  gentle: { name: 'Gentil', up: 'Sp. Defense', down: 'Defense' },
+  sassy: { name: 'Atrevida', up: 'Sp. Defense', down: 'Speed' },
+  careful: { name: 'Cuidadosa', up: 'Sp. Defense', down: 'Sp. Attack' },
+};
+
+export function natureInfo(id) {
+  const nature = NATURES[id] || NATURES.hardy;
+  return {
+    id: NATURES[id] ? id : 'hardy',
+    ...nature,
+    effect: nature.up
+      ? `+${STAT_LABELS[nature.up]}, −${STAT_LABELS[nature.down]}`
+      : 'Neutra (sem bônus)',
+  };
+}
+
+const total = (stats) => STAT_KEYS.reduce((sum, key) => sum + stats[key], 0);
+
+/** Fórmula oficial de atributos da Geração III. */
+export function calcStat(key, base, { level = 50, iv = 31, ev = 0, nature = 'hardy' } = {}) {
+  const core = Math.floor(((2 * base + iv + Math.floor(ev / 4)) * level) / 100);
+  if (key === 'HP') return base === 1 ? 1 : core + level + 10;
+  const n = natureInfo(nature);
+  const modifier = n.up === key ? 110 : n.down === key ? 90 : 100;
+  return Math.floor(((core + 5) * modifier) / 100);
+}
+
+/** Atributos finais; sem `build`, usa natureza neutra e nenhum EV. */
+export function statsAt(p, build, level = 50) {
+  return Object.fromEntries(
+    STAT_KEYS.map((key) => [
+      key,
+      calcStat(key, p.stats[key], {
+        level,
+        ev: build?.evs?.[key] || 0,
+        nature: build?.nature?.id || 'hardy',
+      }),
+    ]),
+  );
+}
+
+/** Faixa de valores possíveis (IV 0/EV 0/natureza negativa até IV 31/EV 252/natureza positiva). */
+export function statRange(key, base, level = 50) {
+  const negative =
+    key === 'HP' ? 'hardy' : Object.keys(NATURES).find((n) => NATURES[n].down === key);
+  const positive = key === 'HP' ? 'hardy' : Object.keys(NATURES).find((n) => NATURES[n].up === key);
+  return {
+    min: calcStat(key, base, { level, iv: 0, ev: 0, nature: negative }),
+    max: calcStat(key, base, { level, iv: 31, ev: 252, nature: positive }),
+  };
+}
+
+const spread = (entries) => {
+  const evs = Object.fromEntries(STAT_KEYS.map((key) => [key, 0]));
+  for (const [key, value] of entries) evs[key] = value;
+  return evs;
+};
+
+const ROLES = {
+  'fast-physical': {
+    label: 'Atacante físico veloz',
+    summary: 'Ataca primeiro e derruba com golpes físicos antes de levar dano.',
+  },
+  'fast-special': {
+    label: 'Atacante especial veloz',
+    summary: 'Usa a Velocidade para disparar golpes especiais antes do adversário.',
+  },
+  'fast-mixed': {
+    label: 'Atacante misto veloz',
+    summary: 'Ataque e Atq. especial equilibrados: pega de surpresa muralhas físicas e especiais.',
+  },
+  'bulky-physical': {
+    label: 'Força bruta física',
+    summary: 'Não é muito rápido, mas aguenta golpes e responde com muito dano físico.',
+  },
+  'bulky-special': {
+    label: 'Força bruta especial',
+    summary: 'Resiste bem e devolve golpes especiais poderosos, mesmo agindo depois.',
+  },
+  'bulky-mixed': {
+    label: 'Atacante misto resistente',
+    summary: 'Dano dos dois lados com HP extra para sobreviver mais um turno.',
+  },
+  'wall-physical': {
+    label: 'Muralha física',
+    summary: 'Segura atacantes físicos (Ataque) e desgasta o adversário com o tempo.',
+  },
+  'wall-special': {
+    label: 'Muralha especial',
+    summary: 'Segura golpes especiais (Fogo, Água, Elétrico, Psíquico…) com folga.',
+  },
+  'wall-mixed': {
+    label: 'Muralha de HP',
+    summary: 'HP enorme: o investimento corrige a defesa mais fraca.',
+  },
+  transform: {
+    label: 'Imitador',
+    summary: 'Transform copia golpes e atributos do adversário, exceto o HP.',
+  },
+};
+
+/**
+ * Recomenda papel, natureza e distribuição de EVs a partir dos atributos base.
+ * É uma heurística de referência (padrão competitivo da Geração III), não uma regra do fangame.
+ */
+export function recommendBuild(p) {
+  const s = p.stats;
+  const atk = s.Attack,
+    spa = s['Sp. Attack'],
+    def = s.Defense,
+    spd = s['Sp. Defense'],
+    spe = s.Speed,
+    hp = s.HP;
+  const offense = Math.max(atk, spa);
+  const physical = atk >= spa;
+  const mixed = Math.min(atk, spa) >= 85 && Math.abs(atk - spa) <= 15;
+  const bestDefense = Math.max(def, spd);
+  const reasons = [];
+  let role, nature, evs;
+
+  if (p.id === 132) {
+    role = 'transform';
+    nature = 'hardy';
+    evs = spread([['HP', 252]]);
+    reasons.push('Transform copia Ataque, Defesas, Atq./Def. especial e Velocidade do alvo.');
+    reasons.push('Só o HP é próprio de Ditto, então todo o investimento vai para ele.');
+  } else if (spe >= 80 && offense >= bestDefense - 10 && (offense >= 80 || spe >= bestDefense)) {
+    role = mixed ? 'fast-mixed' : physical ? 'fast-physical' : 'fast-special';
+    nature = mixed ? 'naive' : physical ? 'jolly' : 'timid';
+    evs = mixed
+      ? spread([
+          ['Speed', 252],
+          ['Attack', 128],
+          ['Sp. Attack', 128],
+        ])
+      : spread([
+          ['Speed', 252],
+          [physical ? 'Attack' : 'Sp. Attack', 252],
+          ['HP', 4],
+        ]);
+    reasons.push(
+      `Velocidade base ${spe} é alta: vale maximizá-la para agir antes da maioria dos adversários.`,
+    );
+    reasons.push(
+      mixed
+        ? `Ataque ${atk} e Atq. especial ${spa} são parecidos; a natureza reduz a Def. especial, que pouco importa a um atacante.`
+        : `${physical ? 'Ataque' : 'Atq. especial'} ${offense} é o atributo ofensivo principal; o outro (${physical ? spa : atk}) é sacrificado pela natureza.`,
+    );
+  } else if (offense >= 90 && offense >= bestDefense) {
+    role = mixed ? 'bulky-mixed' : physical ? 'bulky-physical' : 'bulky-special';
+    nature = mixed ? (physical ? 'lonely' : 'mild') : physical ? 'adamant' : 'modest';
+    evs = mixed
+      ? spread([
+          ['HP', 252],
+          ['Attack', 128],
+          ['Sp. Attack', 128],
+        ])
+      : spread([
+          ['HP', 252],
+          [physical ? 'Attack' : 'Sp. Attack', 252],
+          [physical ? 'Sp. Defense' : 'Defense', 4],
+        ]);
+    reasons.push(
+      `Velocidade base ${spe} não é das melhores: em vez dela, HP extra ajuda a aguentar o primeiro golpe.`,
+    );
+    reasons.push(
+      `${physical ? 'Ataque' : 'Atq. especial'} ${offense} é alto o bastante para causar estrago mesmo agindo depois.`,
+    );
+  } else {
+    const physicalWall = def >= spd;
+    const weaker = Math.min(def, spd);
+    if (hp >= 100 && weaker < bestDefense * 0.5) {
+      role = 'wall-mixed';
+      const patch = physicalWall ? 'Sp. Defense' : 'Defense';
+      nature = patch === 'Defense' ? (physical ? 'impish' : 'bold') : physical ? 'careful' : 'calm';
+      evs = spread([
+        ['HP', 252],
+        [patch, 252],
+        [physicalWall ? 'Defense' : 'Sp. Defense', 4],
+      ]);
+      reasons.push(
+        `HP base ${hp} é enorme, mas ${STAT_LABELS[patch]} (${weaker}) é muito baixa: o investimento compensa esse ponto fraco.`,
+      );
+    } else {
+      role = physicalWall ? 'wall-physical' : 'wall-special';
+      nature = physicalWall ? (physical ? 'impish' : 'bold') : physical ? 'careful' : 'calm';
+      evs = spread([
+        ['HP', 252],
+        [physicalWall ? 'Defense' : 'Sp. Defense', 252],
+        [physicalWall ? 'Sp. Defense' : 'Defense', 4],
+      ]);
+      reasons.push(
+        `${physicalWall ? 'Defesa' : 'Def. especial'} ${bestDefense} é o ponto forte; HP e essa defesa juntos rendem mais que investir em ataque (${offense}).`,
+      );
+    }
+    reasons.push(
+      `A natureza reduz o ${physical ? 'Atq. especial' : 'Ataque'}, o atributo ofensivo que ${p.name} menos usa.`,
+    );
+  }
+
+  const notes = [];
+  if (p.evolution?.next?.length)
+    notes.push(
+      `${p.name} ainda evolui. Os EVs ganhos agora continuam após a evolução, mas a forma final terá outros atributos base.`,
+    );
+  if (total(s) < 330 && p.evolution?.next?.length)
+    notes.push(
+      'Atributos baixos para batalhas difíceis: priorize evoluir antes de investir pesado.',
+    );
+
+  const focus = STAT_KEYS.filter((key) => evs[key] >= 128).sort((a, b) => evs[b] - evs[a]);
+  return {
+    role: { id: role, ...ROLES[role] },
+    nature: natureInfo(nature),
+    evs,
+    focus,
+    reasons,
+    notes,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Sugestão de golpes (a partir dos golpes aprendidos em FR/LG)
+// ---------------------------------------------------------------------------
+const MULTI_HIT = {
+  doublekick: 2,
+  twineedle: 2,
+  bonemerang: 2,
+  doubleslap: 3,
+  cometpunch: 3,
+  furyattack: 3,
+  pinmissile: 3,
+  spikecannon: 3,
+  barrage: 3,
+  armthrust: 3,
+  furyswipes: 3,
+  bulletseed: 3,
+  rockblast: 3,
+  iciclespear: 3,
+  bonerush: 3,
+};
+// Penalidades para golpes com recarga, carga, recuo forte, autodestruição ou condição.
+const MOVE_PENALTY = {
+  hyperbeam: 0.55,
+  solarbeam: 0.6,
+  skyattack: 0.5,
+  skullbash: 0.55,
+  razorwind: 0.5,
+  explosion: 0.15,
+  selfdestruct: 0.15,
+  focuspunch: 0.3,
+  dreameater: 0.3,
+  overheat: 0.6,
+  psychoboost: 0.6,
+  superpower: 0.75,
+  dig: 0.8,
+  fly: 0.8,
+  dive: 0.8,
+  bounce: 0.8,
+  thrash: 0.85,
+  outrage: 0.85,
+  petaldance: 0.85,
+  rollout: 0.4,
+  furycutter: 0.4,
+  snore: 0.2,
+  spitup: 0,
+  facade: 0.6,
+  doubleedge: 0.9,
+  submission: 0.85,
+  takedown: 0.85,
+  hijumpkick: 0.8,
+  jumpkick: 0.85,
+  superpower: 0.85,
+  megakick: 0.8,
+  futuresight: 0.6,
+  uproar: 0.6,
+  revenge: 0.6,
+  bide: 0,
+  struggle: 0,
+  rage: 0.3,
+};
+// Golpes sem poder fixo útil para comparação (dano fixo, OHKO, variável).
+const VARIABLE_POWER = new Set([
+  'seismictoss',
+  'nightshade',
+  'dragonrage',
+  'sonicboom',
+  'superfang',
+  'psywave',
+  'counter',
+  'mirrorcoat',
+  'lowkick',
+  'flail',
+  'reversal',
+  'return',
+  'frustration',
+  'hiddenpower',
+  'fissure',
+  'guillotine',
+  'horndrill',
+  'sheercold',
+  'present',
+  'magnitude',
+  'endeavor',
+  'eruption',
+  'waterspout',
+  'beatup',
+  'naturepower',
+  'secretpower',
+  'weatherball',
+]);
+const SUPPORT_PRIORITY = {
+  physical: ['dragondance', 'swordsdance', 'bulkup', 'agility'],
+  special: ['calmmind', 'amnesia', 'growth', 'agility'],
+  wall: [
+    'softboiled',
+    'recover',
+    'milkdrink',
+    'toxic',
+    'leechseed',
+    'thunderwave',
+    'reflect',
+    'lightscreen',
+    'rest',
+    'stunspore',
+  ],
+};
+
+/** Poder efetivo aproximado de um golpe para comparar opções (precisão e penalidades incluídas). */
+export function effectivePower(move) {
+  // Return com amizade máxima tem poder 102.
+  if (move?.key === 'return') return 102 * (move.accuracy > 0 ? move.accuracy / 100 : 1);
+  if (!move || move.category === 'Status' || VARIABLE_POWER.has(move.key)) return 0;
+  const accuracy = move.accuracy > 0 ? move.accuracy / 100 : 1;
+  return move.power * (MULTI_HIT[move.key] || 1) * accuracy * (MOVE_PENALTY[move.key] ?? 1);
+}
+
+/**
+ * Até 4 golpes: melhor golpe com bônus de mesmo tipo (STAB), cobertura de tipos e,
+ * conforme o papel, um golpe de apoio. `moves` vem de learnableMoves().
+ */
+export function suggestMoves(p, build, moves) {
+  if (!moves?.length) return [];
+  if (build.role.id === 'transform') return moves.filter((m) => m.key === 'transform');
+  const roleId = build.role.id;
+  const wantsPhysical = /physical/.test(roleId);
+  const wantsSpecial = /special/.test(roleId);
+  const mixedOrWall = /mixed/.test(roleId) || roleId.startsWith('wall');
+  const attackerBias = (move) => {
+    if (mixedOrWall)
+      return move.category === 'Físico'
+        ? p.stats.Attack / Math.max(p.stats.Attack, p.stats['Sp. Attack'])
+        : p.stats['Sp. Attack'] / Math.max(p.stats.Attack, p.stats['Sp. Attack']);
+    // Fora da categoria principal: penalidade proporcional ao atributo mais fraco.
+    const offRatio =
+      Math.min(p.stats.Attack, p.stats['Sp. Attack']) /
+      Math.max(p.stats.Attack, p.stats['Sp. Attack']);
+    const offBias = Math.max(0.4, offRatio * 0.9);
+    if (wantsPhysical) return move.category === 'Físico' ? 1 : offBias;
+    if (wantsSpecial) return move.category === 'Especial' ? 1 : offBias;
+    return 1;
+  };
+  const score = (move) =>
+    effectivePower(move) * attackerBias(move) * (p.types.includes(move.type) ? 1.5 : 1);
+  const damaging = moves.filter((m) => effectivePower(m) > 0).sort((a, b) => score(b) - score(a));
+  const chosen = [];
+  const add = (move, reason) => {
+    if (move && !chosen.some((c) => c.key === move.key)) chosen.push({ ...move, reason });
+  };
+  // 1) Melhor golpe STAB de cada tipo do Pokémon.
+  //    Na Geração III a categoria depende do tipo: um STAB da categoria errada
+  //    (ex.: golpes de Água num atacante físico) só entra se nada da categoria certa bater mais forte.
+  for (const type of p.types) {
+    const best = damaging.find((m) => m.type === type);
+    if (!best) continue;
+    const offCategory = !mixedOrWall && attackerBias(best) < 0.8;
+    if (offCategory && damaging.some((m) => attackerBias(m) === 1 && score(m) > score(best)))
+      continue;
+    add(best, `Mesmo tipo (STAB): dano ×1,5`);
+  }
+  // 2) Apoio, quando faz sentido para o papel.
+  const isWall = roleId.startsWith('wall');
+  const supportList = isWall
+    ? SUPPORT_PRIORITY.wall
+    : /mixed/.test(roleId)
+      ? []
+      : SUPPORT_PRIORITY[wantsSpecial ? 'special' : 'physical'];
+  const supports = supportList
+    .map((key) => moves.find((m) => m.key === key))
+    .filter(Boolean)
+    .slice(0, isWall ? 2 : 1);
+  const supportSlots = supports.length;
+  // 3) Cobertura: golpes que acertam super efetivo tipos ainda não cobertos.
+  const covered = () =>
+    new Set(
+      TYPES.filter((def) =>
+        chosen.some((m) => m.category !== 'Status' && attackMultiplier(m.type, [def]) >= 2),
+      ),
+    );
+  while (chosen.length < 4 - supportSlots) {
+    const already = covered();
+    let best = null,
+      bestValue = 0;
+    for (const move of damaging) {
+      if (chosen.some((c) => c.key === move.key || c.type === move.type)) continue;
+      const gain = TYPES.filter(
+        (def) => !already.has(def) && attackMultiplier(move.type, [def]) >= 2,
+      ).length;
+      const value = score(move) * (1 + gain * 0.35);
+      if (value > bestValue) {
+        bestValue = value;
+        best = move;
+      }
+    }
+    if (!best) break;
+    const gained = TYPES.filter(
+      (def) => !already.has(def) && attackMultiplier(best.type, [def]) >= 2,
+    );
+    add(
+      best,
+      gained.length
+        ? `Cobertura: super efetivo contra ${gained.length} ${gained.length === 1 ? 'tipo' : 'tipos'} a mais`
+        : 'Dano alto e confiável',
+    );
+  }
+  for (const support of supports)
+    add(
+      support,
+      isWall ? 'Apoio: desgaste ou recuperação' : 'Apoio: aumenta o poder antes de atacar',
+    );
+  // Completa com outros golpes de apoio, se faltarem golpes de dano.
+  for (const key of SUPPORT_PRIORITY.wall) {
+    if (chosen.length >= 4) break;
+    add(
+      moves.find((m) => m.key === key),
+      'Apoio',
+    );
+  }
+  return chosen.slice(0, 4);
+}
+
+// ---------------------------------------------------------------------------
+// Onde treinar EVs: Pokémon selvagens que concedem o atributo desejado
+// ---------------------------------------------------------------------------
+export function evTrainingSpots(stat, { pokemon, evYieldFor, encountersFor, limit = 3 }) {
+  // Ordena pelo rendimento esperado por encontro (EVs × chance), não só pelos EVs:
+  // um +3 raríssimo rende menos que um +2 comum.
+  const candidates = [];
+  for (const p of pokemon) {
+    const amount = evYieldFor(p.id)[stat] || 0;
+    if (!amount) continue;
+    const encounters = encountersFor(p.id) || [];
+    if (!encounters.length) continue;
+    const best = [...encounters].sort((a, b) => (b.chance || 0) - (a.chance || 0))[0];
+    candidates.push({
+      pokemon: p,
+      amount,
+      encounter: best,
+      expected: amount * (best.chance || 0.05),
+    });
+  }
+  return candidates
+    .sort((a, b) => b.expected - a.expected || b.amount - a.amount || a.pokemon.id - b.pokemon.id)
+    .slice(0, limit);
+}
+
+// ---------------------------------------------------------------------------
+// Análise de equipe
+// ---------------------------------------------------------------------------
+const attackTypesOf = (member, attackTypes) =>
+  attackTypes?.[member.id]?.length ? attackTypes[member.id] : member.types;
+
+/**
+ * Fraquezas, resistências e cobertura ofensiva da equipe.
+ * `attackTypes` (opcional) mapeia id -> tipos dos golpes escolhidos; sem ele, usa os tipos (STAB).
+ */
+export function analyzeTeam(members, attackTypes) {
+  const defense = TYPES.map((type) => {
+    const row = { type, weak: [], resist: [], immune: [], multipliers: {} };
+    for (const member of members) {
+      const m = attackMultiplier(type, member.types);
+      row.multipliers[member.id] = m;
+      if (m === 0) row.immune.push(member.id);
+      else if (m > 1) row.weak.push(member.id);
+      else if (m < 1) row.resist.push(member.id);
+    }
+    return row;
+  });
+  const sharedWeaknesses = defense
+    .filter(
+      (row) => row.weak.length >= 2 && row.weak.length > row.resist.length + row.immune.length,
+    )
+    .sort((a, b) => b.weak.length - a.weak.length);
+  const unresisted = members.length
+    ? defense.filter((row) => !row.resist.length && !row.immune.length).map((row) => row.type)
+    : [];
+  const offense = TYPES.map((type) => ({
+    type,
+    hitters: members
+      .filter((member) =>
+        attackTypesOf(member, attackTypes).some((attack) => attackMultiplier(attack, [type]) >= 2),
+      )
+      .map((member) => member.id),
+  }));
+  const uncovered = members.length
+    ? offense.filter((row) => !row.hitters.length).map((row) => row.type)
+    : [];
+  const coverage = TYPES.length - uncovered.length;
+  const typeCounts = {};
+  for (const member of members)
+    for (const t of member.types) typeCounts[t] = (typeCounts[t] || 0) + 1;
+  const repeatedTypes = Object.entries(typeCounts)
+    .filter(([, n]) => n >= 3)
+    .map(([t]) => t);
+  return {
+    defense,
+    sharedWeaknesses,
+    unresisted,
+    offense,
+    uncovered,
+    coverage: members.length ? coverage : 0,
+    repeatedTypes,
+  };
+}
+
+/** Maior multiplicador que `attacker` causa em `defender` (STAB ou golpes escolhidos). */
+export function bestMultiplier(attackTypes, defenderTypes) {
+  return Math.max(0, ...attackTypes.map((type) => attackMultiplier(type, defenderTypes)));
+}
+
+/** Compara a equipe com a equipe de um treinador: quem responde bem e quem corre risco. */
+export function teamVsTrainer(members, enemies, attackTypes) {
+  return enemies.map((enemy) => {
+    const rows = members.map((member) => {
+      const dealt = bestMultiplier(attackTypesOf(member, attackTypes), enemy.types);
+      const taken = bestMultiplier(enemy.types, member.types);
+      const speedEdge = member.stats.Speed - enemy.stats.Speed;
+      return { id: member.id, dealt, taken, speedEdge, score: dealt / Math.max(taken, 0.25) };
+    });
+    const ranked = [...rows].sort((a, b) => b.score - a.score || b.speedEdge - a.speedEdge);
+    return {
+      enemy,
+      best: ranked.filter((r) => r.dealt >= 2 && r.taken <= 1).map((r) => r.id),
+      risky: rows.filter((r) => r.taken >= 2 && r.dealt < 2).map((r) => r.id),
+      rows: ranked,
+    };
+  });
+}
+
+/** Resumo de 0 a 100 da preparação contra um treinador. */
+export function trainerReadiness(matchups) {
+  if (!matchups.length) return 0;
+  const answered = matchups.filter((m) => m.best.length > 0).length;
+  return Math.round((answered / matchups.length) * 100);
+}
+
+/**
+ * Sugere Pokémon que corrigem fraquezas compartilhadas e ampliam a cobertura.
+ * `pool` normalmente são as formas finais ou os Pokémon capturados.
+ */
+export function suggestTeammates(members, pool, limit = 3) {
+  if (!members.length || members.length >= MAX_TEAM) return [];
+  const analysis = analyzeTeam(members);
+  const weakTypes = analysis.sharedWeaknesses.map((row) => row.type);
+  const unresisted = analysis.unresisted;
+  const uncovered = analysis.uncovered;
+  const memberIds = new Set(members.map((m) => m.id));
+  const scored = pool
+    .filter((p) => !memberIds.has(p.id))
+    .map((p) => {
+      const matchups = defenseMatchups(p.types);
+      const resists = (type) => (matchups.find((m) => m.type === type)?.multiplier ?? 1) < 1;
+      const fixes = weakTypes.filter(resists);
+      const walls = unresisted.filter(resists);
+      const adds = uncovered.filter((type) => bestMultiplier(p.types, [type]) >= 2);
+      const newWeak = analysis.sharedWeaknesses.length
+        ? weakTypes.filter(
+            (type) =>
+              !resists(type) && (matchups.find((m) => m.type === type)?.multiplier ?? 1) > 1,
+          ).length
+        : 0;
+      const score =
+        fixes.length * 3 + walls.length + adds.length * 2 - newWeak * 3 + total(p.stats) / 200;
+      return { pokemon: p, fixes, walls, adds, score };
+    })
+    .filter((s) => s.fixes.length || s.adds.length || s.walls.length)
+    .sort((a, b) => b.score - a.score || a.pokemon.id - b.pokemon.id);
+  return scored.slice(0, limit);
+}
+
+export function sanitizeTeam(value, validIds) {
+  if (!Array.isArray(value)) return [];
+  const result = [];
+  for (const id of value) {
+    const n = Number(id);
+    if (validIds.has(n) && !result.includes(n)) result.push(n);
+    if (result.length === MAX_TEAM) break;
+  }
+  return result;
+}

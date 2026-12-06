@@ -1,0 +1,173 @@
+import { useState } from 'react';
+import pokemon from '../data/pokemon.json';
+import { BASE } from '../assetPath.js';
+import { leaders, elite } from '../data/guide';
+import { typeColors } from '../lib';
+import TypeBadge from '../TypeBadge.jsx';
+import { ArrowRight, Shield, Sparkles, Info, Trophy } from 'lucide-react';
+
+function TrainerCard({ trainer, onPokemon }) {
+  return (
+    <article className="trainer-card">
+      <div className="trainer-overview">
+        <div className="trainer-portrait" style={{ '--poke-color': typeColors[trainer.type] }}>
+          <img src={`${BASE}trainers/${trainer.id}.png`} alt={trainer.name} />
+        </div>
+        <div>
+          <span className="eyebrow">
+            {trainer.badge ? `INSÍGNIA ${trainer.badge.toUpperCase()}` : trainer.city.toUpperCase()}
+          </span>
+          <h3>{trainer.name}</h3>
+          <p>{trainer.badge ? trainer.city : 'Liga Pokémon'}</p>
+          <TypeBadge type={trainer.type} />
+        </div>
+        <span className="trainer-level">Nv. {trainer.level}</span>
+      </div>
+      <div className="trainer-team">
+        {trainer.team.map(([id, level], i) => (
+          <button
+            key={`${id}-${i}`}
+            onClick={() => onPokemon(id)}
+            title={`Ver ${pokemon[id - 1].name}`}
+          >
+            <img src={`${BASE}sprites/${id}.png`} alt={pokemon[id - 1].name} />
+            <strong>{pokemon[id - 1].name}</strong>
+            <small>Nv. {level}</small>
+          </button>
+        ))}
+      </div>
+      <div className="trainer-tip">
+        <Sparkles size={17} />
+        <p>{trainer.tip}</p>
+      </div>
+      {trainer.id === 'champion_rival' && (
+        <p className="fine-print">
+          Acima: três membros fixos. A equipe completa depende da escolha do inicial.
+        </p>
+      )}
+    </article>
+  );
+}
+
+export default function LeadersPage({ onPokemon, onGuideChapter }) {
+  const [trainerTab, setTrainerTab] = useState('gyms');
+  return (
+    <section>
+      <div className="page-title">
+        <div>
+          <div className="eyebrow">CONHEÇA O PRÓXIMO DESAFIO</div>
+          <h1>Prepare-se para a batalha.</h1>
+          <p>Equipes, vantagens e dicas para os encontros que marcam a jornada.</p>
+        </div>
+        <span className="reference-chip">
+          <Shield size={14} /> Equipes originais · FR/LG
+        </span>
+      </div>
+      <div className="leaders-banner">
+        <Trophy size={29} />
+        <div>
+          <h3>Não é só sobre força. É sobre estratégia.</h3>
+          <p>Explore os tipos do adversário, equilibre sua equipe e leve itens de cura.</p>
+        </div>
+        <img src={`${BASE}sprites/25.png`} alt="Pikachu" />
+      </div>
+      <div className="leader-tabs">
+        <button
+          className={trainerTab === 'gyms' ? 'active' : ''}
+          onClick={() => setTrainerTab('gyms')}
+        >
+          Líderes de ginásio <span>8</span>
+        </button>
+        <button
+          className={trainerTab === 'elite' ? 'active' : ''}
+          onClick={() => setTrainerTab('elite')}
+        >
+          Liga Pokémon <span>5</span>
+        </button>
+        <button
+          className={trainerTab === 'rivals' ? 'active' : ''}
+          onClick={() => setTrainerTab('rivals')}
+        >
+          Rival e Equipe Rocket
+        </button>
+      </div>
+      {trainerTab === 'rivals' ? (
+        <div className="rival-grid">
+          <article className="story-card">
+            <img src={`${BASE}trainers/rival_early.png`} alt="Blue, seu rival" />
+            <h2>Blue, seu rival</h2>
+            <p>
+              Escolhe o inicial com vantagem sobre o seu. Os encontros importantes acontecem no
+              laboratório, na Rota 22, em Cerulean, no S.S. Anne, na Pokémon Tower, na Silph Co. e
+              antes da Liga.
+            </p>
+            <h4>Seu inicial → inicial do rival</h4>
+            <div className="rival-starters">
+              {[
+                [1, 4],
+                [4, 7],
+                [7, 1],
+              ].map(([a, b]) => (
+                <div key={a}>
+                  <button onClick={() => onPokemon(a)}>
+                    <img src={`${BASE}sprites/${a}.png`} alt={pokemon[a - 1].name} />
+                    {pokemon[a - 1].name}
+                  </button>
+                  <ArrowRight size={15} />
+                  <button onClick={() => onPokemon(b)}>
+                    <img src={`${BASE}sprites/${b}.png`} alt={pokemon[b - 1].name} />
+                    {pokemon[b - 1].name}
+                  </button>
+                </div>
+              ))}
+            </div>
+            <p className="info-note">
+              A equipe muda durante a história. As imagens mostram os iniciais; nas fases seguintes
+              eles evoluem.
+            </p>
+          </article>
+          <article className="story-card">
+            <img src={`${BASE}trainers/giovanni.png`} alt="Giovanni" />
+            <h2>Giovanni e a Equipe Rocket</h2>
+            <p>
+              Os confrontos principais com Giovanni acontecem no Rocket Hideout de Celadon, na Silph
+              Co. e no ginásio de Viridian.
+            </p>
+            <div className="story-pokemon">
+              {[95, 111, 31, 34].map((id) => (
+                <button onClick={() => onPokemon(id)} key={id}>
+                  <img src={`${BASE}sprites/${id}.png`} alt={pokemon[id - 1].name} />
+                  <span>{pokemon[id - 1].name}</span>
+                </button>
+              ))}
+            </div>
+            <div className="beginner-tip">
+              <span>
+                <Sparkles size={16} /> PLANEJE SUA EQUIPE
+              </span>
+              <p>
+                Água e Planta ajudam contra a base de Pedra e Terra de Giovanni. Na Silph Co.,
+                cuidado também com Kangaskhan. Veja o último ginásio na aba de líderes.
+              </p>
+            </div>
+            <button className="secondary-button" onClick={() => onGuideChapter(8)}>
+              Ver a etapa da Silph Co.
+              <ArrowRight size={16} />
+            </button>
+          </article>
+        </div>
+      ) : (
+        <div className="trainers-grid">
+          {(trainerTab === 'gyms' ? leaders : elite).map((t) => (
+            <TrainerCard trainer={t} key={t.id} onPokemon={onPokemon} />
+          ))}
+        </div>
+      )}
+      <p className="source-note">
+        <Info size={14} />
+        Referência: primeiras batalhas de FireRed/LeafGreen, sem rematches. Battle Advanced possui
+        combate e balanceamento próprios; equipes e níveis precisam de confirmação.
+      </p>
+    </section>
+  );
+}

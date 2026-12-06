@@ -17,17 +17,16 @@ import {
   Route,
   MapPinOff,
   ArrowRight,
+  CircleDashed,
 } from 'lucide-react';
 import KantoDrawing from './KantoDrawing.jsx';
 import { BASE } from './assetPath.js';
-import { mapNodes } from './data/kanto-map.js';
 import locations from './data/pba-locations.js';
-import pokemon from './data/pokemon.json';
-import { buildMapIndex, normalizeMapText, searchMapGroups, filterMapRecords } from './kantoMap.js';
+import { normalizeMapText, searchMapGroups, filterMapRecords, missingByGroup } from './kantoMap.js';
 import { formatChance, periodLabels } from './locations.js';
+import { region } from './mapRegion.js';
 
 export { default as KantoDrawing } from './KantoDrawing.jsx';
-const region = buildMapIndex(locations, pokemon, mapNodes);
 const categoryNames = {
   city: 'Cidade',
   route: 'Rota',
@@ -48,7 +47,7 @@ const iconFor = (node) =>
           ? MapPin
           : Mountain;
 
-export default function WorldMap({ onGuide, onPokemon }) {
+export default function WorldMap({ onGuide, onPokemon, caught = [] }) {
   const [mode, setMode] = useState('2d');
   const [selected, setSelected] = useState('pallet');
   const [zoom, setZoom] = useState(1);
@@ -60,13 +59,27 @@ export default function WorldMap({ onGuide, onPokemon }) {
   const [period, setPeriod] = useState('all');
   const [area, setArea] = useState('all');
   const [limit, setLimit] = useState(6);
-  const results = searchMapGroups(region.groups, { query, layer, period });
-  const town = region.groups.find((t) => t.id === selected);
+  const [missingOnly, setMissingOnly] = useState(false);
+  const missing = missingByGroup(region.groups, caught, period);
+  const owned = new Set(caught);
+  const results = searchMapGroups(region.groups, { query, layer, period }).filter(
+    (group) => !missingOnly || missing[group.id] > 0,
+  );
+  const town =
+    region.groups.find((t) => t.id === selected && (!missingOnly || missing[t.id] > 0)) ||
+    results[0] ||
+    region.groups.find((t) => t.id === selected);
   const nameMatches = normalizeMapText(
     `${town.name} ${town.pt} ${(town.plaque || []).join(' ')}`,
   ).includes(normalizeMapText(query));
-  const records = filterMapRecords(town.records, { period, area, query: nameMatches ? '' : query });
+  const records = filterMapRecords(town.records, {
+    period,
+    area,
+    query: nameMatches ? '' : query,
+  }).filter((record) => !missingOnly || !owned.has(record.pokemonId));
   const speciesCount = new Set(records.map((e) => e.pokemonId)).size;
+  const townSpecies = new Set(filterMapRecords(town.records, { period }).map((e) => e.pokemonId));
+  const townMissing = missing[town.id] || 0;
 
   function selectDestination(id) {
     if (dragMoved.current) {
@@ -79,15 +92,16 @@ export default function WorldMap({ onGuide, onPokemon }) {
   }
   useEffect(() => {
     if (results.length && !results.some((t) => t.id === selected)) selectDestination(results[0].id);
-  }, [query, layer, period, selected]);
+  }, [query, layer, period, selected, missingOnly]);
   useEffect(() => {
     setLimit(6);
-  }, [query, period, area]);
+  }, [query, period, area, missingOnly]);
   function clearFilters() {
     setQuery('');
     setLayer('all');
     setPeriod('all');
     setArea('all');
+    setMissingOnly(false);
   }
   function resetView() {
     setZoom(1);
@@ -162,6 +176,15 @@ export default function WorldMap({ onGuide, onPokemon }) {
           <option value="dia">Dia</option>
           <option value="noite">Noite</option>
         </select>
+        <label className={`missing-toggle ${missingOnly ? 'active' : ''}`}>
+          <input
+            type="checkbox"
+            checked={missingOnly}
+            onChange={(e) => setMissingOnly(e.target.checked)}
+          />
+          <CircleDashed size={15} />
+          Só o que falta capturar
+        </label>
       </div>
       <div className="map-workspace">
         <div className="map-main">
@@ -222,7 +245,12 @@ export default function WorldMap({ onGuide, onPokemon }) {
               className="map-transform"
               style={{ '--zoom': zoom, '--pan-x': `${pan.x}px`, '--pan-y': `${pan.y}px` }}
             >
-              <KantoDrawing selected={selected} onSelect={selectDestination} nodes={results} />
+              <KantoDrawing
+                selected={town.id}
+                onSelect={selectDestination}
+                nodes={results}
+                badges={missingOnly ? missing : null}
+              />
             </div>
             {!results.length && (
               <div className="map-no-results">
@@ -300,8 +328,24 @@ export default function WorldMap({ onGuide, onPokemon }) {
               </select>
             </label>
           )}
+          {townSpecies.size > 0 && (
+            <div className={`destination-missing ${townMissing ? '' : 'complete'}`}>
+              <span>
+                {townMissing
+                  ? `Faltam ${townMissing} de ${townSpecies.size} espécies aqui`
+                  : `Você já capturou todas as ${townSpecies.size} espécies daqui!`}
+              </span>
+              <span className="progress-track" aria-hidden="true">
+                <i
+                  style={{
+                    width: `${((townSpecies.size - townMissing) / townSpecies.size) * 100}%`,
+                  }}
+                />
+              </span>
+            </div>
+          )}
           <div className="destination-encounter-heading">
-            <h4>Pokémon registrados</h4>
+            <h4>{missingOnly ? 'Ainda não capturados' : 'Pokémon registrados'}</h4>
             <span>{speciesCount} espécies</span>
           </div>
           {records.length ? (
@@ -320,6 +364,9 @@ export default function WorldMap({ onGuide, onPokemon }) {
                       <span className="map-encounter-copy">
                         <strong>
                           {e.pokemonName}
+                          {owned.has(e.pokemonId) && (
+                            <span className="map-caught-tag">Capturado</span>
+                          )}
                           <ArrowUpRight size={12} />
                         </strong>
                         <small>{e.location}</small>
@@ -355,9 +402,11 @@ export default function WorldMap({ onGuide, onPokemon }) {
             <div className="map-encounter-empty">
               <Leaf size={20} />
               <p>
-                {town.records.length
-                  ? 'Nenhum registro corresponde aos filtros.'
-                  : 'Nenhum encontro registrado para este destino nas fontes.'}
+                {missingOnly && town.records.length
+                  ? 'Tudo capturado por aqui com estes filtros. Parabéns!'
+                  : town.records.length
+                    ? 'Nenhum registro corresponde aos filtros.'
+                    : 'Nenhum encontro registrado para este destino nas fontes.'}
               </p>
             </div>
           )}
@@ -398,7 +447,7 @@ export default function WorldMap({ onGuide, onPokemon }) {
               Encontre seu caminho <span>{results.length} destinos</span>
             </h2>
           </div>
-          {(query || layer !== 'all' || period !== 'all') && (
+          {(query || layer !== 'all' || period !== 'all' || missingOnly) && (
             <button className="text-button" onClick={clearFilters}>
               Limpar filtros <X size={13} />
             </button>
@@ -409,7 +458,7 @@ export default function WorldMap({ onGuide, onPokemon }) {
             const Icon = iconFor(t);
             return (
               <button
-                className={`destination-item ${selected === t.id ? 'active' : ''}`}
+                className={`destination-item ${town.id === t.id ? 'active' : ''}`}
                 key={t.id}
                 onClick={() => {
                   selectDestination(t.id);
@@ -423,6 +472,9 @@ export default function WorldMap({ onGuide, onPokemon }) {
                   <strong>{t.name}</strong>
                   <small>
                     {t.areas.length} áreas · {t.pokemonIds.length} Pokémon
+                    {missing[t.id] > 0 && caught.length > 0 && (
+                      <b className="destination-missing-count"> · {missing[t.id]} faltando</b>
+                    )}
                   </small>
                 </span>
                 <ArrowRight size={14} />
