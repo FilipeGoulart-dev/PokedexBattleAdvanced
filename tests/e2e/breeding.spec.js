@@ -174,6 +174,7 @@ test('PokeCriação mantém contraste WCAG >= 4.5 no tema claro/escuro e layout 
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#breeding');
+  await page.locator('.breeding-page h1').waitFor();
 
   const selectors = [
     '.breeding-page h1',

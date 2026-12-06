@@ -47,11 +47,11 @@ test('151 local animations and static sprites resolve', async ({ page, request }
   }
 });
 test('map modes, destinations and related guide', async ({ page, request }) => {
-  expect((await request.get('/art/kanto-map.png')).status()).toBe(200);
+  expect((await request.get('/art/kanto-map.webp')).status()).toBe(200);
   await page.goto('/#map');
   await expect(page.locator('.map-main .kanto-svg image')).toHaveAttribute(
     'href',
-    '/art/kanto-map.png',
+    '/art/kanto-map.webp',
   );
   await expect(page.locator('.map-main .city-plaque').first()).toContainText('CIDADE');
   await expect(page.locator('.map-main .route-marker').first()).toContainText('ROTA');

@@ -10,16 +10,20 @@
 
 O **PokéAtlas** reúne em uma única aplicação web rápida — sem necessidade de conta, servidor externo ou consultas de rede durante a navegação — todas as ferramentas de consulta para explorar a 1ª geração em **Pokémon Battle Advanced**:
 
-| Módulo                        | Escopo e Destaques                                                                                                                                                                                                                                                                                               |
-| :---------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Boas-Vindas & Perfil**      | Tela inicial em 2 etapas exibida apenas no primeiro acesso: personalização do nome (até 24 caracteres) + 17 avatares clássicos de Kanto, seguida de tour explicativo das seções do guia.                                                                                                                         |
-| **Pokédex de Kanto**          | **154 Pokémon** (151 de Kanto e a linha especial `#0443 Gible` a `#0445 Garchomp` do mod Coop), busca por nome ou número, filtros de tipo e coleção (capturados/favoritos), atributos base de referência (3ª Geração para Kanto), evoluções, fraquezas defensivas e **1.016 encontros da PBA Wiki**.             |
-| **Mapa de Kanto (2D & 3D)**   | Arte isométrica ilustrada da região de Kanto (`1509×1042`) com **46 plaquinhas interativas** em relevo 3D (cidades, rotas numeradas e pontos de interesse), busca bilíngue, zoom, arraste e filtros por período (dia/noite).                                                                                     |
-| **Guia da Jornada**           | Roteiro passo a passo em **12 capítulos** de Pallet Town até o pós-jogo, com marcação de etapas concluídas e dicas para iniciantes.                                                                                                                                                                              |
-| **Líderes e Adversários**     | Equipes de referência, níveis e estratégias contra os **8 Líderes de Ginásio**, **Liga Pokémon (Elite Four + Campeão)**, **Rival** e **Equipe Rocket**.                                                                                                                                                          |
-| **Catálogo de Golpes**        | **155 golpes** da 1ª geração com nomes originais em inglês e descrições/atributos em português, filtro por tipo, categoria, presença de MT (`TM01–TM50`) e ordenação por poder ou PP.                                                                                                                            |
-| **Catálogo de Itens**         | **78 itens** clássicos da 1ª geração com artes locais, preços, categorias, busca bilíngue e formas de obtenção expansíveis.                                                                                                                                                                                      |
-| **PokeCriação (`#breeding`)** | Simulador completo de criação Pokémon restrito aos **151 Pokémon de Kanto**, com sprites estáticos locais, tradução integral para português (mantendo os nomes dos Pokémon em inglês), probabilidades exatas de IVs/DVs, Brilhante e Natureza, pontes de cruzamento em cadeia e guia de campo da Creche Pokémon. |
+| Módulo                        | Escopo e Destaques                                                                                                                                                                                                                                                                                                                |
+| :---------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Boas-Vindas & Perfil**      | Tela inicial em 2 etapas exibida apenas no primeiro acesso: personalização do nome (até 24 caracteres) + 17 avatares clássicos de Kanto, seguida de tour explicativo das seções do guia.                                                                                                                                          |
+| **Pokédex de Kanto**          | **154 Pokémon** (151 de Kanto e a linha especial `#0443 Gible` a `#0445 Garchomp` do mod Coop), busca por nome ou número, filtros de tipo e coleção (capturados/favoritos), atributos base de referência (3ª Geração para Kanto), evoluções, fraquezas defensivas e **1.016 encontros da PBA Wiki**.                              |
+| **Mapa de Kanto (2D & 3D)**   | Arte isométrica ilustrada da região de Kanto (`1509×1042`) com **46 plaquinhas interativas** em relevo 3D (cidades, rotas numeradas e pontos de interesse), busca bilíngue, zoom, arraste e filtros por período (dia/noite).                                                                                                      |
+| **Guia da Jornada**           | Roteiro passo a passo em **12 capítulos** de Pallet Town até o pós-jogo, com marcação de etapas concluídas e dicas para iniciantes.                                                                                                                                                                                               |
+| **Líderes e Adversários**     | Equipes de referência, níveis e estratégias contra os **8 Líderes de Ginásio**, **Liga Pokémon (Elite Four + Campeão)**, **Rival** e **Equipe Rocket**.                                                                                                                                                                           |
+| **Catálogo de Golpes**        | **155 golpes** da 1ª geração com nomes originais em inglês e descrições/atributos em português, filtro por tipo, categoria, presença de MT (`TM01–TM50`) e ordenação por poder ou PP.                                                                                                                                             |
+| **Catálogo de Itens**         | **78 itens** clássicos da 1ª geração com artes locais, preços, categorias, busca bilíngue e formas de obtenção expansíveis.                                                                                                                                                                                                       |
+| **PokeCriação (`#breeding`)** | Simulador completo de criação Pokémon restrito aos **151 Pokémon de Kanto**, com sprites estáticos locais, tradução integral para português (mantendo os nomes dos Pokémon em inglês), probabilidades exatas de IVs/DVs, Brilhante e Natureza, pontes de cruzamento em cadeia e guia de campo da Creche Pokémon.                  |
+| **Montador de Equipe**        | Equipe de até **6 Pokémon** salva no navegador: matriz de fraquezas/resistências, cobertura ofensiva (STAB ou golpes sugeridos), comparação com cada **Líder e Elite Four**, sugestões de parceiros e a **melhor build de cada Pokémon** (papel, natureza, EVs, atributos no Nv. 50/100, golpes sugeridos e onde treinar os EVs). |
+| **Ferramentas de Batalha**    | Calculadora ofensiva de tipos (com tabela completa), comparador lado a lado de atributos e velocidade e **estimativa de dano** pela fórmula da Geração III.                                                                                                                                                                       |
+| **Quem é esse Pokémon?**      | Quiz offline por silhueta com dica, atalhos de teclado, sequência e recorde salvos.                                                                                                                                                                                                                                               |
+| **Meu Treinador**             | **20 conquistas**, progresso por tipo, destinos completos do mapa, **modo Nuzlocke** (primeiro encontro por destino, apelidos e Pokémon perdidos) e atalho de backup.                                                                                                                                                             |
 
 ---
 
@@ -74,7 +78,7 @@ Os testes E2E utilizam o Chromium empacotado em `@sparticuz/chromium` (Linux), e
 
 ### 3. Mapa Isométrico de Kanto com Plaquinhas Interativas (`WorldMap.jsx` & `KantoDrawing.jsx`)
 
-- Plano de fundo em alta definição (`public/art/kanto-map.png`) combinado a **46 plaquinhas SVG em estilo 3D** diferenciadas por categoria:
+- Plano de fundo em alta definição (`public/art/kanto-map.webp`) combinado a **46 plaquinhas SVG em estilo 3D** diferenciadas por categoria:
   - **Cidades** (terracota), **25 Rotas numeradas** (verde-sálvia) e **Cavernas / Pontos de Interesse** (azul-ardósia).
 - Suporta alternância entre **Visão 2D** e **Visão 3D** em perspectiva isométrica, zoom, arraste por ponteiro, navegação por teclado (`Tab`, `Enter`, `Espaço`) e busca em português ou inglês (ex.: `Cidade de Pallet`, `Rota 1`, ` Monte Lua`, `Cerulean City`).
 - Clicar em qualquer plaquinha abre imediatamente o painel lateral com os registros de aparição da PBA Wiki e do mod Coop e atalhos para o Guia da Jornada.
@@ -85,6 +89,26 @@ Os testes E2E utilizam o Chromium empacotado em `@sparticuz/chromium` (Linux), e
 - **Zero requisições externas**: fontes (`DM Sans` e `Outfit`), ícones, sprites e dados são servidos localmente.
 - **Privacidade total**: capturas, favoritos, etapas do guia, tema e perfil ficam salvos apenas em `localStorage` no próprio navegador.
 
+### 5. Montador de Equipe e Melhor Build (`#team`)
+
+- **Melhor build por Pokémon** (aba "Melhor build" da ficha e do montador), calculada a partir dos atributos base: papel (atacante físico/especial/misto veloz, força bruta, muralha física/especial/de HP ou imitador), natureza ideal da Geração III, distribuição de **EVs (máx. 510, 252 por atributo)** com IV 31 e valores finais no **Nv. 50 e 100** pela fórmula oficial. Ex.: Charizard Tímida 252 Atq. especial / 252 Velocidade → 161 / 167 no Nv. 50.
+- **Golpes sugeridos (até 4)** escolhidos entre os golpes realmente aprendidos (nível e TM/HM de `pret/pokefirered`): melhor STAB, cobertura de tipos e apoio conforme o papel. Respeita a regra da Geração III em que a categoria física/especial depende do tipo do golpe, e penaliza golpes com recarga, carga ou perda de atributo.
+- **Onde treinar os EVs**: Pokémon selvagens de Kanto que rendem o atributo desejado, ordenados pelo rendimento esperado por encontro (EVs × chance registrada).
+- **Análise da equipe**: fraquezas compartilhadas, tipos sem resistência, cobertura ofensiva e prontidão contra cada Líder/Elite Four, com quem responde bem e quem corre risco.
+- **Aba "Golpes" da ficha** com golpes por nível e por TM/HM, e painel "Quem aprende" em cada golpe do catálogo.
+
+### 6. Mapa: O Que Falta Capturar
+
+- Filtro **"Só o que falta capturar"** (respeitando dia/noite), contador por plaquinha e barra de progresso por destino.
+- Cartão **"Próximos alvos"** na Pokédex com os Pokémon faltantes de maior chance de encontro.
+
+### 7. PWA, Backup e Desempenho
+
+- **Instalável e offline** (`vite-plugin-pwa`): app, sprites, itens, fontes e mapa ficam em cache após a primeira visita; GIFs e artes entram em cache sob demanda. Um selo "Modo offline" aparece sem conexão.
+- **Backup do progresso** (Preferências): exportar/importar arquivo JSON ou **código de transferência** `PKA1.` para copiar e colar entre aparelhos, com validação e confirmação antes de restaurar.
+- **Code splitting**: mapa, catálogos, PokeCriação, montador, ferramentas, quiz e treinador carregam sob demanda (e são pré-carregados quando o navegador fica ocioso). O mapa de fundo foi convertido para **WebP** (3,1 MB → 433 KB).
+- `main.jsx` foi dividido em `src/pages/`, `src/components/` e `src/hooks/`.
+
 ---
 
 ## Referências e Limites de Precisão
@@ -94,6 +118,7 @@ Os testes E2E utilizam o Chromium empacotado em `@sparticuz/chromium` (Linux), e
 - **Localizações da Pokédex (`src/data/pba_localizacoes_pokemon.md`)**: para Kanto seguem a [PBA Wiki](https://pbawiki.server.tec.br/pt/pokedex) (extração declarada em `04/12/2026`), cobrindo os **151 Pokémon de Kanto** e **1.016 registros de aparição** em **132 áreas**. Kingdra (`#230`) permanece preservado no Markdown original, mas fora da Pokédex exibida. Os 39 Pokémon sem encontro listado possuem declaração explícita no arquivo, sem inferência de métodos de obtenção.
 - **Adição Coop**: Gible, Gabite e Garchomp são incluídos pelo mod Pokémon Battle Advanced Coop. Dados de espécies e evoluções seguem referência oficial (níveis 24 e 48), com habilidade oculta identificada; a implementação do mod pode variar. O Gible é informado no primeiro subsolo do Túnel Rochoso (B1F). A chance de **16,67% é estimada**, baseada no Machop no mesmo andar na PBA Wiki, não confirmada no mod; nível e horário são desconhecidos. O registro fica separado da Wiki em `src/coopLocations.js`. A PokeCriação continua restrita a Kanto.
 - **Golpes e Itens (`src/data/pba_golpes_pokemon.md` e `src/data/pba_itens_pokemon.md`)**: contêm a seleção estrita da 1ª geração (**155 golpes** e **78 itens**, incluindo **17 MTs** entre `TM01–TM50` cujos golpes estrearam na Geração I), validada por `src/generationOne.js` e `scripts/validate-guides.js` no `prebuild`.
+- **Learnsets e rendimento de EVs (`src/data/kanto-learnsets.json`)**: gerados por `scripts/import-learnsets.py` a partir de `pret/pokefirered` (golpes por nível, compatibilidade de TM/HM e EV yield dos 151 Pokémon). As builds e golpes sugeridos são heurísticas automáticas de referência, não regras oficiais; o fangame pode ter ajustes próprios.
 - **Atributos, Tipos, Equipes e Criação**: seguem os dados oficiais da Geração III (`FireRed/LeafGreen`) como referência de fã; alterações específicas de balanceamento do fangame podem diferir.
 
 ---
@@ -102,7 +127,16 @@ Os testes E2E utilizam o Chromium empacotado em `@sparticuz/chromium` (Linux), e
 
 ```text
 src/
-  main.jsx                   Shell principal, navegação lateral, modais e roteamento hash
+  main.jsx                   Shell principal, navegação agrupada, modais, roteamento hash e PWA
+  pages/                     Pokédex, Guia, Líderes, Montador de Equipe, Ferramentas, Quiz e Treinador
+  components/                Ficha do Pokémon, golpes, melhor build, modais e cards compartilhados
+  hooks/useSaved.js          Estado persistido em localStorage
+  teamBuilder.js             Fórmulas de atributos, naturezas, builds, golpes sugeridos e análise de equipe
+  battleTools.js             Efetividade, perfil ofensivo e estimativa de dano da Geração III
+  learnsets.js               Golpes por nível/TM, busca reversa e rendimento de EVs
+  backup.js                  Exportação, importação e código de transferência do progresso
+  quiz.js · achievements.js · nuzlocke.js  Lógica do quiz, conquistas e modo Nuzlocke
+  features.css               Estilos das novas seções (claro/escuro e mobile)
   WelcomeOnboarding.jsx      Boas-vindas, personalização inicial e tour do guia (1º acesso)
   onboarding.css             Estilos responsivos e temas da experiência de boas-vindas
   BreedingSimulator.jsx      Interface interativa e guia completo da PokeCriação
@@ -127,6 +161,7 @@ src/
   styles.css                 Sistema visual base e responsividade mobile/desktop
   dark-theme.css             Paleta escura completa e estados de contraste
   data/
+    kanto-learnsets.json     Learnsets e EV yield dos 151 Pokémon (pret/pokefirered)
     pokemon.json             Atributos, tipos, habilidades e evoluções de Kanto e da linha Coop
     kanto-breeding.json      Grupos de ovos, ciclos, gênero e egg moves dos 151 Pokémon
     pba_localizacoes_pokemon.md Fonte primária dos 1.016 registros de aparição (PBA Wiki)
@@ -137,15 +172,17 @@ src/
     item-images.json         Mapeamento das 78 imagens locais de itens
     generation-one.json      Identificadores de referência da 1ª geração
 public/
-  art/                       Ilustração do herói e mapa isométrico de Kanto (kanto-map.png)
+  art/                       Ilustração do herói e mapa isométrico de Kanto (kanto-map.webp)
   art/                       Artes locais dos 10 destaques e mapa de Kanto
   pokemon/                   154 sprites animados (GIF) para cards opcionais
   sprites/                   151 sprites estáticos de FireRed/LeafGreen e 3 de HeartGold/SoulSilver
   trainers/                  17 sprites originais de treinadores e líderes de Kanto
   items/                     78 artes e sprites locais de itens e Pokébolas
   fonts/                     Fontes locais DM Sans e Outfit (OFL)
+  icons/                     Ícones do PWA (192, 512, maskable e Apple)
 scripts/
   import-data.py             Importador de metadados base da Geração III
+  import-learnsets.py        Importador de learnsets e EV yield de pret/pokefirered
   validate-locations.js      Validador offline do Markdown de localizações
   validate-guides.js         Validador offline dos Markdowns de golpes/itens e imagens
 tests/
@@ -155,12 +192,18 @@ tests/
   locations.test.js          Parser, horários e integridade das localizações
   map.test.js                Cobertura das 46 plaquinhas, rotas e agrupamento de áreas
   profile.test.js            Validação de perfil, avatares e persistência de boas-vindas
+  teamBuilder.test.js        Fórmulas, builds, golpes sugeridos, análise de equipe e EVs
+  learnsets.test.js          Learnsets, TM/HM, busca reversa e EV yield
+  battleTools.test.js        Efetividade e estimativa de dano
+  backup.test.js             Exportação, validação e código de transferência
+  extras.test.js             Quiz, conquistas e Nuzlocke
   e2e/
     app.spec.js              Fluxos principais da Pokédex, mapa, guia, líderes e perfil
     breeding.spec.js         Fluxos E2E, escopo de 151, contraste e mobile da PokeCriação
     catalogues.spec.js       Fluxos E2E offline e mobile dos catálogos de golpes e itens
     onboarding.spec.js       Fluxo E2E de primeiro acesso (boas-vindas + explicação)
     theme.spec.js            Persistência de tema e auditoria de contraste WCAG >= 4.5
+    team.spec.js             Montador, builds, ferramentas, quiz, treinador, backup, mapa e contraste
 ```
 
 ---

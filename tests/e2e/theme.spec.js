@@ -98,6 +98,8 @@ test('dark palette keeps text readable across the Pokédex, map, guide and train
     '.journey-card > p',
   ]);
   await page.getByRole('button', { name: 'Mapa de Kanto', exact: true }).click();
+  // Páginas carregam sob demanda: espera o conteúdo antes de medir.
+  await page.locator('.destination-panel h2').first().waitFor();
   await expectReadable(page, [
     '.page-title h1',
     '.page-title p',

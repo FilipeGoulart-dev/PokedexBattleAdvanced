@@ -27,9 +27,47 @@ import {
 } from './guideCatalogue.js';
 import { generationOneSources } from './generationOne.js';
 import { formatSourceDate } from './locations.js';
+import { learnersOf } from './learnsets.js';
+import pokemonData from './data/pokemon.json';
 import './catalogues.css';
 
 const categories = { Físico: Crosshair, Especial: Sparkles, Status: Shield };
+const pokemonNames = Object.fromEntries(pokemonData.map((p) => [p.id, p.name]));
+function MoveLearners({ move, onPokemon }) {
+  const [open, setOpen] = useState(false);
+  const learners = open ? learnersOf(move.name) : null;
+  return (
+    <details className="move-learners" onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>Quem aprende · FR/LG</summary>
+      {learners &&
+        (learners.length ? (
+          <ul>
+            {learners.map((l) => (
+              <li key={l.id}>
+                <button
+                  onClick={() => onPokemon?.(l.id)}
+                  title={`${pokemonNames[l.id]} · ${[l.level != null ? `Nv. ${l.level}` : null, l.machine].filter(Boolean).join(' · ')}`}
+                >
+                  <img src={`${BASE}sprites/${l.id}.png`} alt="" loading="lazy" />
+                  <span>{pokemonNames[l.id]}</span>
+                  <small>
+                    {[l.level != null ? `Nv. ${l.level}` : null, l.machine]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </small>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>
+            Nenhum Pokémon de Kanto aprende por nível ou MT/MO em FR/LG (pode vir de tutor ou
+            evento).
+          </p>
+        ))}
+    </details>
+  );
+}
 const categoryShort = (name) =>
   ({
     'Frutas (Bagas)': 'Bagas',
@@ -155,7 +193,7 @@ function LoadMore({ items = false, count, total, onClick }) {
   );
 }
 const initialMoveFilters = { query: '', type: 'all', category: 'all', tmOnly: false, sort: 'name' };
-export function MovesPage() {
+export function MovesPage({ onPokemon }) {
   const [filters, setFilters] = useState(initialMoveFilters);
   const [limit, setLimit] = useState(24);
   const update = (key, value) => {
@@ -297,6 +335,7 @@ export function MovesPage() {
                       <dd className={move.tm ? 'move-tm-value' : ''}>{move.tm || '—'}</dd>
                     </div>
                   </dl>
+                  <MoveLearners move={move} onPokemon={onPokemon} />
                 </article>
               );
             })}

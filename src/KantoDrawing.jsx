@@ -24,12 +24,27 @@ function kindPriority(kind) {
   return 1;
 }
 
+function MissingBadge({ count, x, y }) {
+  if (!count) return null;
+  const label = count > 99 ? '99+' : String(count);
+  const r = label.length > 1 ? 10.5 : 9;
+  return (
+    <g className="map-missing-badge" transform={`translate(${x} ${y})`} aria-hidden="true">
+      <circle r={r} fill="#d94b33" stroke="#ffffff" strokeWidth="2" />
+      <text y="3.6" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#ffffff">
+        {label}
+      </text>
+    </g>
+  );
+}
+
 export default function KantoDrawing({
   selected = 'pallet',
   onSelect = () => {},
   compact = false,
   layer = 'all',
   nodes = mapNodes,
+  badges = null,
 }) {
   const uid = useId().replaceAll(':', '');
   const ids = {
@@ -153,7 +168,7 @@ export default function KantoDrawing({
 
       <rect width={MAP_WIDTH} height={MAP_HEIGHT} rx="18" fill="var(--map-water, #0b5aa6)" />
       <image
-        href={`${BASE}art/kanto-map.png`}
+        href={`${BASE}art/kanto-map.webp`}
         width={MAP_WIDTH}
         height={MAP_HEIGHT}
         preserveAspectRatio="none"
@@ -189,7 +204,7 @@ export default function KantoDrawing({
               className={`map-town route-marker ${active ? 'selected' : ''}`}
               role={compact ? undefined : 'button'}
               tabIndex={compact ? undefined : 0}
-              aria-label={t.name}
+              aria-label={badges?.[t.id] ? `${t.name} · ${badges[t.id]} não capturados` : t.name}
               aria-pressed={compact ? undefined : active}
               onClick={compact ? undefined : () => onSelect(t.id)}
               onKeyDown={(e) => {
@@ -308,6 +323,7 @@ export default function KantoDrawing({
                   {lines[1]}
                 </text>
               </g>
+              {badges && <MissingBadge count={badges[t.id]} x={w / 2 - 2} y={yTop + 1} />}
             </g>
           );
         }
@@ -347,7 +363,7 @@ export default function KantoDrawing({
             className={`map-town ${isMajor ? 'city-plaque' : 'poi-plaque'} ${active ? 'selected' : ''}`}
             role={compact ? undefined : 'button'}
             tabIndex={compact ? undefined : 0}
-            aria-label={t.name}
+            aria-label={badges?.[t.id] ? `${t.name} · ${badges[t.id]} não capturados` : t.name}
             aria-pressed={compact ? undefined : active}
             onClick={compact ? undefined : () => onSelect(t.id)}
             onKeyDown={(e) => {
@@ -538,6 +554,7 @@ export default function KantoDrawing({
                 </text>
               )}
             </g>
+            {badges && <MissingBadge count={badges[t.id]} x={w / 2 - 4} y={yTop + 1} />}
           </g>
         );
       })}
