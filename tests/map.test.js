@@ -13,7 +13,7 @@ import {
 const pokemon = JSON.parse(readFileSync(new URL('../src/data/pokemon.json', import.meta.url)));
 const data = parseLocationsMarkdown(
   readFileSync(new URL('../src/data/pba_localizacoes_pokemon.md', import.meta.url), 'utf8'),
-  pokemon,
+  pokemon.filter((p) => !p.special),
 );
 const index = buildMapIndex(data, pokemon, mapNodes);
 
@@ -23,7 +23,7 @@ test('map covers 25 numbered routes and keeps every Markdown encounter exactly o
   assert.equal(index.areaCount, 132);
   assert.equal(index.recordCount, 1016);
   assert.equal(index.groups.length, 47);
-  for (const p of pokemon) {
+  for (const p of pokemon.filter((p) => !p.special)) {
     const actual = index.groups
       .flatMap((g) => g.records)
       .filter((e) => e.pokemonId === p.id)
@@ -126,4 +126,18 @@ test('all 46 positioned plaques stay inside the 1509x1042 isometric map and matc
   assert.ok(
     searchMapGroups(index.groups, { query: 'Ilha Cinnabar' }).some((g) => g.id === 'cinnabar'),
   );
+});
+
+test('Coop Gible is indexed in Rock Tunnel with estimated chance and unknown timing', async () => {
+  const { withCoopLocations } = await import('../src/coopLocations.js');
+  const coopIndex = buildMapIndex(withCoopLocations(data), pokemon, mapNodes);
+  const rock = coopIndex.groups.find((g) => g.id === 'rock');
+  const row = rock.records.find((record) => record.pokemonId === 443);
+  assert.equal(row.location, 'Túnel de rocha B1F');
+  assert.equal(row.chance, 16.67);
+  assert.equal(row.estimated, true);
+  assert.equal(row.min, null);
+  assert.equal(row.period, null);
+  assert.equal(filterMapRecords(rock.records, { query: '0443' }).length, 1);
+  assert.equal(filterMapRecords(rock.records, { query: 'Gible', period: 'dia' }).length, 0);
 });

@@ -80,7 +80,7 @@ test('gym leaders, league, rival and original sprites', async ({ page }) => {
   await page.getByRole('button', { name: 'Preferências' }).click();
   await page.getByRole('checkbox', { name: 'Usar sprites estáticos' }).check();
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Pokédex 151' }).click();
+  await page.getByRole('button', { name: 'Pokédex 154' }).click();
   await expect(page.locator('.pokemon-card img').first()).toHaveAttribute('src', '/sprites/1.png');
 });
 test('mobile menu, no horizontal overflow and theme', async ({ page }) => {
@@ -244,7 +244,7 @@ test('map searches Markdown encounters, filters time and opens capture details',
   page,
 }) => {
   await page.goto('/#map');
-  await expect(page.locator('.region-totals')).toContainText('134');
+  await expect(page.locator('.region-totals')).toContainText('132');
   await page.getByRole('textbox', { name: 'Buscar no mapa' }).fill('Bulbasaur');
   await expect(page.locator('.destination-grid .destination-item')).toHaveCount(1);
   await expect(page.locator('.destination-panel h2')).toHaveText('Viridian Forest');
@@ -397,4 +397,46 @@ test('trainer profile works on mobile, with keyboard avatar selection and malfor
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   ).toBeTruthy();
+});
+
+test('Coop family supports capture, navigation, evolution and estimated encounter', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('textbox', { name: 'Buscar Pokémon' }).fill('0443');
+  await page.getByRole('button', { name: 'Ver detalhes de Gible' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('POKÉMON BATTLE ADVANCED COOP');
+  await page.getByRole('button', { name: 'Marcar como capturado' }).click();
+  await page.getByRole('tab', { name: 'Onde encontrar' }).click();
+  await expect(dialog).toContainText('Túnel de rocha B1F');
+  await expect(dialog).toContainText('16,67% (estimada)');
+  await expect(dialog).toContainText('Nível não informado');
+  await page.getByRole('tab', { name: 'Evoluções' }).click();
+  await dialog.getByRole('button', { name: /Gabite/ }).click();
+  await expect(dialog).toContainText('Gabite');
+  await page.getByRole('tab', { name: 'Evoluções' }).click();
+  await dialog.getByRole('button', { name: /Garchomp/ }).click();
+  await expect(dialog).toContainText('Garchomp');
+  await page.getByRole('button', { name: /Anterior/ }).click();
+  await expect(dialog).toContainText('Gabite');
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await expect(page.locator('.collection-label')).toContainText('1 / 154');
+});
+
+test('Coop Gible is discoverable on the map without attributing its estimated encounter to the Wiki', async ({
+  page,
+}) => {
+  await page.goto('/#map');
+  await page.getByRole('textbox', { name: 'Buscar no mapa' }).fill('Gible');
+  await expect(page.locator('.destination-panel h2')).toHaveText('Rock Tunnel');
+  const encounter = page.getByRole('button', {
+    name: 'Ver captura de Gible em Túnel de rocha B1F',
+  });
+  await expect(encounter).toContainText('16,67% estimada · Coop');
+  await expect(encounter).toContainText('Horário não informado');
+  await encounter.click();
+  await expect(page.getByRole('dialog')).toContainText('não é uma taxa confirmada do mod');
+  await expect(page.getByRole('dialog').getByRole('link', { name: 'PBA Wiki' })).toHaveCount(0);
 });

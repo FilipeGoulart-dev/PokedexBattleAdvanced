@@ -20,19 +20,19 @@ function EncounterRow({ encounter }) {
         </span>
         <strong>{location}</strong>
       </div>
-      <span className="wiki-level" aria-label={`Nível ${min}${min !== max ? ` a ${max}` : ''}`}>
-        Nv. {min}
-        {min !== max ? `–${max}` : ''}
+      <span className="wiki-level">
+        {min == null ? 'Nível não informado' : `Nv. ${min}${min !== max ? `–${max}` : ''}`}
       </span>
       <span className="wiki-chance" aria-label={`Chance: ${formatChance(chance)}`}>
         {formatChance(chance)}
+        {encounter.estimated ? ' (estimada)' : ''}
       </span>
       <span
         className={`wiki-period period-${period}`}
-        aria-label={`Horário: ${periodLabels[period]}`}
+        aria-label={`Horário: ${periodLabels[period] || 'não informado'}`}
       >
         <PeriodIcon size={12} />
-        {periodLabels[period]}
+        {periodLabels[period] || 'Não informado'}
       </span>
     </article>
   );
@@ -72,7 +72,11 @@ export default function PokemonLocations({ p }) {
         <div className="wiki-no-records location-empty">
           <Info size={20} />
           <p>Sem registro de encontro selvagem.</p>
-          <small>Outras formas de obtenção não verificadas.</small>
+          <small>
+            {p.special
+              ? 'Obtenção por evolução; encontros selvagens não informados.'
+              : 'Outras formas de obtenção não verificadas.'}
+          </small>
         </div>
       ) : (
         <>
@@ -98,7 +102,14 @@ export default function PokemonLocations({ p }) {
           )}
         </>
       )}
-      {entry && (
+      {entry?.status === 'coop' && (
+        <p className="fine-print">
+          Pokémon adicionado com o mod Pokémon Battle Advanced Coop.{' '}
+          {p.id === 443 &&
+            'Chance estimada a partir de Machop no mesmo andar (16,67% na PBA Wiki); não é uma taxa confirmada do mod. Nível e horário não informados.'}
+        </p>
+      )}
+      {entry && entry.status !== 'coop' && (
         <footer className="wiki-location-footer">
           <a
             className="wiki-original-link"

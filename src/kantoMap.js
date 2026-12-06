@@ -109,7 +109,7 @@ export function filterMapRecords(records, { period = 'all', query = '', area = '
       (period === 'all' || record.period === period || record.period === 'sempre') &&
       (!search ||
         normalizeMapText(
-          `${record.pokemonName} ${String(record.pokemonId).padStart(3, '0')} ${record.location}`,
+          `${record.pokemonName} ${String(record.pokemonId).padStart(record.pokemonId > 151 ? 4 : 3, '0')} ${record.location}`,
         ).includes(search)),
   );
 }

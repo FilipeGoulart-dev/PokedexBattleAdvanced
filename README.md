@@ -13,7 +13,7 @@ O **PokéAtlas** reúne em uma única aplicação web rápida — sem necessidad
 | Módulo                        | Escopo e Destaques                                                                                                                                                                                                                                                                                               |
 | :---------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Boas-Vindas & Perfil**      | Tela inicial em 2 etapas exibida apenas no primeiro acesso: personalização do nome (até 24 caracteres) + 17 avatares clássicos de Kanto, seguida de tour explicativo das seções do guia.                                                                                                                         |
-| **Pokédex de Kanto**          | **151 Pokémon** (`#001 Bulbasaur` a `#151 Mew`), busca por nome ou número, filtros de tipo e coleção (capturados/favoritos), atributos base da 3ª Geração, evoluções, fraquezas defensivas e **1.016 encontros da PBA Wiki**.                                                                                    |
+| **Pokédex de Kanto**          | **154 Pokémon** (151 de Kanto e a linha especial `#0443 Gible` a `#0445 Garchomp` do mod Coop), busca por nome ou número, filtros de tipo e coleção (capturados/favoritos), atributos base de referência (3ª Geração para Kanto), evoluções, fraquezas defensivas e **1.016 encontros da PBA Wiki**.             |
 | **Mapa de Kanto (2D & 3D)**   | Arte isométrica ilustrada da região de Kanto (`1509×1042`) com **46 plaquinhas interativas** em relevo 3D (cidades, rotas numeradas e pontos de interesse), busca bilíngue, zoom, arraste e filtros por período (dia/noite).                                                                                     |
 | **Guia da Jornada**           | Roteiro passo a passo em **12 capítulos** de Pallet Town até o pós-jogo, com marcação de etapas concluídas e dicas para iniciantes.                                                                                                                                                                              |
 | **Líderes e Adversários**     | Equipes de referência, níveis e estratégias contra os **8 Líderes de Ginásio**, **Liga Pokémon (Elite Four + Campeão)**, **Rival** e **Equipe Rocket**.                                                                                                                                                          |
@@ -22,6 +22,8 @@ O **PokéAtlas** reúne em uma única aplicação web rápida — sem necessidad
 | **PokeCriação (`#breeding`)** | Simulador completo de criação Pokémon restrito aos **151 Pokémon de Kanto**, com sprites estáticos locais, tradução integral para português (mantendo os nomes dos Pokémon em inglês), probabilidades exatas de IVs/DVs, Brilhante e Natureza, pontes de cruzamento em cadeia e guia de campo da Creche Pokémon. |
 
 ---
+
+O destaque da Pokédex alterna a cada 8 segundos entre dez Pokémon de Kanto usando artes locais. As setas permitem navegar e pausam a rotação; o botão central pausa ou retoma. Movimento reduzido do sistema ou a preferência de sprites estáticos desativa a rotação automática.
 
 ## Como Executar Localmente
 
@@ -75,7 +77,7 @@ Os testes E2E utilizam o Chromium empacotado em `@sparticuz/chromium` (Linux), e
 - Plano de fundo em alta definição (`public/art/kanto-map.png`) combinado a **46 plaquinhas SVG em estilo 3D** diferenciadas por categoria:
   - **Cidades** (terracota), **25 Rotas numeradas** (verde-sálvia) e **Cavernas / Pontos de Interesse** (azul-ardósia).
 - Suporta alternância entre **Visão 2D** e **Visão 3D** em perspectiva isométrica, zoom, arraste por ponteiro, navegação por teclado (`Tab`, `Enter`, `Espaço`) e busca em português ou inglês (ex.: `Cidade de Pallet`, `Rota 1`, ` Monte Lua`, `Cerulean City`).
-- Clicar em qualquer plaquinha abre imediatamente o painel lateral com os registros de aparição da PBA Wiki e atalhos para o Guia da Jornada.
+- Clicar em qualquer plaquinha abre imediatamente o painel lateral com os registros de aparição da PBA Wiki e do mod Coop e atalhos para o Guia da Jornada.
 
 ### 4. Tema Escuro, Acessibilidade e Persistência Offline
 
@@ -89,7 +91,8 @@ Os testes E2E utilizam o Chromium empacotado em `@sparticuz/chromium` (Linux), e
 
 **Este não é um guia oficial ou verificado pelos criadores de Pokémon Battle Advanced.** A página pública de [Daigan Games](https://www.patreon.com/cw/DaiganGames) foi consultada apenas em seus resumos abertos. Portanto:
 
-- **Localizações da Pokédex (`src/data/pba_localizacoes_pokemon.md`)**: seguem exclusivamente a [PBA Wiki](https://pbawiki.server.tec.br/pt/pokedex) (extração declarada em `04/12/2026`), cobrindo os **151 Pokémon de Kanto** e **1.016 registros de aparição** em **134 áreas**. Kingdra (`#230`) permanece preservado no Markdown original, mas fora da interface de 1ª geração. Os 39 Pokémon sem encontro listado possuem declaração explícita no arquivo, sem inferência de métodos de obtenção.
+- **Localizações da Pokédex (`src/data/pba_localizacoes_pokemon.md`)**: para Kanto seguem a [PBA Wiki](https://pbawiki.server.tec.br/pt/pokedex) (extração declarada em `04/12/2026`), cobrindo os **151 Pokémon de Kanto** e **1.016 registros de aparição** em **132 áreas**. Kingdra (`#230`) permanece preservado no Markdown original, mas fora da Pokédex exibida. Os 39 Pokémon sem encontro listado possuem declaração explícita no arquivo, sem inferência de métodos de obtenção.
+- **Adição Coop**: Gible, Gabite e Garchomp são incluídos pelo mod Pokémon Battle Advanced Coop. Dados de espécies e evoluções seguem referência oficial (níveis 24 e 48), com habilidade oculta identificada; a implementação do mod pode variar. O Gible é informado no primeiro subsolo do Túnel Rochoso (B1F). A chance de **16,67% é estimada**, baseada no Machop no mesmo andar na PBA Wiki, não confirmada no mod; nível e horário são desconhecidos. O registro fica separado da Wiki em `src/coopLocations.js`. A PokeCriação continua restrita a Kanto.
 - **Golpes e Itens (`src/data/pba_golpes_pokemon.md` e `src/data/pba_itens_pokemon.md`)**: contêm a seleção estrita da 1ª geração (**155 golpes** e **78 itens**, incluindo **17 MTs** entre `TM01–TM50` cujos golpes estrearam na Geração I), validada por `src/generationOne.js` e `scripts/validate-guides.js` no `prebuild`.
 - **Atributos, Tipos, Equipes e Criação**: seguem os dados oficiais da Geração III (`FireRed/LeafGreen`) como referência de fã; alterações específicas de balanceamento do fangame podem diferir.
 
@@ -124,7 +127,7 @@ src/
   styles.css                 Sistema visual base e responsividade mobile/desktop
   dark-theme.css             Paleta escura completa e estados de contraste
   data/
-    pokemon.json             Atributos, tipos, habilidades e evoluções dos 151 Pokémon
+    pokemon.json             Atributos, tipos, habilidades e evoluções de Kanto e da linha Coop
     kanto-breeding.json      Grupos de ovos, ciclos, gênero e egg moves dos 151 Pokémon
     pba_localizacoes_pokemon.md Fonte primária dos 1.016 registros de aparição (PBA Wiki)
     pba_golpes_pokemon.md    Fonte dos 155 golpes da 1ª geração
@@ -135,8 +138,9 @@ src/
     generation-one.json      Identificadores de referência da 1ª geração
 public/
   art/                       Ilustração do herói e mapa isométrico de Kanto (kanto-map.png)
-  pokemon/                   151 sprites animados (GIF) para cards opcionais
-  sprites/                   151 sprites estáticos (PNG) de FireRed/LeafGreen
+  art/                       Artes locais dos 10 destaques e mapa de Kanto
+  pokemon/                   154 sprites animados (GIF) para cards opcionais
+  sprites/                   151 sprites estáticos de FireRed/LeafGreen e 3 de HeartGold/SoulSilver
   trainers/                  17 sprites originais de treinadores e líderes de Kanto
   items/                     78 artes e sprites locais de itens e Pokébolas
   fonts/                     Fontes locais DM Sans e Outfit (OFL)
@@ -146,7 +150,7 @@ scripts/
   validate-guides.js         Validador offline dos Markdowns de golpes/itens e imagens
 tests/
   breeding.test.js           Testes unitários de PokeCriação, traduções PT-BR e cadeias BFS
-  data.test.js               Integridade dos 151 Pokémon, filtros e tabela de tipos
+  data.test.js               Integridade da Pokédex, filtros e tabela de tipos
   guides.test.js             Parsers, filtros e imagens de golpes e itens
   locations.test.js          Parser, horários e integridade das localizações
   map.test.js                Cobertura das 46 plaquinhas, rotas e agrupamento de áreas

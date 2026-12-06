@@ -14,7 +14,10 @@ const markdown = readFileSync(
   'utf8',
 );
 const pokemon = JSON.parse(readFileSync(new URL('../src/data/pokemon.json', import.meta.url)));
-const data = parseLocationsMarkdown(markdown, pokemon);
+const data = parseLocationsMarkdown(
+  markdown,
+  pokemon.filter((p) => !p.special),
+);
 const onePokemon = [pokemon[0]];
 const table = '| Localização | Nível | Chance | Horário |\n|---|---|---|---|\n';
 const empty =
@@ -33,7 +36,7 @@ test('the supplied Markdown covers all 151 Kanto Pokémon and all 1,016 encounte
   assert.equal(data.coverage.documentRecords, 1016);
   assert.equal(data.coverage.includedSpecies, 151);
   assert.equal(data.coverage.includedRecords, 1016);
-  for (const p of pokemon) {
+  for (const p of pokemon.filter((p) => !p.special)) {
     const entry = data.species[p.id];
     assert.ok(entry);
     assert.equal(entry.status, 'documented');
@@ -110,7 +113,8 @@ test('day/night filtering includes always-available rows without summing percent
 });
 
 test('source links preserve the wiki spellings of names with punctuation and symbols', () => {
-  for (const p of pokemon) assert.equal(data.species[p.id].sourceUrl, wikiPokemonUrl(p));
+  for (const p of pokemon.filter((p) => !p.special))
+    assert.equal(data.species[p.id].sourceUrl, wikiPokemonUrl(p));
   assert.equal(wikiPokemonUrl(pokemon[28]), WIKI_POKEDEX + '/Nidoran%20F');
   assert.equal(wikiPokemonUrl(pokemon[31]), WIKI_POKEDEX + '/Nidoran%20M');
   assert.equal(wikiPokemonUrl(pokemon[121]), WIKI_POKEDEX + '/Mr.%20Mime');

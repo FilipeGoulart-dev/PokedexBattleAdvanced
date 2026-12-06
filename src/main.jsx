@@ -46,6 +46,7 @@ import { typeNames, typeColors, pad, descriptions, filterPokemon } from './lib';
 import WorldMap, { KantoDrawing } from './WorldMap';
 import { defenseMatchups } from './typeChart';
 import PokemonLocations from './PokemonLocations';
+import HeroPokemon from './HeroPokemon.jsx';
 import wikiLocations from './data/pba-locations.js';
 import TrainerProfileEditor from './TrainerProfileEditor.jsx';
 import WelcomeOnboarding from './WelcomeOnboarding.jsx';
@@ -63,6 +64,8 @@ import { BreedingSimulatorPage } from './BreedingSimulator.jsx';
 import { Swords, Backpack, Egg } from 'lucide-react';
 import './styles.css';
 import './dark-theme.css';
+
+const pokemonById = Object.fromEntries(pokemon.map((p) => [p.id, p]));
 
 function useSaved(key, initial) {
   const [value, setValue] = useState(() => {
@@ -215,6 +218,7 @@ function PokemonDetail({
   initialTab = 'about',
 }) {
   const [tab, setTab] = useState(initialTab);
+  const position = pokemon.findIndex((entry) => entry.id === p.id);
   const prev = p.evolution.prev && pokemon.find((x) => x.id === Number(p.evolution.prev[0]));
   const next = (p.evolution.next || [])
     .map(([id, method]) => ({ p: pokemon.find((x) => x.id === Number(id)), method }))
@@ -223,7 +227,8 @@ function PokemonDetail({
     <Modal onClose={onClose} className="pokemon-modal" label={`Detalhes de ${p.name}`}>
       <div className="detail-hero" style={{ '--poke-color': typeColors[p.types[0]] }}>
         <span className="eyebrow">
-          POKÉDEX DE KANTO <span>· Nº {pad(p.id)}</span>
+          {p.special ? 'POKÉMON BATTLE ADVANCED COOP' : 'POKÉDEX DE KANTO'}{' '}
+          <span>· Nº {pad(p.id)}</span>
         </span>
         <div className="detail-hero-row">
           <div>
@@ -291,7 +296,9 @@ function PokemonDetail({
               {descriptions[p.id] ||
                 `${p.name} faz parte dos 151 Pokémon originais de Kanto. Consulte os atributos de FireRed/LeafGreen e os locais de encontro nas outras abas para planejar sua equipe.`}
             </p>
-            <div className="detail-section-label">HABILIDADES DA GERAÇÃO III</div>
+            <div className="detail-section-label">
+              {p.special ? 'HABILIDADES OFICIAIS (INCLUI OCULTA)' : 'HABILIDADES DA GERAÇÃO III'}
+            </div>
             <div className="abilities">
               {p.abilities.map((a) => (
                 <span key={a}>
@@ -301,7 +308,7 @@ function PokemonDetail({
               ))}
             </div>
             <h3>
-              Atributos base <span>FR / LG</span>
+              Atributos base <span>{p.special ? 'Referência oficial' : 'FR / LG'}</span>
             </h3>
             <div className="stat-list">
               {Object.entries(p.stats).map(([name, value], i) => (
@@ -391,18 +398,23 @@ function PokemonDetail({
         {tab !== 'locations' && (
           <p className="source-note">
             <Info size={13} />
-            Localizações: PBA Wiki, a partir do Markdown fornecido. Atributos e evoluções:
-            referência de FireRed/LeafGreen. Sprites animados: Black/White; sprites estáticos:
-            FR/LG.
+            {p.special
+              ? 'Pokémon adicionado com o mod Pokémon Battle Advanced Coop. Atributos, habilidades e evoluções usam dados oficiais de referência; a implementação do mod pode variar. Sprites: Black/White e HeartGold/SoulSilver.'
+              : 'Localizações: PBA Wiki, a partir do Markdown fornecido. Atributos e evoluções: referência de FireRed/LeafGreen. Sprites animados: Black/White; sprites estáticos: FR/LG.'}
           </p>
         )}
       </div>
       <div className="detail-pagination">
-        <button disabled={p.id === 1} onClick={() => onSelect(p.id - 1)}>
+        <button disabled={position === 0} onClick={() => onSelect(pokemon[position - 1].id)}>
           <ChevronLeft size={16} /> Anterior
         </button>
-        <span>{pad(p.id)} / 151</span>
-        <button disabled={p.id === 151} onClick={() => onSelect(p.id + 1)}>
+        <span>
+          Nº {pad(p.id)} · {position + 1} / {pokemon.length}
+        </span>
+        <button
+          disabled={position === pokemon.length - 1}
+          onClick={() => onSelect(pokemon[position + 1].id)}
+        >
           Próximo <ChevronRight size={16} />
         </button>
       </div>
@@ -667,7 +679,7 @@ function App() {
     flash(
       caught.includes(id)
         ? 'Captura removida do seu registro.'
-        : `${pokemon[id - 1].name} registrado. Mais um para a coleção!`,
+        : `${pokemonById[id].name} registrado. Mais um para a coleção!`,
     );
   };
   const list = filterPokemon(pokemon, {
@@ -753,7 +765,7 @@ function App() {
               <Icon size={19} />
               <span>{label}</span>
               {id === 'pokedex' ? (
-                <span className="nav-count">151</span>
+                <span className="nav-count">{pokemon.length}</span>
               ) : id === 'favorites' && favorites.length > 0 ? (
                 <span className="nav-count">{favorites.length}</span>
               ) : null}
@@ -771,11 +783,11 @@ function App() {
             <span>Pokémon capturados</span>
             <strong>
               {caught.length}
-              <small> / 151</small>
+              <small> / {pokemon.length}</small>
             </strong>
           </div>
           <div className="progress-track">
-            <i style={{ width: `${(caught.length / 151) * 100}%` }} />
+            <i style={{ width: `${(caught.length / pokemon.length) * 100}%` }} />
           </div>
           <button
             onClick={() => {
@@ -891,7 +903,7 @@ function App() {
                   <div className="hero-meta">
                     <span>
                       <Pokeball size={15} />
-                      <strong>151</strong> Pokémon
+                      <strong>{pokemon.length}</strong> Pokémon
                     </span>
                     <i />
                     <span>
@@ -905,26 +917,10 @@ function App() {
                     </span>
                   </div>
                 </div>
-                <div className="hero-art">
-                  <span className="hero-ring ring-one" />
-                  <span className="hero-ring ring-two" />
-                  <span className="hero-ring ring-three" />
-                  <span className="hero-spark spark-one">✦</span>
-                  <span className="hero-spark spark-two">✧</span>
-                  <span className="hero-spark spark-three">+</span>
-                  <div className="hero-number">#006</div>
-                  <img src={`${BASE}art/6.png`} alt="Charizard, o Pokémon de Fogo e Voador" />
-                  <div className="hero-pokemon-tag">
-                    <span className="fire-medallion">
-                      <Flame size={17} />
-                    </span>
-                    <div>
-                      <strong>Charizard</strong>
-                      <span>O céu é só o começo.</span>
-                    </div>
-                    <span className="tag-number">Nº 006</span>
-                  </div>
-                </div>
+                <HeroPokemon
+                  reduced={reduced}
+                  suspended={!!selected || settings || about || editingProfile}
+                />
               </section>
               <div className="dex-layout">
                 <section className="dex-section" id="pokemon-list">
@@ -937,7 +933,9 @@ function App() {
                       </div>
                       <h2>
                         {page === 'favorites' ? 'Meus favoritos' : 'Pokédex de Kanto'}{' '}
-                        <span>{page === 'favorites' ? favorites.length : '151'} Pokémon</span>
+                        <span>
+                          {page === 'favorites' ? favorites.length : pokemon.length} Pokémon
+                        </span>
                       </h2>
                     </div>
                     <div className="view-switch">
@@ -1366,7 +1364,7 @@ function App() {
         <PokemonDetail
           key={selected}
           still={reduced}
-          p={pokemon[selected - 1]}
+          p={pokemonById[selected]}
           initialTab={detailInitialTab}
           onClose={() => {
             setSelected(null);
@@ -1519,10 +1517,10 @@ function App() {
             <p>
               <strong>Cada informação tem sua fonte.</strong>
               <br />
-              As localizações são lidas do Markdown fornecido, extraído da PBA Wiki. A base cobre os
-              151 Pokémon de Kanto; ausência de encontro registrado não significa impossibilidade de
-              obtenção. Tipos, atributos, evoluções, equipes, grupos de ovos e roteiro seguem como
-              referência de FireRed/LeafGreen. Este não é um guia oficial do fangame.
+              As localizações de Kanto vêm do Markdown da PBA Wiki. A linha de Gible é uma adição do
+              mod Pokémon Battle Advanced Coop, com localização informada e chance estimada
+              separadamente. A ausência de encontro registrado não significa impossibilidade de
+              obtenção. Este não é um guia oficial do fangame.
             </p>
           </div>
           <h3>Fontes e créditos</h3>
