@@ -23,14 +23,14 @@ import { BASE } from '../assetPath.js';
 import { typeNames, typeColors, pad } from '../lib';
 import { TYPES } from '../typeChart';
 import TypeBadge from '../TypeBadge.jsx';
-import BuildSummary, { MoveChips } from '../components/BuildSummary.jsx';
+import BuildSummary, { SuggestedMovesTabs } from '../components/BuildSummary.jsx';
 import {
   MAX_TEAM,
   STAT_LABELS,
   analyzeTeam,
   evTrainingSpots,
   recommendBuild,
-  suggestMoves,
+  suggestMoveSets,
   suggestTeammates,
   teamVsTrainer,
   trainerReadiness,
@@ -54,8 +54,12 @@ function useMemberData(team) {
         .filter(Boolean)
         .map((p) => {
           const build = recommendBuild(p);
-          const moves = suggestMoves(p, build, learnableMoves(p.id, moveCatalogue));
-          return { p, build, moves };
+          const { primary, alternate } = suggestMoveSets(
+            p,
+            build,
+            learnableMoves(p.id, moveCatalogue),
+          );
+          return { p, build, moves: primary, alternateMoves: alternate };
         }),
     [team.join(',')],
   );
@@ -603,7 +607,12 @@ export default function TeamBuilderPage({ team, setTeam, caught, favorites, onPo
                       </button>
                     ))}
                   </div>
-                  <BuildSummary p={detailed.p} build={detailed.build} moves={detailed.moves}>
+                  <BuildSummary
+                    p={detailed.p}
+                    build={detailed.build}
+                    moves={detailed.moves}
+                    alternateMoves={detailed.alternateMoves}
+                  >
                     {!detailed.moves.length && detailed.p.special && (
                       <p className="fine-print">
                         Golpes da linha Coop não documentados; a build de atributos continua válida.
@@ -620,7 +629,7 @@ export default function TeamBuilderPage({ team, setTeam, caught, favorites, onPo
                 <div className="team-moves-overview">
                   <h3>Golpes sugeridos da equipe</h3>
                   <div className="team-moves-grid">
-                    {members.map(({ p, build, moves }) => (
+                    {members.map(({ p, build, moves, alternateMoves }) => (
                       <article key={p.id}>
                         <header>
                           <img src={`${BASE}sprites/${p.id}.png`} alt="" />
@@ -631,8 +640,8 @@ export default function TeamBuilderPage({ team, setTeam, caught, favorites, onPo
                             </small>
                           </span>
                         </header>
-                        {moves.length ? (
-                          <MoveChips moves={moves} />
+                        {moves.length || alternateMoves.length ? (
+                          <SuggestedMovesTabs primary={moves} alternate={alternateMoves} />
                         ) : (
                           <small className="muted">Golpes não documentados (mod Coop).</small>
                         )}

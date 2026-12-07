@@ -1,18 +1,19 @@
 import { ArrowRight } from 'lucide-react';
 import BuildSummary from './BuildSummary.jsx';
-import { recommendBuild, suggestMoves } from '../teamBuilder.js';
+import { recommendBuild, suggestMoveSets } from '../teamBuilder.js';
 import { learnableMoves } from '../learnsets.js';
 import { moveCatalogue } from '../moveCatalogue.js';
 
 /** Aba "Melhor build" da ficha (carregada sob demanda junto com os golpes). */
 export default function PokemonBuildTab({ p, onOpenTeam }) {
   const build = recommendBuild(p);
+  const { primary, alternate } = suggestMoveSets(
+    p,
+    build,
+    learnableMoves(p.id, moveCatalogue),
+  );
   return (
-    <BuildSummary
-      p={p}
-      build={build}
-      moves={suggestMoves(p, build, learnableMoves(p.id, moveCatalogue))}
-    >
+    <BuildSummary p={p} build={build} moves={primary} alternateMoves={alternate}>
       {onOpenTeam && (
         <button className="text-button build-open-team" onClick={onOpenTeam}>
           Abrir no Montador de Equipe <ArrowRight size={15} />

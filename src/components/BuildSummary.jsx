@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Dumbbell, Leaf, Swords } from 'lucide-react';
 import TypeBadge from '../TypeBadge.jsx';
 import { typeColors } from '../lib';
@@ -79,7 +80,48 @@ export function MoveChips({ moves }) {
   );
 }
 
-export default function BuildSummary({ p, build, moves = [], children }) {
+/**
+ * Duas abas de golpes sugeridos (4 + 4), como na versão jogada:
+ * Aba 1 = principal (STAB + cobertura + apoio);
+ * Aba 2 = alternativa curada (STAB secundário, cobertura nova, utilidade/prioridade).
+ */
+export function SuggestedMovesTabs({ primary, alternate }) {
+  const [tab, setTab] = useState('aba1');
+  const hasAlternate = alternate?.length > 0;
+  if (!primary?.length && !hasAlternate) return null;
+  const active = tab === 'aba2' && hasAlternate ? alternate : primary;
+  return (
+    <div className="suggested-moves-tabs">
+      {hasAlternate && (
+        <div
+          className="segmented suggested-moves-switch"
+          role="tablist"
+          aria-label="Aba de golpes sugeridos"
+        >
+          <button
+            role="tab"
+            aria-selected={tab === 'aba1'}
+            className={tab === 'aba1' ? 'active' : ''}
+            onClick={() => setTab('aba1')}
+          >
+            Aba 1 <span>{primary.length}</span>
+          </button>
+          <button
+            role="tab"
+            aria-selected={tab === 'aba2'}
+            className={tab === 'aba2' ? 'active' : ''}
+            onClick={() => setTab('aba2')}
+          >
+            Aba 2 <span>{alternate.length}</span>
+          </button>
+        </div>
+      )}
+      <MoveChips moves={active} />
+    </div>
+  );
+}
+
+export default function BuildSummary({ p, build, moves = [], alternateMoves = [], children }) {
   return (
     <section className="build-summary" aria-label={`Build recomendada para ${p.name}`}>
       <div className="build-headline">
@@ -99,10 +141,10 @@ export default function BuildSummary({ p, build, moves = [], children }) {
       </div>
       <p className="build-role-summary">{build.role.summary}</p>
       <BuildStats p={p} build={build} />
-      {moves.length > 0 && (
+      {(moves.length > 0 || alternateMoves.length > 0) && (
         <>
           <h4 className="build-subtitle">Golpes sugeridos</h4>
-          <MoveChips moves={moves} />
+          <SuggestedMovesTabs primary={moves} alternate={alternateMoves} />
         </>
       )}
       <ul className="build-reasons">
