@@ -10,6 +10,8 @@ import {
   sanitizeTeam,
   statsAt,
   suggestMoves,
+  suggestMoveSets,
+  suggestAlternateMoves,
   suggestTeammates,
   teamVsTrainer,
   trainerReadiness,
@@ -72,6 +74,49 @@ test('golpes sugeridos: até 4, aprendidos de verdade e sem repetir', () => {
     ditto.map((m) => m.key),
     ['transform'],
   );
+});
+
+test('conjunto de 2 abas: 4 + 4, sem repetir entre abas e com curadoria própria', () => {
+  for (const id of [3, 6, 9, 25, 65, 94, 130, 143, 149, 150]) {
+    const p = byId(id);
+    const moves = learnableMoves(id);
+    const build = recommendBuild(p);
+    const { primary, alternate } = suggestMoveSets(p, build, moves);
+    assert.ok(primary.length > 0 && primary.length <= 4, `${p.name}: aba 1`);
+    assert.ok(alternate.length > 0 && alternate.length <= 4, `${p.name}: aba 2`);
+    const keys = [...primary, ...alternate].map((m) => m.key);
+    assert.equal(new Set(keys).size, keys.length, `${p.name}: sem repetição entre abas`);
+    for (const move of [...primary, ...alternate]) {
+      assert.ok(moves.some((m) => m.key === move.key), `${p.name} não aprende ${move.name}`);
+      assert.ok(move.reason, `${p.name}/${move.name} sem justificativa`);
+    }
+  }
+  // Ditto só tem a aba 1 (transform) e a aba 2 fica vazia.
+  const dittoSets = suggestMoveSets(
+    byId(132),
+    recommendBuild(byId(132)),
+    learnableMoves(132),
+  );
+  assert.deepEqual(dittoSets.primary.map((m) => m.key), ['transform']);
+  assert.deepEqual(dittoSets.alternate, []);
+});
+
+test('alternativa curada traz STAB secundário e utilidade/prioridade', () => {
+  // Charizard: aba 1 com Flamethrower (Fire STAB) + cobertura; aba 2 deve trazer
+  // outro STAB (Flying) e, se houver, utilidade ou prioridade.
+  const p = byId(6);
+  const moves = learnableMoves(6);
+  const build = recommendBuild(p);
+  const primary = suggestMoves(p, build, moves);
+  const alternate = suggestAlternateMoves(p, build, moves, primary);
+  assert.ok(alternate.length > 0);
+  assert.ok(!alternate.some((m) => primary.some((x) => x.key === m.key)));
+  // Pelo menos um STAB secundário (tipo do Charizard ausente na aba 1).
+  const primaryTypes = new Set(primary.map((m) => m.type));
+  const hasSecondaryStab = alternate.some(
+    (m) => p.types.includes(m.type) && !primaryTypes.has(m.type),
+  );
+  assert.ok(hasSecondaryStab, 'esperava STAB secundário na aba 2');
 });
 
 test('análise de equipe aponta fraquezas compartilhadas e cobertura', () => {

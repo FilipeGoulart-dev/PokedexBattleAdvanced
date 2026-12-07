@@ -66,6 +66,11 @@ test('monta a equipe pela ficha e pelo seletor, com análise e melhor build', as
   await expect(page.locator('.build-summary')).toContainText('Natureza Tímida');
   await expect(page.locator('.build-stats')).toContainText('167');
   await expect(page.locator('.suggested-moves li')).toHaveCount(4);
+  // Segunda aba de golpes sugeridos (curadoria alternativa).
+  await expect(page.locator('.suggested-moves-switch')).toBeAttached();
+  await page.getByRole('tab', { name: 'Aba 2' }).click();
+  await expect(page.locator('.suggested-moves li')).toHaveCount(4);
+  await page.getByRole('tab', { name: 'Aba 1' }).click();
   await page.getByRole('tab', { name: 'Golpes', exact: true }).click();
   await expect(page.locator('.learnset-table')).toContainText('Flamethrower');
   await page.getByRole('button', { name: /Adicionar à equipe/ }).click();

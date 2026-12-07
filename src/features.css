@@ -249,6 +249,30 @@
   font-size: 13px;
   margin-top: 4px;
 }
+.suggested-moves-tabs {
+  display: grid;
+  gap: 10px;
+}
+.segmented.suggested-moves-switch {
+  width: fit-content;
+}
+.segmented.suggested-moves-switch button span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--line);
+  color: var(--ink-soft);
+  font-size: 9px;
+  font-weight: 700;
+}
+.segmented.suggested-moves-switch button.active span {
+  background: var(--accent);
+  color: #fff;
+}
 .suggested-moves {
   list-style: none;
   padding: 0;

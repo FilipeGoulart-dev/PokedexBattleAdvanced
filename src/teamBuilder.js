@@ -484,6 +484,126 @@ export function suggestMoves(p, build, moves) {
   return chosen.slice(0, 4);
 }
 
+// Golpes de utilidade que sites competitivos (Smogon, Bulbapedia) costumam
+// recomendar: desgaste, paralisia, queimadura, dreno e proteção.
+const UTILITY_PRIORITY = [
+  'toxic',
+  'thunderwave',
+  'willowisp',
+  'leechseed',
+  'stunspore',
+  'confuseray',
+  'spore',
+  'sleeppowder',
+  'substitute',
+  'protect',
+  'recover',
+  'softboiled',
+  'milkdrink',
+  'rest',
+  'safeguard',
+];
+// Golpes de prioridade da Geração III (atacam antes, mesmo com Velocidade menor).
+const PRIORITY_MOVES = ['quickattack', 'machpunch', 'extremespeed'];
+
+/**
+ * Segunda aba (até 4 golpes): curadoria alternativa no estilo dos sites
+ * competitivos — STAB secundário, cobertura nova, utilidade e prioridade.
+ * Exclui os golpes da primeira aba (`primaryMoves`).
+ */
+export function suggestAlternateMoves(p, build, moves, primaryMoves = []) {
+  if (!moves?.length) return [];
+  if (build.role.id === 'transform') return [];
+  const excluded = new Set(primaryMoves.map((m) => m.key));
+  const pool = moves.filter((m) => !excluded.has(m.key));
+  if (!pool.length) return [];
+  const roleId = build.role.id;
+  const wantsPhysical = /physical/.test(roleId);
+  const wantsSpecial = /special/.test(roleId);
+  const mixedOrWall = /mixed/.test(roleId) || roleId.startsWith('wall');
+  const attackerBias = (move) => {
+    if (mixedOrWall)
+      return move.category === 'Físico'
+        ? p.stats.Attack / Math.max(p.stats.Attack, p.stats['Sp. Attack'])
+        : p.stats['Sp. Attack'] / Math.max(p.stats.Attack, p.stats['Sp. Attack']);
+    const offRatio =
+      Math.min(p.stats.Attack, p.stats['Sp. Attack']) /
+      Math.max(p.stats.Attack, p.stats['Sp. Attack']);
+    const offBias = Math.max(0.4, offRatio * 0.9);
+    if (wantsPhysical) return move.category === 'Físico' ? 1 : offBias;
+    if (wantsSpecial) return move.category === 'Especial' ? 1 : offBias;
+    return 1;
+  };
+  const score = (move) =>
+    effectivePower(move) * attackerBias(move) * (p.types.includes(move.type) ? 1.5 : 1);
+  const damaging = pool.filter((m) => effectivePower(m) > 0).sort((a, b) => score(b) - score(a));
+  const chosen = [];
+  const add = (move, reason) => {
+    if (move && !chosen.some((c) => c.key === move.key)) chosen.push({ ...move, reason });
+  };
+  // 1) STAB secundário: melhor golpe do tipo ainda não usado na aba 1.
+  for (const type of p.types) {
+    if (chosen.length >= 4) break;
+    const best = damaging.find((m) => m.type === type);
+    if (best) add(best, 'STAB alternativo: mesmo tipo, outra opção');
+  }
+  // 2) Cobertura: tipos ainda não cobertos pela aba 1 nem por esta.
+  const covered = () =>
+    new Set(
+      TYPES.filter((def) =>
+        [...primaryMoves, ...chosen].some(
+          (m) => m.category !== 'Status' && attackMultiplier(m.type, [def]) >= 2,
+        ),
+      ),
+    );
+  while (chosen.length < 3) {
+    const already = covered();
+    let best = null,
+      bestValue = 0;
+    for (const move of damaging) {
+      if (chosen.some((c) => c.key === move.key || c.type === move.type)) continue;
+      const gain = TYPES.filter(
+        (def) => !already.has(def) && attackMultiplier(move.type, [def]) >= 2,
+      ).length;
+      const value = score(move) * (1 + gain * 0.35);
+      if (value > bestValue) {
+        bestValue = value;
+        best = move;
+      }
+    }
+    if (!best) break;
+    const gained = TYPES.filter(
+      (def) => !already.has(def) && attackMultiplier(best.type, [def]) >= 2,
+    );
+    add(
+      best,
+      gained.length
+        ? `Cobertura nova: super efetivo contra ${gained.length} ${gained.length === 1 ? 'tipo' : 'tipos'} a mais`
+        : 'Dano alto e confiável',
+    );
+  }
+  // 3) Utilidade ou prioridade (curadoria dos sites competitivos).
+  if (chosen.length < 4) {
+    const utility = UTILITY_PRIORITY.map((key) => pool.find((m) => m.key === key)).find(Boolean);
+    const priority = PRIORITY_MOVES.map((key) => pool.find((m) => m.key === key)).find(Boolean);
+    if (utility) add(utility, 'Utilidade: desgaste ou controle');
+    else if (priority) add(priority, 'Prioridade: ataca antes');
+  }
+  // 4) Completa com o melhor dano restante.
+  for (const move of damaging) {
+    if (chosen.length >= 4) break;
+    add(move, 'Dano alto e confiável');
+  }
+  return chosen.slice(0, 4);
+}
+
+/** As duas abas de golpes sugeridos (4 + 4), sem repetição entre elas. */
+export function suggestMoveSets(p, build, moves) {
+  const primary = suggestMoves(p, build, moves);
+  const alternate = suggestAlternateMoves(p, build, moves, primary);
+  return { primary, alternate };
+}
+
 // ---------------------------------------------------------------------------
 // Onde treinar EVs: Pokémon selvagens que concedem o atributo desejado
 // ---------------------------------------------------------------------------
