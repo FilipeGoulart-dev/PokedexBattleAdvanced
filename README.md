@@ -53,7 +53,16 @@ npm run test:e2e           # Executa os 33 testes E2E no navegador Chromium (Pla
 npm run validate:locations # Valida src/data/pba_localizacoes_pokemon.md
 npm run validate:guides    # Valida golpes, itens e manifesto de imagens locais
 npm run format             # Formata código e documentação com Prettier
+python3 scripts/make-roadmap-card.py         # Gera docs/roadmap-v2.png a partir do roadmap
+python3 scripts/make-roadmap-card.py saida.png dark   # Mesmo cartão em tema escuro
 ```
+
+O cartão `docs/roadmap-v2.png` é a imagem de divulgação do roadmap v2.0 (serve para
+Discord, README ou post). Ele é desenhado com ImageMagick a partir das fontes do app
+(`public/fonts/`), então não depende de navegador nem de fonte externa. Ao mudar as
+fases no Notion, atualize a lista `FASES` em `scripts/make-roadmap-card.py` e rode o
+script de novo. `docs/roadmap-v2-dark.png` é a variante escura e
+`docs/roadmap-v2-4x5.png` é o recorte 4:5 (1200×1500) para feed.
 
 Os testes E2E utilizam o Chromium empacotado em `@sparticuz/chromium` (Linux), extraindo bibliotecas auxiliares automaticamente em `.cache/` (ignorado pelo Git) sem exigir download externo dos servidores do Playwright.
 
