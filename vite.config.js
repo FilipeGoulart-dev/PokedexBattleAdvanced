@@ -1,13 +1,23 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+// Base do build: '/PokedexBattleAdvanced/' em produção (padrão) e
+// '/PokedexBattleAdvanced/preview/pr-<N>/' nos previews de PR, via VITE_BASE_PATH.
 // GitHub Pages serves the project from /PokedexBattleAdvanced/; development stays at "/".
+const base = process.env.VITE_BASE_PATH || '/PokedexBattleAdvanced/';
+// Build de preview: qualquer base diferente da de produção.
+const isPreviewBuild = base !== '/PokedexBattleAdvanced/';
+
 export default defineConfig(({ command, isPreview }) => ({
-  base: command === 'build' || isPreview ? '/PokedexBattleAdvanced/' : '/',
+  base: command === 'build' || isPreview ? base : '/',
   plugins: [
     react(),
     // PWA: instalável e funciona offline depois da primeira visita.
+    // Desativado nos builds de preview: o service worker registrado no
+    // escopo de produção poderia servir o preview com cache velho e
+    // atrapalhar o teste da PR (opção `disable` do vite-plugin-pwa).
     VitePWA({
+      disable: isPreviewBuild,
       registerType: 'autoUpdate',
       injectRegister: false,
       includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
