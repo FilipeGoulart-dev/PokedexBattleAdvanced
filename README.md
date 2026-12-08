@@ -44,6 +44,8 @@ npm run dev
 ### Scripts Disponíveis
 
 ```bash
+npm run sprites            # Baixa sprites animados do TPPC e atualiza src/data/sprite-manifest.json
+npm run sprites:check      # Confere os sprites já locais sem baixar nada
 npm run build              # Valida localizações/guias e gera build de produção em dist/
 npm run preview            # Serve a versão compilada localmente
 npm test                   # Executa as 43 suítes de testes unitários (Node Test Runner)
@@ -174,7 +176,7 @@ src/
 public/
   art/                       Ilustração do herói e mapa isométrico de Kanto (kanto-map.webp)
   art/                       Artes locais dos 10 destaques e mapa de Kanto
-  pokemon/                   154 sprites animados (GIF) para cards opcionais
+  pokemon/                   154 sprites animados (GIF); manifesto em src/data/sprite-manifest.json
   sprites/                   151 sprites estáticos de FireRed/LeafGreen e 3 de HeartGold/SoulSilver
   trainers/                  17 sprites originais de treinadores e líderes de Kanto
   items/                     78 artes e sprites locais de itens e Pokébolas
@@ -221,7 +223,8 @@ tests/
 - **[PBA Wiki](https://pbawiki.server.tec.br/pt/pokedex)** — Fonte atribuída nos arquivos Markdown locais de localizações, golpes e itens de _Pokémon Battle Advanced_.
 - **[Daigan Games](https://www.patreon.com/cw/DaiganGames)** — Criador do fangame _Pokémon Battle Advanced_.
 - **[pret/pokefirered](https://github.com/pret/pokefirered)** — Referência de código da Geração III para atributos, tipos, habilidades, grupos de ovos, ciclos de eclosão, movimentos de ovo e sprites de treinadores.
-- **[PokeAPI / sprites](https://github.com/PokeAPI/sprites)** & **[Purukitto / pokemon-data.json](https://github.com/Purukitto/pokemon-data.json)** — Sprites de referência, artes de itens e metadados básicos da 1ª geração.
+- **[TPPC Wiki](https://wiki.tppc.info/Pokemon)** — **fonte oficial dos sprites animados** do projeto (era XY, `graphics.tppcrpg.net/xy`), do #001 ao #905.
+- **[PokeAPI / sprites](https://github.com/PokeAPI/sprites)** & **[Purukitto / pokemon-data.json](https://github.com/Purukitto/pokemon-data.json)** — Sprites de referência, artes de itens e metadados básicos da 1ª geração. Os 154 GIFs que já estão no repositório vieram do `animated` do Black/White desta fonte.
 - **[Google Fonts](https://github.com/google/fonts)** (`DM Sans` e `Outfit`, licença OFL) e **[Lucide Icons](https://lucide.dev/)**.
 
 _Pokémon e todos os nomes e personagens relacionados são marcas registradas de Nintendo, Game Freak e Creatures Inc. Este é um projeto de fã independente e sem fins lucrativos, sem qualquer afiliação oficial._
