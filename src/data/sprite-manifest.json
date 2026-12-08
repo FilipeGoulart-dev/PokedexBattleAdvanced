@@ -1,0 +1,1234 @@
+{
+  "1": {
+    "width": 37,
+    "height": 38,
+    "frames": 51,
+    "bytes": 19484,
+    "file": "pokemon/1.gif",
+    "source": "pokeapi-gen5"
+  },
+  "2": {
+    "width": 58,
+    "height": 51,
+    "frames": 56,
+    "bytes": 40287,
+    "file": "pokemon/2.gif",
+    "source": "pokeapi-gen5"
+  },
+  "3": {
+    "width": 86,
+    "height": 71,
+    "frames": 100,
+    "bytes": 125309,
+    "file": "pokemon/3.gif",
+    "source": "pokeapi-gen5"
+  },
+  "4": {
+    "width": 41,
+    "height": 42,
+    "frames": 55,
+    "bytes": 21300,
+    "file": "pokemon/4.gif",
+    "source": "pokeapi-gen5"
+  },
+  "5": {
+    "width": 69,
+    "height": 56,
+    "frames": 45,
+    "bytes": 67912,
+    "file": "pokemon/5.gif",
+    "source": "pokeapi-gen5"
+  },
+  "6": {
+    "width": 87,
+    "height": 89,
+    "frames": 72,
+    "bytes": 82587,
+    "file": "pokemon/6.gif",
+    "source": "pokeapi-gen5"
+  },
+  "7": {
+    "width": 39,
+    "height": 43,
+    "frames": 30,
+    "bytes": 10810,
+    "file": "pokemon/7.gif",
+    "source": "pokeapi-gen5"
+  },
+  "8": {
+    "width": 60,
+    "height": 57,
+    "frames": 44,
+    "bytes": 35169,
+    "file": "pokemon/8.gif",
+    "source": "pokeapi-gen5"
+  },
+  "9": {
+    "width": 70,
+    "height": 66,
+    "frames": 124,
+    "bytes": 121970,
+    "file": "pokemon/9.gif",
+    "source": "pokeapi-gen5"
+  },
+  "10": {
+    "width": 36,
+    "height": 37,
+    "frames": 45,
+    "bytes": 17255,
+    "file": "pokemon/10.gif",
+    "source": "pokeapi-gen5"
+  },
+  "11": {
+    "width": 37,
+    "height": 38,
+    "frames": 56,
+    "bytes": 16532,
+    "file": "pokemon/11.gif",
+    "source": "pokeapi-gen5"
+  },
+  "12": {
+    "width": 61,
+    "height": 58,
+    "frames": 46,
+    "bytes": 29410,
+    "file": "pokemon/12.gif",
+    "source": "pokeapi-gen5"
+  },
+  "13": {
+    "width": 37,
+    "height": 44,
+    "frames": 65,
+    "bytes": 20283,
+    "file": "pokemon/13.gif",
+    "source": "pokeapi-gen5"
+  },
+  "14": {
+    "width": 31,
+    "height": 40,
+    "frames": 47,
+    "bytes": 12159,
+    "file": "pokemon/14.gif",
+    "source": "pokeapi-gen5"
+  },
+  "15": {
+    "width": 72,
+    "height": 69,
+    "frames": 36,
+    "bytes": 27127,
+    "file": "pokemon/15.gif",
+    "source": "pokeapi-gen5"
+  },
+  "16": {
+    "width": 42,
+    "height": 48,
+    "frames": 25,
+    "bytes": 9307,
+    "file": "pokemon/16.gif",
+    "source": "pokeapi-gen5"
+  },
+  "17": {
+    "width": 82,
+    "height": 117,
+    "frames": 18,
+    "bytes": 19481,
+    "file": "pokemon/17.gif",
+    "source": "pokeapi-gen5"
+  },
+  "18": {
+    "width": 58,
+    "height": 68,
+    "frames": 37,
+    "bytes": 28593,
+    "file": "pokemon/18.gif",
+    "source": "pokeapi-gen5"
+  },
+  "19": {
+    "width": 43,
+    "height": 43,
+    "frames": 54,
+    "bytes": 20853,
+    "file": "pokemon/19.gif",
+    "source": "pokeapi-gen5"
+  },
+  "20": {
+    "width": 57,
+    "height": 52,
+    "frames": 61,
+    "bytes": 44771,
+    "file": "pokemon/20.gif",
+    "source": "pokeapi-gen5"
+  },
+  "21": {
+    "width": 33,
+    "height": 40,
+    "frames": 54,
+    "bytes": 19620,
+    "file": "pokemon/21.gif",
+    "source": "pokeapi-gen5"
+  },
+  "22": {
+    "width": 82,
+    "height": 105,
+    "frames": 20,
+    "bytes": 13735,
+    "file": "pokemon/22.gif",
+    "source": "pokeapi-gen5"
+  },
+  "23": {
+    "width": 59,
+    "height": 45,
+    "frames": 38,
+    "bytes": 20157,
+    "file": "pokemon/23.gif",
+    "source": "pokeapi-gen5"
+  },
+  "24": {
+    "width": 78,
+    "height": 75,
+    "frames": 39,
+    "bytes": 33564,
+    "file": "pokemon/24.gif",
+    "source": "pokeapi-gen5"
+  },
+  "25": {
+    "width": 50,
+    "height": 46,
+    "frames": 58,
+    "bytes": 23958,
+    "file": "pokemon/25.gif",
+    "source": "pokeapi-gen5"
+  },
+  "26": {
+    "width": 74,
+    "height": 73,
+    "frames": 85,
+    "bytes": 67472,
+    "file": "pokemon/26.gif",
+    "source": "pokeapi-gen5"
+  },
+  "27": {
+    "width": 35,
+    "height": 39,
+    "frames": 57,
+    "bytes": 71821,
+    "file": "pokemon/27.gif",
+    "source": "pokeapi-gen5"
+  },
+  "28": {
+    "width": 57,
+    "height": 54,
+    "frames": 56,
+    "bytes": 38976,
+    "file": "pokemon/28.gif",
+    "source": "pokeapi-gen5"
+  },
+  "29": {
+    "width": 35,
+    "height": 34,
+    "frames": 72,
+    "bytes": 15717,
+    "file": "pokemon/29.gif",
+    "source": "pokeapi-gen5"
+  },
+  "30": {
+    "width": 52,
+    "height": 47,
+    "frames": 27,
+    "bytes": 13487,
+    "file": "pokemon/30.gif",
+    "source": "pokeapi-gen5"
+  },
+  "31": {
+    "width": 77,
+    "height": 70,
+    "frames": 65,
+    "bytes": 57399,
+    "file": "pokemon/31.gif",
+    "source": "pokeapi-gen5"
+  },
+  "32": {
+    "width": 37,
+    "height": 37,
+    "frames": 64,
+    "bytes": 23397,
+    "file": "pokemon/32.gif",
+    "source": "pokeapi-gen5"
+  },
+  "33": {
+    "width": 52,
+    "height": 56,
+    "frames": 55,
+    "bytes": 30026,
+    "file": "pokemon/33.gif",
+    "source": "pokeapi-gen5"
+  },
+  "34": {
+    "width": 86,
+    "height": 71,
+    "frames": 77,
+    "bytes": 64185,
+    "file": "pokemon/34.gif",
+    "source": "pokeapi-gen5"
+  },
+  "35": {
+    "width": 47,
+    "height": 42,
+    "frames": 67,
+    "bytes": 84648,
+    "file": "pokemon/35.gif",
+    "source": "pokeapi-gen5"
+  },
+  "36": {
+    "width": 54,
+    "height": 52,
+    "frames": 52,
+    "bytes": 28639,
+    "file": "pokemon/36.gif",
+    "source": "pokeapi-gen5"
+  },
+  "37": {
+    "width": 60,
+    "height": 50,
+    "frames": 47,
+    "bytes": 26653,
+    "file": "pokemon/37.gif",
+    "source": "pokeapi-gen5"
+  },
+  "38": {
+    "width": 74,
+    "height": 73,
+    "frames": 27,
+    "bytes": 25977,
+    "file": "pokemon/38.gif",
+    "source": "pokeapi-gen5"
+  },
+  "39": {
+    "width": 47,
+    "height": 46,
+    "frames": 61,
+    "bytes": 20371,
+    "file": "pokemon/39.gif",
+    "source": "pokeapi-gen5"
+  },
+  "40": {
+    "width": 48,
+    "height": 82,
+    "frames": 62,
+    "bytes": 31614,
+    "file": "pokemon/40.gif",
+    "source": "pokeapi-gen5"
+  },
+  "41": {
+    "width": 53,
+    "height": 46,
+    "frames": 55,
+    "bytes": 21353,
+    "file": "pokemon/41.gif",
+    "source": "pokeapi-gen5"
+  },
+  "42": {
+    "width": 110,
+    "height": 82,
+    "frames": 16,
+    "bytes": 11710,
+    "file": "pokemon/42.gif",
+    "source": "pokeapi-gen5"
+  },
+  "43": {
+    "width": 37,
+    "height": 50,
+    "frames": 56,
+    "bytes": 18424,
+    "file": "pokemon/43.gif",
+    "source": "pokeapi-gen5"
+  },
+  "44": {
+    "width": 50,
+    "height": 45,
+    "frames": 66,
+    "bytes": 35123,
+    "file": "pokemon/44.gif",
+    "source": "pokeapi-gen5"
+  },
+  "45": {
+    "width": 56,
+    "height": 50,
+    "frames": 48,
+    "bytes": 32474,
+    "file": "pokemon/45.gif",
+    "source": "pokeapi-gen5"
+  },
+  "46": {
+    "width": 45,
+    "height": 37,
+    "frames": 49,
+    "bytes": 18202,
+    "file": "pokemon/46.gif",
+    "source": "pokeapi-gen5"
+  },
+  "47": {
+    "width": 62,
+    "height": 62,
+    "frames": 38,
+    "bytes": 24235,
+    "file": "pokemon/47.gif",
+    "source": "pokeapi-gen5"
+  },
+  "48": {
+    "width": 42,
+    "height": 53,
+    "frames": 51,
+    "bytes": 30499,
+    "file": "pokemon/48.gif",
+    "source": "pokeapi-gen5"
+  },
+  "49": {
+    "width": 101,
+    "height": 74,
+    "frames": 125,
+    "bytes": 53649,
+    "file": "pokemon/49.gif",
+    "source": "pokeapi-gen5"
+  },
+  "50": {
+    "width": 38,
+    "height": 31,
+    "frames": 78,
+    "bytes": 9508,
+    "file": "pokemon/50.gif",
+    "source": "pokeapi-gen5"
+  },
+  "51": {
+    "width": 52,
+    "height": 42,
+    "frames": 42,
+    "bytes": 14111,
+    "file": "pokemon/51.gif",
+    "source": "pokeapi-gen5"
+  },
+  "52": {
+    "width": 48,
+    "height": 65,
+    "frames": 70,
+    "bytes": 40062,
+    "file": "pokemon/52.gif",
+    "source": "pokeapi-gen5"
+  },
+  "53": {
+    "width": 72,
+    "height": 62,
+    "frames": 56,
+    "bytes": 32094,
+    "file": "pokemon/53.gif",
+    "source": "pokeapi-gen5"
+  },
+  "54": {
+    "width": 39,
+    "height": 46,
+    "frames": 43,
+    "bytes": 9253,
+    "file": "pokemon/54.gif",
+    "source": "pokeapi-gen5"
+  },
+  "55": {
+    "width": 60,
+    "height": 59,
+    "frames": 43,
+    "bytes": 23197,
+    "file": "pokemon/55.gif",
+    "source": "pokeapi-gen5"
+  },
+  "56": {
+    "width": 65,
+    "height": 61,
+    "frames": 67,
+    "bytes": 42147,
+    "file": "pokemon/56.gif",
+    "source": "pokeapi-gen5"
+  },
+  "57": {
+    "width": 66,
+    "height": 61,
+    "frames": 29,
+    "bytes": 23954,
+    "file": "pokemon/57.gif",
+    "source": "pokeapi-gen5"
+  },
+  "58": {
+    "width": 56,
+    "height": 49,
+    "frames": 72,
+    "bytes": 39090,
+    "file": "pokemon/58.gif",
+    "source": "pokeapi-gen5"
+  },
+  "59": {
+    "width": 75,
+    "height": 69,
+    "frames": 37,
+    "bytes": 36037,
+    "file": "pokemon/59.gif",
+    "source": "pokeapi-gen5"
+  },
+  "60": {
+    "width": 53,
+    "height": 34,
+    "frames": 42,
+    "bytes": 17507,
+    "file": "pokemon/60.gif",
+    "source": "pokeapi-gen5"
+  },
+  "61": {
+    "width": 74,
+    "height": 55,
+    "frames": 55,
+    "bytes": 39957,
+    "file": "pokemon/61.gif",
+    "source": "pokeapi-gen5"
+  },
+  "62": {
+    "width": 81,
+    "height": 57,
+    "frames": 56,
+    "bytes": 49357,
+    "file": "pokemon/62.gif",
+    "source": "pokeapi-gen5"
+  },
+  "63": {
+    "width": 62,
+    "height": 53,
+    "frames": 56,
+    "bytes": 29560,
+    "file": "pokemon/63.gif",
+    "source": "pokeapi-gen5"
+  },
+  "64": {
+    "width": 78,
+    "height": 61,
+    "frames": 69,
+    "bytes": 56972,
+    "file": "pokemon/64.gif",
+    "source": "pokeapi-gen5"
+  },
+  "65": {
+    "width": 92,
+    "height": 69,
+    "frames": 81,
+    "bytes": 57961,
+    "file": "pokemon/65.gif",
+    "source": "pokeapi-gen5"
+  },
+  "66": {
+    "width": 50,
+    "height": 50,
+    "frames": 88,
+    "bytes": 43607,
+    "file": "pokemon/66.gif",
+    "source": "pokeapi-gen5"
+  },
+  "67": {
+    "width": 61,
+    "height": 71,
+    "frames": 54,
+    "bytes": 38910,
+    "file": "pokemon/67.gif",
+    "source": "pokeapi-gen5"
+  },
+  "68": {
+    "width": 63,
+    "height": 77,
+    "frames": 63,
+    "bytes": 49777,
+    "file": "pokemon/68.gif",
+    "source": "pokeapi-gen5"
+  },
+  "69": {
+    "width": 41,
+    "height": 44,
+    "frames": 68,
+    "bytes": 25453,
+    "file": "pokemon/69.gif",
+    "source": "pokeapi-gen5"
+  },
+  "70": {
+    "width": 68,
+    "height": 50,
+    "frames": 63,
+    "bytes": 31851,
+    "file": "pokemon/70.gif",
+    "source": "pokeapi-gen5"
+  },
+  "71": {
+    "width": 65,
+    "height": 71,
+    "frames": 38,
+    "bytes": 30717,
+    "file": "pokemon/71.gif",
+    "source": "pokeapi-gen5"
+  },
+  "72": {
+    "width": 57,
+    "height": 69,
+    "frames": 49,
+    "bytes": 29248,
+    "file": "pokemon/72.gif",
+    "source": "pokeapi-gen5"
+  },
+  "73": {
+    "width": 83,
+    "height": 85,
+    "frames": 41,
+    "bytes": 39877,
+    "file": "pokemon/73.gif",
+    "source": "pokeapi-gen5"
+  },
+  "74": {
+    "width": 61,
+    "height": 45,
+    "frames": 55,
+    "bytes": 22438,
+    "file": "pokemon/74.gif",
+    "source": "pokeapi-gen5"
+  },
+  "75": {
+    "width": 71,
+    "height": 44,
+    "frames": 28,
+    "bytes": 17408,
+    "file": "pokemon/75.gif",
+    "source": "pokeapi-gen5"
+  },
+  "76": {
+    "width": 72,
+    "height": 57,
+    "frames": 50,
+    "bytes": 41933,
+    "file": "pokemon/76.gif",
+    "source": "pokeapi-gen5"
+  },
+  "77": {
+    "width": 58,
+    "height": 57,
+    "frames": 48,
+    "bytes": 23254,
+    "file": "pokemon/77.gif",
+    "source": "pokeapi-gen5"
+  },
+  "78": {
+    "width": 74,
+    "height": 73,
+    "frames": 36,
+    "bytes": 34553,
+    "file": "pokemon/78.gif",
+    "source": "pokeapi-gen5"
+  },
+  "79": {
+    "width": 65,
+    "height": 54,
+    "frames": 46,
+    "bytes": 24927,
+    "file": "pokemon/79.gif",
+    "source": "pokeapi-gen5"
+  },
+  "80": {
+    "width": 62,
+    "height": 60,
+    "frames": 75,
+    "bytes": 49354,
+    "file": "pokemon/80.gif",
+    "source": "pokeapi-gen5"
+  },
+  "81": {
+    "width": 37,
+    "height": 33,
+    "frames": 55,
+    "bytes": 13822,
+    "file": "pokemon/81.gif",
+    "source": "pokeapi-gen5"
+  },
+  "82": {
+    "width": 68,
+    "height": 60,
+    "frames": 73,
+    "bytes": 63029,
+    "file": "pokemon/82.gif",
+    "source": "pokeapi-gen5"
+  },
+  "83": {
+    "width": 45,
+    "height": 49,
+    "frames": 36,
+    "bytes": 20030,
+    "file": "pokemon/83.gif",
+    "source": "pokeapi-gen5"
+  },
+  "84": {
+    "width": 60,
+    "height": 53,
+    "frames": 94,
+    "bytes": 133384,
+    "file": "pokemon/84.gif",
+    "source": "pokeapi-gen5"
+  },
+  "85": {
+    "width": 70,
+    "height": 76,
+    "frames": 77,
+    "bytes": 139395,
+    "file": "pokemon/85.gif",
+    "source": "pokeapi-gen5"
+  },
+  "86": {
+    "width": 62,
+    "height": 47,
+    "frames": 26,
+    "bytes": 13332,
+    "file": "pokemon/86.gif",
+    "source": "pokeapi-gen5"
+  },
+  "87": {
+    "width": 75,
+    "height": 74,
+    "frames": 62,
+    "bytes": 37185,
+    "file": "pokemon/87.gif",
+    "source": "pokeapi-gen5"
+  },
+  "88": {
+    "width": 66,
+    "height": 42,
+    "frames": 61,
+    "bytes": 31683,
+    "file": "pokemon/88.gif",
+    "source": "pokeapi-gen5"
+  },
+  "89": {
+    "width": 94,
+    "height": 68,
+    "frames": 55,
+    "bytes": 47019,
+    "file": "pokemon/89.gif",
+    "source": "pokeapi-gen5"
+  },
+  "90": {
+    "width": 42,
+    "height": 37,
+    "frames": 43,
+    "bytes": 51158,
+    "file": "pokemon/90.gif",
+    "source": "pokeapi-gen5"
+  },
+  "91": {
+    "width": 73,
+    "height": 65,
+    "frames": 51,
+    "bytes": 48873,
+    "file": "pokemon/91.gif",
+    "source": "pokeapi-gen5"
+  },
+  "92": {
+    "width": 67,
+    "height": 75,
+    "frames": 57,
+    "bytes": 35131,
+    "file": "pokemon/92.gif",
+    "source": "pokeapi-gen5"
+  },
+  "93": {
+    "width": 85,
+    "height": 69,
+    "frames": 14,
+    "bytes": 9430,
+    "file": "pokemon/93.gif",
+    "source": "pokeapi-gen5"
+  },
+  "94": {
+    "width": 74,
+    "height": 63,
+    "frames": 42,
+    "bytes": 24933,
+    "file": "pokemon/94.gif",
+    "source": "pokeapi-gen5"
+  },
+  "95": {
+    "width": 74,
+    "height": 74,
+    "frames": 51,
+    "bytes": 47385,
+    "file": "pokemon/95.gif",
+    "source": "pokeapi-gen5"
+  },
+  "96": {
+    "width": 52,
+    "height": 58,
+    "frames": 77,
+    "bytes": 46436,
+    "file": "pokemon/96.gif",
+    "source": "pokeapi-gen5"
+  },
+  "97": {
+    "width": 67,
+    "height": 62,
+    "frames": 64,
+    "bytes": 55544,
+    "file": "pokemon/97.gif",
+    "source": "pokeapi-gen5"
+  },
+  "98": {
+    "width": 55,
+    "height": 40,
+    "frames": 42,
+    "bytes": 20972,
+    "file": "pokemon/98.gif",
+    "source": "pokeapi-gen5"
+  },
+  "99": {
+    "width": 82,
+    "height": 59,
+    "frames": 57,
+    "bytes": 46268,
+    "file": "pokemon/99.gif",
+    "source": "pokeapi-gen5"
+  },
+  "100": {
+    "width": 46,
+    "height": 31,
+    "frames": 38,
+    "bytes": 9183,
+    "file": "pokemon/100.gif",
+    "source": "pokeapi-gen5"
+  },
+  "101": {
+    "width": 48,
+    "height": 52,
+    "frames": 30,
+    "bytes": 10651,
+    "file": "pokemon/101.gif",
+    "source": "pokeapi-gen5"
+  },
+  "102": {
+    "width": 54,
+    "height": 43,
+    "frames": 30,
+    "bytes": 15711,
+    "file": "pokemon/102.gif",
+    "source": "pokeapi-gen5"
+  },
+  "103": {
+    "width": 78,
+    "height": 73,
+    "frames": 45,
+    "bytes": 42956,
+    "file": "pokemon/103.gif",
+    "source": "pokeapi-gen5"
+  },
+  "104": {
+    "width": 49,
+    "height": 43,
+    "frames": 84,
+    "bytes": 34123,
+    "file": "pokemon/104.gif",
+    "source": "pokeapi-gen5"
+  },
+  "105": {
+    "width": 67,
+    "height": 55,
+    "frames": 72,
+    "bytes": 38228,
+    "file": "pokemon/105.gif",
+    "source": "pokeapi-gen5"
+  },
+  "106": {
+    "width": 67,
+    "height": 78,
+    "frames": 63,
+    "bytes": 38615,
+    "file": "pokemon/106.gif",
+    "source": "pokeapi-gen5"
+  },
+  "107": {
+    "width": 34,
+    "height": 59,
+    "frames": 46,
+    "bytes": 21500,
+    "file": "pokemon/107.gif",
+    "source": "pokeapi-gen5"
+  },
+  "108": {
+    "width": 68,
+    "height": 52,
+    "frames": 37,
+    "bytes": 25767,
+    "file": "pokemon/108.gif",
+    "source": "pokeapi-gen5"
+  },
+  "109": {
+    "width": 90,
+    "height": 59,
+    "frames": 45,
+    "bytes": 22730,
+    "file": "pokemon/109.gif",
+    "source": "pokeapi-gen5"
+  },
+  "110": {
+    "width": 85,
+    "height": 67,
+    "frames": 51,
+    "bytes": 40590,
+    "file": "pokemon/110.gif",
+    "source": "pokeapi-gen5"
+  },
+  "111": {
+    "width": 68,
+    "height": 54,
+    "frames": 85,
+    "bytes": 57306,
+    "file": "pokemon/111.gif",
+    "source": "pokeapi-gen5"
+  },
+  "112": {
+    "width": 79,
+    "height": 68,
+    "frames": 104,
+    "bytes": 90907,
+    "file": "pokemon/112.gif",
+    "source": "pokeapi-gen5"
+  },
+  "113": {
+    "width": 59,
+    "height": 47,
+    "frames": 61,
+    "bytes": 29127,
+    "file": "pokemon/113.gif",
+    "source": "pokeapi-gen5"
+  },
+  "114": {
+    "width": 49,
+    "height": 42,
+    "frames": 32,
+    "bytes": 17195,
+    "file": "pokemon/114.gif",
+    "source": "pokeapi-gen5"
+  },
+  "115": {
+    "width": 78,
+    "height": 61,
+    "frames": 135,
+    "bytes": 124360,
+    "file": "pokemon/115.gif",
+    "source": "pokeapi-gen5"
+  },
+  "116": {
+    "width": 34,
+    "height": 43,
+    "frames": 41,
+    "bytes": 12800,
+    "file": "pokemon/116.gif",
+    "source": "pokeapi-gen5"
+  },
+  "117": {
+    "width": 57,
+    "height": 56,
+    "frames": 33,
+    "bytes": 19857,
+    "file": "pokemon/117.gif",
+    "source": "pokeapi-gen5"
+  },
+  "118": {
+    "width": 75,
+    "height": 57,
+    "frames": 58,
+    "bytes": 28960,
+    "file": "pokemon/118.gif",
+    "source": "pokeapi-gen5"
+  },
+  "119": {
+    "width": 72,
+    "height": 65,
+    "frames": 49,
+    "bytes": 36048,
+    "file": "pokemon/119.gif",
+    "source": "pokeapi-gen5"
+  },
+  "120": {
+    "width": 57,
+    "height": 49,
+    "frames": 42,
+    "bytes": 22023,
+    "file": "pokemon/120.gif",
+    "source": "pokeapi-gen5"
+  },
+  "121": {
+    "width": 65,
+    "height": 61,
+    "frames": 81,
+    "bytes": 60784,
+    "file": "pokemon/121.gif",
+    "source": "pokeapi-gen5"
+  },
+  "122": {
+    "width": 58,
+    "height": 53,
+    "frames": 65,
+    "bytes": 47506,
+    "file": "pokemon/122.gif",
+    "source": "pokeapi-gen5"
+  },
+  "123": {
+    "width": 54,
+    "height": 61,
+    "frames": 76,
+    "bytes": 47412,
+    "file": "pokemon/123.gif",
+    "source": "pokeapi-gen5"
+  },
+  "124": {
+    "width": 63,
+    "height": 60,
+    "frames": 55,
+    "bytes": 49590,
+    "file": "pokemon/124.gif",
+    "source": "pokeapi-gen5"
+  },
+  "125": {
+    "width": 72,
+    "height": 65,
+    "frames": 49,
+    "bytes": 39663,
+    "file": "pokemon/125.gif",
+    "source": "pokeapi-gen5"
+  },
+  "126": {
+    "width": 73,
+    "height": 61,
+    "frames": 33,
+    "bytes": 58183,
+    "file": "pokemon/126.gif",
+    "source": "pokeapi-gen5"
+  },
+  "127": {
+    "width": 73,
+    "height": 63,
+    "frames": 73,
+    "bytes": 64164,
+    "file": "pokemon/127.gif",
+    "source": "pokeapi-gen5"
+  },
+  "128": {
+    "width": 75,
+    "height": 59,
+    "frames": 48,
+    "bytes": 32069,
+    "file": "pokemon/128.gif",
+    "source": "pokeapi-gen5"
+  },
+  "129": {
+    "width": 47,
+    "height": 64,
+    "frames": 60,
+    "bytes": 38806,
+    "file": "pokemon/129.gif",
+    "source": "pokeapi-gen5"
+  },
+  "130": {
+    "width": 102,
+    "height": 84,
+    "frames": 45,
+    "bytes": 72908,
+    "file": "pokemon/130.gif",
+    "source": "pokeapi-gen5"
+  },
+  "131": {
+    "width": 68,
+    "height": 72,
+    "frames": 40,
+    "bytes": 27308,
+    "file": "pokemon/131.gif",
+    "source": "pokeapi-gen5"
+  },
+  "132": {
+    "width": 47,
+    "height": 32,
+    "frames": 41,
+    "bytes": 8040,
+    "file": "pokemon/132.gif",
+    "source": "pokeapi-gen5"
+  },
+  "133": {
+    "width": 46,
+    "height": 47,
+    "frames": 67,
+    "bytes": 29310,
+    "file": "pokemon/133.gif",
+    "source": "pokeapi-gen5"
+  },
+  "134": {
+    "width": 50,
+    "height": 59,
+    "frames": 77,
+    "bytes": 36040,
+    "file": "pokemon/134.gif",
+    "source": "pokeapi-gen5"
+  },
+  "135": {
+    "width": 47,
+    "height": 49,
+    "frames": 51,
+    "bytes": 27316,
+    "file": "pokemon/135.gif",
+    "source": "pokeapi-gen5"
+  },
+  "136": {
+    "width": 66,
+    "height": 60,
+    "frames": 61,
+    "bytes": 38455,
+    "file": "pokemon/136.gif",
+    "source": "pokeapi-gen5"
+  },
+  "137": {
+    "width": 57,
+    "height": 53,
+    "frames": 32,
+    "bytes": 13290,
+    "file": "pokemon/137.gif",
+    "source": "pokeapi-gen5"
+  },
+  "138": {
+    "width": 43,
+    "height": 45,
+    "frames": 34,
+    "bytes": 44065,
+    "file": "pokemon/138.gif",
+    "source": "pokeapi-gen5"
+  },
+  "139": {
+    "width": 62,
+    "height": 58,
+    "frames": 78,
+    "bytes": 56591,
+    "file": "pokemon/139.gif",
+    "source": "pokeapi-gen5"
+  },
+  "140": {
+    "width": 39,
+    "height": 41,
+    "frames": 34,
+    "bytes": 9301,
+    "file": "pokemon/140.gif",
+    "source": "pokeapi-gen5"
+  },
+  "141": {
+    "width": 64,
+    "height": 61,
+    "frames": 25,
+    "bytes": 17080,
+    "file": "pokemon/141.gif",
+    "source": "pokeapi-gen5"
+  },
+  "142": {
+    "width": 94,
+    "height": 82,
+    "frames": 10,
+    "bytes": 8145,
+    "file": "pokemon/142.gif",
+    "source": "pokeapi-gen5"
+  },
+  "143": {
+    "width": 74,
+    "height": 75,
+    "frames": 90,
+    "bytes": 74941,
+    "file": "pokemon/143.gif",
+    "source": "pokeapi-gen5"
+  },
+  "144": {
+    "width": 73,
+    "height": 81,
+    "frames": 35,
+    "bytes": 35710,
+    "file": "pokemon/144.gif",
+    "source": "pokeapi-gen5"
+  },
+  "145": {
+    "width": 96,
+    "height": 71,
+    "frames": 9,
+    "bytes": 8367,
+    "file": "pokemon/145.gif",
+    "source": "pokeapi-gen5"
+  },
+  "146": {
+    "width": 128,
+    "height": 97,
+    "frames": 27,
+    "bytes": 30714,
+    "file": "pokemon/146.gif",
+    "source": "pokeapi-gen5"
+  },
+  "147": {
+    "width": 44,
+    "height": 51,
+    "frames": 29,
+    "bytes": 10744,
+    "file": "pokemon/147.gif",
+    "source": "pokeapi-gen5"
+  },
+  "148": {
+    "width": 64,
+    "height": 73,
+    "frames": 65,
+    "bytes": 44372,
+    "file": "pokemon/148.gif",
+    "source": "pokeapi-gen5"
+  },
+  "149": {
+    "width": 80,
+    "height": 82,
+    "frames": 56,
+    "bytes": 52880,
+    "file": "pokemon/149.gif",
+    "source": "pokeapi-gen5"
+  },
+  "150": {
+    "width": 90,
+    "height": 69,
+    "frames": 69,
+    "bytes": 46133,
+    "file": "pokemon/150.gif",
+    "source": "pokeapi-gen5"
+  },
+  "151": {
+    "width": 77,
+    "height": 53,
+    "frames": 61,
+    "bytes": 26267,
+    "file": "pokemon/151.gif",
+    "source": "pokeapi-gen5"
+  },
+  "443": {
+    "width": 57,
+    "height": 54,
+    "frames": 95,
+    "bytes": 31024,
+    "file": "pokemon/443.gif",
+    "source": "pokeapi-gen5"
+  },
+  "444": {
+    "width": 71,
+    "height": 61,
+    "frames": 49,
+    "bytes": 21343,
+    "file": "pokemon/444.gif",
+    "source": "pokeapi-gen5"
+  },
+  "445": {
+    "width": 83,
+    "height": 80,
+    "frames": 90,
+    "bytes": 51874,
+    "file": "pokemon/445.gif",
+    "source": "pokeapi-gen5"
+  }
+}
