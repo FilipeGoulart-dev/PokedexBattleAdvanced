@@ -1,0 +1,92 @@
+name: Preview por PR
+
+# Publica o build da PR em
+# https://filipegoulart-dev.github.io/PokedexBattleAdvanced/preview/pr-<N>/
+# na branch gh-pages, e comenta o link na PR (um único comentário, atualizado
+# a cada push). A limpeza é feita pelo workflow cleanup-preview.yml.
+#
+# Requer a fonte do GitHub Pages = "Deploy from a branch" (branch gh-pages).
+# Ver docs/preview-por-pr.md.
+#
+# Funciona para PRs abertas a partir de branches do próprio repositório.
+# PRs de forks não recebem preview: o GITHUB_TOKEN é somente-leitura nelas.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+# Todos os workflows que escrevem na branch gh-pages (deploy, preview e
+# limpeza) compartilham este grupo: sem ele, dois pushes simultâneos na
+# gh-pages poderiam sobrescrever um ao outro.
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Build do preview
+        run: npm run build
+        env:
+          VITE_BASE_PATH: /PokedexBattleAdvanced/preview/pr-${{ github.event.pull_request.number }}/
+      - name: Publicar preview na branch gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          destination_dir: preview/pr-${{ github.event.pull_request.number }}
+          keep_files: true
+      - name: Comentar link do preview na PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request.number;
+            const url = `https://filipegoulart-dev.github.io/PokedexBattleAdvanced/preview/pr-${pr}/`;
+            const body = [
+              '<!-- pokeatlas-preview -->',
+              '',
+              '## 🔍 Preview desta PR',
+              '',
+              `**${url}**`,
+              '',
+              `Build desta PR publicado na branch \`gh-pages\`, em \`preview/pr-${pr}/\`.`,
+              'O link é atualizado a cada push na PR e removido automaticamente quando a PR fecha.',
+            ].join('\n');
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: pr,
+            });
+            const existing = comments.find(
+              (c) => c.body && c.body.includes('<!-- pokeatlas-preview -->'),
+            );
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: pr,
+                body,
+              });
+            }

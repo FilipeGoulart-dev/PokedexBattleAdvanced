@@ -1,0 +1,42 @@
+name: Limpar preview da PR
+
+# Remove preview/pr-<N>/ da branch gh-pages quando a PR fecha (mergeada ou
+# não). Não toca na raiz (produção) nem nos previews de outras PRs.
+# Ver docs/preview-por-pr.md.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [closed]
+
+permissions:
+  contents: write
+
+# Mesmo grupo dos outros workflows que escrevem na gh-pages: as escritas
+# na branch são serializadas para não se sobrescreverem.
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remover pasta do preview
+        run: |
+          PR_NUMBER="${{ github.event.pull_request.number }}"
+          if ! git fetch origin gh-pages 2>/dev/null; then
+            echo "Branch gh-pages ainda não existe; nada a remover."
+            exit 0
+          fi
+          git checkout gh-pages
+          if [ -d "preview/pr-$PR_NUMBER" ]; then
+            git rm -r --quiet "preview/pr-$PR_NUMBER"
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git commit -m "chore(preview): remove preview da PR #$PR_NUMBER"
+            git push origin gh-pages
+          else
+            echo "preview/pr-$PR_NUMBER não existe na gh-pages; nada a remover."
+          fi

@@ -1,21 +1,32 @@
 name: Deploy to GitHub Pages
 
+# ATENÇÃO — LEIA ANTES DE MERGEAR A PR QUE TROUXE ESTE ARQUIVO:
+# Este workflow SÓ funciona depois de trocar a fonte do GitHub Pages para
+# "Deploy from a branch" (branch gh-pages, pasta / (root)) em
+# Settings > Pages > Build and deployment. Enquanto a fonte for
+# "GitHub Actions", este workflow publica o build na branch gh-pages, mas
+# o site de produção NÃO é atualizado — e o deploy antigo (por artifact)
+# já não existe mais. Ou seja: mergear sem trocar a fonte congela a
+# produção até a troca ser feita. Faça o merge e a troca na mesma sessão.
+# Ativação completa e rollback em docs/preview-por-pr.md.
+
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
+# Todos os workflows que escrevem na branch gh-pages (deploy, preview e
+# limpeza) compartilham este grupo: sem ele, dois pushes simultâneos na
+# gh-pages poderiam sobrescrever um ao outro.
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: gh-pages
+  cancel-in-progress: false
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,16 +37,12 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
+      - name: Publicar produção na raiz da branch gh-pages
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          path: dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          # Mantém a pasta preview/ (e os previews de PRs abertas) intacta.
+          # Efeito colateral: arquivos com hash antigo que saíram do dist
+          # ficam na raiz até uma limpeza manual; são inertes (não referenciados).
+          keep_files: true
