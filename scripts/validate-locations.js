@@ -11,7 +11,7 @@ try {
   );
   const { coverage } = parseLocationsMarkdown(
     markdown,
-    catalogue.filter((p) => !p.special),
+    catalogue.filter((p) => p.id <= 151),
   );
   console.log(
     `Markdown válido: ${coverage.includedSpecies} Pokémon da Pokédex e ${coverage.includedRecords} registros de aparição.`,

@@ -1,6 +1,7 @@
+import { pokemonSprite, useSpriteFallback } from '../pokemonSprites.js';
 import React, { Suspense, lazy, useState } from 'react';
+import PokemonVariant from './PokemonVariant.jsx';
 import pokemon from '../data/pokemon.json';
-import { BASE } from '../assetPath.js';
 import { typeColors, pad, descriptions } from '../lib';
 import { defenseMatchups } from '../typeChart';
 import PokemonLocations from '../PokemonLocations';
@@ -48,7 +49,11 @@ export default function PokemonDetail({
     <Modal onClose={onClose} className="pokemon-modal" label={`Detalhes de ${p.name}`}>
       <div className="detail-hero" style={{ '--poke-color': typeColors[p.types[0]] }}>
         <span className="eyebrow">
-          {p.special ? 'POKÉMON BATTLE ADVANCED COOP' : 'POKÉDEX DE KANTO'}{' '}
+          {p.special
+            ? 'POKÉMON BATTLE ADVANCED COOP'
+            : p.referenceOnly
+              ? 'POKÉDEX NACIONAL · REFERÊNCIA'
+              : 'POKÉDEX DE KANTO'}{' '}
           <span>· Nº {pad(p.id)}</span>
         </span>
         <div className="detail-hero-row">
@@ -70,11 +75,7 @@ export default function PokemonDetail({
               </span>
             </div>
           </div>
-          <img
-            className="detail-pokemon"
-            src={still ? `${BASE}sprites/${p.id}.png` : `${BASE}pokemon/${p.id}.gif`}
-            alt={still ? p.name : `${p.name} animado`}
-          />
+          <PokemonVariant p={p} still={still} />
         </div>
       </div>
       <div className="detail-actions">
@@ -128,10 +129,14 @@ export default function PokemonDetail({
           <>
             <p className="pokemon-description">
               {descriptions[p.id] ||
-                `${p.name} faz parte dos 151 Pokémon originais de Kanto. Consulte os atributos de FireRed/LeafGreen e os locais de encontro nas outras abas para planejar sua equipe.`}
+                (p.referenceOnly
+                  ? `${p.name} integra a Pokédex nacional. Sua disponibilidade em Pokémon Battle Advanced não foi confirmada.`
+                  : `${p.name} faz parte dos 151 Pokémon originais de Kanto. Consulte os atributos de FireRed/LeafGreen e os locais de encontro nas outras abas para planejar sua equipe.`)}
             </p>
             <div className="detail-section-label">
-              {p.special ? 'HABILIDADES OFICIAIS (INCLUI OCULTA)' : 'HABILIDADES DA GERAÇÃO III'}
+              {p.special || p.referenceOnly
+                ? 'HABILIDADES DE REFERÊNCIA (INCLUI OCULTA)'
+                : 'HABILIDADES DA GERAÇÃO III'}
             </div>
             <div className="abilities">
               {p.abilities.map((a) => (
@@ -142,7 +147,7 @@ export default function PokemonDetail({
               ))}
             </div>
             <h3>
-              Atributos base <span>{p.special ? 'Referência oficial' : 'FR / LG'}</span>
+              Atributos base <span>{p.special || p.referenceOnly ? 'Referência' : 'FR / LG'}</span>
             </h3>
             <div className="stat-list">
               {Object.entries(p.stats).map(([name, value], i) => (
@@ -165,23 +170,25 @@ export default function PokemonDetail({
             <div className="stat-total">
               Total <strong>{Object.values(p.stats).reduce((a, b) => a + b, 0)}</strong>
             </div>
-            <div className="matchup-section">
-              <h3>Fraquezas de tipo</h3>
-              <div className="matchup-list">
-                {defenseMatchups(p.types)
-                  .filter((x) => x.multiplier > 1)
-                  .map((x) => (
-                    <span key={x.type}>
-                      <TypeBadge type={x.type} />
-                      <strong>×{x.multiplier}</strong>
-                    </span>
-                  ))}
+            {!p.referenceOnly && (
+              <div className="matchup-section">
+                <h3>Fraquezas de tipo</h3>
+                <div className="matchup-list">
+                  {defenseMatchups(p.types)
+                    .filter((x) => x.multiplier > 1)
+                    .map((x) => (
+                      <span key={x.type}>
+                        <TypeBadge type={x.type} />
+                        <strong>×{x.multiplier}</strong>
+                      </span>
+                    ))}
+                </div>
+                <p className="fine-print">
+                  Apenas os tipos são considerados. Habilidades como Levitate podem alterar as
+                  imunidades.
+                </p>
               </div>
-              <p className="fine-print">
-                Apenas os tipos são considerados. Habilidades como Levitate podem alterar as
-                imunidades.
-              </p>
-            </div>
+            )}
           </>
         )}
         {tab === 'locations' && <PokemonLocations p={p} />}
@@ -202,7 +209,11 @@ export default function PokemonDetail({
               {prev && (
                 <>
                   <button onClick={() => onSelect(prev.id)}>
-                    <img src={`${BASE}sprites/${prev.id}.png`} alt={prev.name} />
+                    <img
+                      src={pokemonSprite(prev.id, true)}
+                      onError={(event) => useSpriteFallback(event, prev.id, true)}
+                      alt={prev.name}
+                    />
                     <strong>{prev.name}</strong>
                     <small>{p.evolution.prev[1]?.replace('Level', 'Nível')}</small>
                   </button>
@@ -210,7 +221,11 @@ export default function PokemonDetail({
                 </>
               )}
               <button className="current" onClick={() => {}}>
-                <img src={`${BASE}sprites/${p.id}.png`} alt={p.name} />
+                <img
+                  src={pokemonSprite(p.id, true)}
+                  onError={(event) => useSpriteFallback(event, p.id, true)}
+                  alt={p.name}
+                />
                 <strong>{p.name}</strong>
                 <small>Você está aqui</small>
               </button>
@@ -218,7 +233,11 @@ export default function PokemonDetail({
                 <React.Fragment key={np.id}>
                   <ArrowRight size={19} />
                   <button onClick={() => onSelect(np.id)}>
-                    <img src={`${BASE}sprites/${np.id}.png`} alt={np.name} />
+                    <img
+                      src={pokemonSprite(np.id, true)}
+                      onError={(event) => useSpriteFallback(event, np.id, true)}
+                      alt={np.name}
+                    />
                     <strong>{np.name}</strong>
                     <small>
                       {method
@@ -233,7 +252,7 @@ export default function PokemonDetail({
             {!prev && !next.length && (
               <div className="info-note">
                 <Info size={17} />
-                <p>Este Pokémon não possui evolução na Pokédex original de Kanto.</p>
+                <p>Nenhuma evolução registrada nesta Pokédex.</p>
               </div>
             )}
           </>
@@ -241,9 +260,11 @@ export default function PokemonDetail({
         {['about', 'evolution'].includes(tab) && (
           <p className="source-note">
             <Info size={13} />
-            {p.special
-              ? 'Pokémon adicionado com o mod Pokémon Battle Advanced Coop. Atributos, habilidades e evoluções usam dados oficiais de referência; a implementação do mod pode variar. Sprites: Black/White e HeartGold/SoulSilver.'
-              : 'Localizações: PBA Wiki, a partir do Markdown fornecido. Atributos e evoluções: referência de FireRed/LeafGreen. Sprites animados: Black/White; sprites estáticos: FR/LG.'}
+            {p.referenceOnly
+              ? 'Dados de referência: PokeAPI. A disponibilidade e as regras no Pokémon Battle Advanced não foram confirmadas. Sprites: Scarlet/Violet e Mega de Legends: Z-A no PokeStats, com reservas quando necessário.'
+              : p.special
+                ? 'Pokémon adicionado com o mod Pokémon Battle Advanced Coop. Atributos, habilidades e evoluções usam dados oficiais de referência; a implementação do mod pode variar. Sprites: Scarlet/Violet e Mega de Legends: Z-A no PokeStats, com reservas quando necessário.'
+                : 'Localizações: PBA Wiki, a partir do Markdown fornecido. Atributos e evoluções: referência de FireRed/LeafGreen. Sprites: Scarlet/Violet e Mega de Legends: Z-A no PokeStats, com reservas quando necessário.'}
           </p>
         )}
       </div>

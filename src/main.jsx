@@ -54,7 +54,9 @@ import './dark-theme.css';
 import './features.css';
 
 // Páginas pesadas carregam sob demanda (code splitting) para abrir a Pokédex mais rápido.
-const WorldMap = lazy(() => import('./WorldMap.jsx'));
+const OfficialMapPage = lazy(() => import('./pages/OfficialMapPage.jsx'));
+const ShinyHuntsPage = lazy(() => import('./pages/ShinyHuntsPage.jsx'));
+const FeebasPage = lazy(() => import('./pages/FeebasPage.jsx'));
 const BreedingSimulatorPage = lazy(() =>
   import('./BreedingSimulator.jsx').then((m) => ({ default: m.BreedingSimulatorPage })),
 );
@@ -68,7 +70,7 @@ const TeamBuilderPage = lazy(() => import('./pages/TeamBuilderPage.jsx'));
 // Pré-carrega as páginas sob demanda quando o navegador estiver ocioso (navegação instantânea).
 const preloadPages = () =>
   Promise.all([
-    import('./WorldMap.jsx'),
+    import('./pages/OfficialMapPage.jsx'),
     import('./BreedingSimulator.jsx'),
     import('./ReferenceCatalogues.jsx'),
     import('./pages/TeamBuilderPage.jsx'),
@@ -90,6 +92,8 @@ const PAGES = [
   'moves',
   'items',
   'breeding',
+  'shiny',
+  'feebas',
   'quiz',
   'trainer',
   'favorites',
@@ -117,6 +121,7 @@ function App() {
     [search, setSearch] = useState(''),
     [type, setType] = useState('all'),
     [status, setStatus] = useState('all'),
+    [generation, setGeneration] = useState('all'),
     [sort, setSort] = useState('number'),
     [limit, setLimit] = useState(12),
     [layout, setLayout] = useState('grid'),
@@ -196,7 +201,7 @@ function App() {
   }, [dark, reduced]);
   useEffect(() => {
     setLimit(12);
-  }, [search, type, status, sort, page]);
+  }, [search, type, status, generation, sort, page]);
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(''), 2800);
@@ -215,6 +220,7 @@ function App() {
   const list = filterPokemon(pokemon, {
     search,
     type,
+    generation,
     status: page === 'favorites' ? 'favorites' : status,
     caught,
     favorites,
@@ -227,7 +233,7 @@ function App() {
       'EXPLORAR',
       [
         ['pokedex', 'Pokédex', BookOpen],
-        ['map', 'Mapa de Kanto', Map],
+        ['map', 'Mapa de encontros', Map],
         ['guide', 'Guia da jornada', Compass],
       ],
     ],
@@ -245,6 +251,8 @@ function App() {
         ['moves', 'Golpes', Swords],
         ['items', 'Itens', Backpack],
         ['breeding', 'PokeCriação', Egg],
+        ['shiny', 'Caça Shiny', Heart],
+        ['feebas', 'Pontos de Feebas', Map],
       ],
     ],
     [
@@ -258,7 +266,7 @@ function App() {
   ];
   const title = {
     pokedex: 'Pokédex',
-    map: 'Mapa de Kanto',
+    map: 'Mapa de encontros',
     guide: 'Guia da jornada',
     leaders: 'Líderes e adversários',
     team: 'Montador de equipe',
@@ -267,6 +275,8 @@ function App() {
     moves: 'Golpes',
     items: 'Itens',
     breeding: 'PokeCriação',
+    shiny: 'Caça Shiny',
+    feebas: 'Pontos de Feebas',
     quiz: 'Quem é esse Pokémon?',
     trainer: 'Meu treinador',
   }[page];
@@ -461,6 +471,8 @@ function App() {
               setSearch={setSearch}
               type={type}
               setType={setType}
+              generation={generation}
+              setGeneration={setGeneration}
               showFilters={showFilters}
               setShowFilters={setShowFilters}
               status={status}
@@ -485,16 +497,9 @@ function App() {
             {page === 'moves' && <MovesPage onPokemon={setSelected} />}
             {page === 'items' && <ItemsPage />}
             {page === 'breeding' && <BreedingSimulatorPage onPokemon={setSelected} />}
-            {page === 'map' && (
-              <WorldMap
-                caught={caught}
-                onPokemon={openLocations}
-                onGuide={(id) => {
-                  setChapter(id);
-                  navigate('guide');
-                }}
-              />
-            )}
+            {page === 'map' && <OfficialMapPage onPokemon={setSelected} />}
+            {page === 'shiny' && <ShinyHuntsPage />}
+            {page === 'feebas' && <FeebasPage />}
             {page === 'guide' && (
               <GuidePage
                 progress={progress}
@@ -582,7 +587,11 @@ function App() {
           onSelect={setSelected}
           inTeam={team.includes(selected)}
           teamFull={team.length >= MAX_TEAM}
-          onToggleTeam={() => toggleTeam(selected)}
+          onToggleTeam={
+            pokemon.find((p) => p.id === selected)?.referenceOnly
+              ? undefined
+              : () => toggleTeam(selected)
+          }
           onOpenTeam={() => {
             setSelected(null);
             setDetailInitialTab('about');

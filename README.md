@@ -232,8 +232,48 @@ tests/
 - **[PBA Wiki](https://pbawiki.server.tec.br/pt/pokedex)** — Fonte atribuída nos arquivos Markdown locais de localizações, golpes e itens de _Pokémon Battle Advanced_.
 - **[Daigan Games](https://www.patreon.com/cw/DaiganGames)** — Criador do fangame _Pokémon Battle Advanced_.
 - **[pret/pokefirered](https://github.com/pret/pokefirered)** — Referência de código da Geração III para atributos, tipos, habilidades, grupos de ovos, ciclos de eclosão, movimentos de ovo e sprites de treinadores.
-- **[TPPC Wiki](https://wiki.tppc.info/Pokemon)** — **fonte oficial dos sprites animados** do projeto (era XY, `graphics.tppcrpg.net/xy`), do #001 ao #905.
+- **[PokeStats](https://pokestats.gg/)** — fonte dos sprites exibidos na Pokédex, incluindo imagens de Pokémon Showdown e da PokeAPI.
 - **[PokeAPI / sprites](https://github.com/PokeAPI/sprites)** & **[Purukitto / pokemon-data.json](https://github.com/Purukitto/pokemon-data.json)** — Sprites de referência, artes de itens e metadados básicos da 1ª geração. Os 154 GIFs que já estão no repositório vieram do `animated` do Black/White desta fonte.
 - **[Google Fonts](https://github.com/google/fonts)** (`DM Sans` e `Outfit`, licença OFL) e **[Lucide Icons](https://lucide.dev/)**.
 
 _Pokémon e todos os nomes e personagens relacionados são marcas registradas de Nintendo, Game Freak e Creatures Inc. Este é um projeto de fã independente e sem fins lucrativos, sem qualquer afiliação oficial._
+
+### Pokédex nacional e sprites
+
+A Pokédex inclui as 1.025 espécies nacionais. As entradas adicionais usam dados
+atuais de referência da [PokeAPI](https://github.com/PokeAPI/pokeapi), não uma
+lista confirmada de Pokémon disponíveis no Battle Advanced. O mapa, os golpes,
+as ferramentas de batalha e as builds continuam restritos aos dados de Kanto/Coop.
+As condições de evolução das novas entradas são apresentadas como variadas, não
+como regras confirmadas do jogo.
+
+A Pokédex prioriza os sprites de **Scarlet/Violet**, e as formas Mega usam
+**Legends: Z-A**, disponibilizados pelo [PokeStats](https://pokestats.gg/),
+animados ou estáticos conforme a preferência
+de movimento reduzido. Para espécies ou formas sem a imagem preferida, o app tenta, nesta ordem, **Legends: Z-A**, **Pokémon Champions**, **Brilliant Diamond/Shining Pearl** e **Sword/Shield**. Para Megas, começa em Legends: Z-A e segue a mesma ordem a partir de Champions. Cada jogo é tentado como animação e depois imagem estática (ou apenas estática com movimento reduzido), mantendo Shiny e gênero. Só depois são tentadas outras imagens do PokeStats e, quando disponível, uma reserva local. As imagens externas precisam de conexão e nem todas as
+variantes estão disponíveis no jogo ou no site.
+
+Para atualizar os dados nacionais, faça um checkout de PokeAPI/pokeapi e execute
+`python3 scripts/import-national-dex.py /caminho/pokeapi/data/v2/csv`. O script
+preserva as entradas de Kanto e Coop já mantidas no projeto.
+
+Na Pokédex, o painel **Filtros** permite filtrar por geração. Na ficha de cada
+Pokémon é possível trocar entre Normal e Shiny e selecionar o
+gênero disponível. As variantes usam imagens do PokeStats; algumas podem não
+estar disponíveis. Com movimento reduzido, são
+utilizadas imagens estáticas. Os gêneros e diferenças visuais usam dados de
+referência da PokeAPI, não uma garantia sobre a implementação no jogo.
+
+As fichas também oferecem formas regionais, Mega e Gigantamax quando cadastradas
+na PokeAPI. Essas opções não criam entradas numeradas nem alteram captura ou
+favorito: são visualizações da espécie. Os atributos exibidos continuam sendo da
+forma original, e a disponibilidade no Battle Advanced não foi confirmada.
+Quando a imagem de uma forma não está disponível, o app informa em vez de
+mostrar outra forma.
+Para atualizar o catálogo: `python3 scripts/import-forms.py /caminho/pokeapi/data/v2/csv`.
+
+### Encontros oficiais e caça Shiny
+
+O mapa de encontros usa os registros dos CSVs da [PokeAPI](https://github.com/PokeAPI/pokeapi), separados por jogo e por região. O PokeStats disponibiliza mapas de encontros até a geração IV; os registros aqui são da PokeAPI, inclusive os de Unova, Kalos, Alola e Galar, com cobertura variável. Paldea não possui dados de encontros de Scarlet/Violet na PokeAPI; a ausência de registros não indica ausência de Pokémon. Eles não são os encontros do mod Battle Advanced. Cada linha apresenta o peso do slot, não uma chance total agregada; método, área e condições devem ser considerados. As plaquinhas de cidades estão disponíveis nos nove mapas; as posições nas ilustrações fora de Kanto são aproximadas, não coordenadas oficiais. Outros locais podem ser selecionados na lista. Para atualizar os dados, execute `python3 scripts/import-official-encounters.py /caminho/pokeapi/data/v2/csv`.
+
+O contador de caça Shiny salva os registros no navegador e calcula a chance acumulada para uma taxa constante escolhida pelo usuário. Ele não determina automaticamente taxas especiais de cada jogo. O guia de Feebas inclui instruções por jogo, diário manual e anotações salvas por jogo no navegador; os números do diário são uma sequência pessoal, não coordenadas. O cálculo de pontos ainda não foi implementado aqui e o guia direciona à calculadora externa do PokeStats. O simulador de PokeCriação e o montador de equipe existentes continuam específicos do catálogo e das regras apresentados neles, não são reproduções completas das ferramentas do PokeStats.

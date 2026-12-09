@@ -8,7 +8,7 @@ import PokemonCard from '../components/PokemonCard.jsx';
 import locations from '../data/pba-locations.js';
 import { nextTargets } from '../kantoMap.js';
 import { formatChance } from '../locations.js';
-import { BASE } from '../assetPath.js';
+import { pokemonSprite, useSpriteFallback } from '../pokemonSprites.js';
 import {
   Target,
   Map,
@@ -45,7 +45,12 @@ function NextTargets({ caught, onOpen, navigate }) {
         {targets.map(({ pokemon: p, encounter }) => (
           <li key={p.id}>
             <button onClick={() => onOpen(p.id)} aria-label={`Onde encontrar ${p.name}`}>
-              <img src={`${BASE}sprites/${p.id}.png`} alt="" loading="lazy" />
+              <img
+                src={pokemonSprite(p.id, true)}
+                onError={(event) => useSpriteFallback(event, p.id, true)}
+                alt=""
+                loading="lazy"
+              />
               <span>
                 <strong>{p.name}</strong>
                 <small>
@@ -75,6 +80,8 @@ export default function PokedexPage({
   setSearch,
   type,
   setType,
+  generation,
+  setGeneration,
   showFilters,
   setShowFilters,
   status,
@@ -148,7 +155,7 @@ export default function PokedexPage({
                   : 'ENCONTRE O SEU PRÓXIMO PARCEIRO'}
               </div>
               <h2>
-                {page === 'favorites' ? 'Meus favoritos' : 'Pokédex de Kanto'}{' '}
+                {page === 'favorites' ? 'Meus favoritos' : 'Pokédex nacional'}{' '}
                 <span>{page === 'favorites' ? favorites.length : pokemon.length} Pokémon</span>
               </h2>
             </div>
@@ -169,6 +176,17 @@ export default function PokedexPage({
               </button>
             </div>
           </div>
+          <p className="fine-print">
+            A Pokédex nacional inclui espécies de referência; a disponibilidade fora de Kanto e Coop
+            no jogo não foi confirmada.
+          </p>
+          <p className="fine-print">
+            Sprites:{' '}
+            <a href="https://pokestats.gg/" target="_blank" rel="noreferrer">
+              PokeStats
+            </a>
+            , com imagens alternativas quando essa versão não está disponível.
+          </p>
           <div className="dex-toolbar">
             <label className="search-box">
               <Search size={18} />
@@ -205,17 +223,42 @@ export default function PokedexPage({
               </select>
             </div>
             <button
-              className={`filter-button ${showFilters || status !== 'all' ? 'active' : ''}`}
+              className={`filter-button ${showFilters || status !== 'all' || generation !== 'all' ? 'active' : ''}`}
               onClick={() => setShowFilters(!showFilters)}
               aria-expanded={showFilters}
             >
               <SlidersHorizontal size={16} />
               <span>Filtros</span>
-              {status !== 'all' && <i />}
+              {(status !== 'all' || generation !== 'all') && <i />}
             </button>
           </div>
           {showFilters && (
             <div className="expanded-filters">
+              <label>
+                Geração
+                <select
+                  aria-label="Filtrar por geração"
+                  value={generation}
+                  onChange={(e) => setGeneration(e.target.value)}
+                >
+                  <option value="all">Todas as gerações</option>
+                  {[
+                    'Kanto',
+                    'Johto',
+                    'Hoenn',
+                    'Sinnoh',
+                    'Unova',
+                    'Kalos',
+                    'Alola',
+                    'Galar',
+                    'Paldea',
+                  ].map((region, i) => (
+                    <option key={region} value={String(i + 1)}>
+                      {i + 1}ª geração · {region}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <label>
                 Status da coleção
                 <select value={status} onChange={(e) => setStatus(e.target.value)}>
@@ -231,6 +274,7 @@ export default function PokedexPage({
                   setSearch('');
                   setType('all');
                   setStatus('all');
+                  setGeneration('all');
                   setSort('number');
                 }}
               >
@@ -289,6 +333,7 @@ export default function PokedexPage({
                   setSearch('');
                   setType('all');
                   setStatus('all');
+                  setGeneration('all');
                   if (page === 'favorites') navigate('pokedex');
                 }}
               >

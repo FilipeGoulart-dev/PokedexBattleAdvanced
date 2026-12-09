@@ -36,6 +36,7 @@ export const typeColors = {
   Dragon: '#797bb4',
   Steel: '#8b9da5',
   Dark: '#887e72',
+  Fairy: '#d58da9',
 };
 export const pad = (id) => String(id).padStart(id > 151 ? 4 : 3, '0');
 export const descriptions = {
@@ -51,9 +52,24 @@ export const descriptions = {
   444: 'A evolução de Gible. Seus hábitos estão ligados às cavernas; faz parte do mod Pokémon Battle Advanced Coop.',
   445: 'A forma final da linha de Gible, conhecida por sua velocidade. Faz parte do mod Pokémon Battle Advanced Coop.',
 };
+// Limites da Pokédex nacional para cada geração.
+export const generationLimits = [151, 251, 386, 493, 649, 721, 809, 905, 1025];
+export function pokemonGeneration(id) {
+  const index = generationLimits.findIndex((limit) => id <= limit && id > 0);
+  return index < 0 ? null : index + 1;
+}
+
 export function filterPokemon(
   data,
-  { search = '', type = 'all', status = 'all', caught = [], favorites = [], sort = 'number' },
+  {
+    search = '',
+    type = 'all',
+    status = 'all',
+    caught = [],
+    favorites = [],
+    sort = 'number',
+    generation = 'all',
+  },
 ) {
   const q = search.toLowerCase().trim().replace('#', '');
   const list = data.filter(
@@ -63,6 +79,7 @@ export function filterPokemon(
         pad(p.id).includes(q) ||
         String(p.id).padStart(4, '0').includes(q)) &&
       (type === 'all' || p.types.includes(type)) &&
+      (generation === 'all' || pokemonGeneration(p.id) === Number(generation)) &&
       (status === 'all' ||
         (status === 'caught'
           ? caught.includes(p.id)

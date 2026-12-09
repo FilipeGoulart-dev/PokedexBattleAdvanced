@@ -14,6 +14,7 @@ import {
   Download,
 } from 'lucide-react';
 import pokemon from '../data/pokemon.json';
+import { pokemonSprite, useSpriteFallback } from '../pokemonSprites.js';
 import { chapters } from '../data/guide';
 import { BASE } from '../assetPath.js';
 import { typeNames, typeColors } from '../lib';
@@ -189,7 +190,11 @@ function Nuzlocke({ nuzlocke, setNuzlocke, onPokemon }) {
                     <span className="nuzlocke-pokemon">
                       {p ? (
                         <button onClick={() => onPokemon(p.id)} aria-label={`Ver ${p.name}`}>
-                          <img src={`${BASE}sprites/${p.id}.png`} alt="" />
+                          <img
+                            src={pokemonSprite(p.id, true)}
+                            onError={(event) => useSpriteFallback(event, p.id, true)}
+                            alt=""
+                          />
                         </button>
                       ) : (
                         <span className="nuzlocke-empty-sprite" aria-hidden="true" />

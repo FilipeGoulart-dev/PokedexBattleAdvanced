@@ -1,0 +1,62 @@
+import { BASE } from './assetPath.js';
+
+const SPRITE_ROOT = 'https://assets.pokestats.gg/pokeapi/v1/pokemon';
+const GAME_SPRITES = [
+  ['generation-ix', 'scarlet-violet'],
+  ['generation-ix', 'legends-za'],
+  ['generation-ix', 'champions'],
+  ['generation-viii', 'brilliant-diamond-shining-pearl'],
+  ['generation-viii', 'sword-shield'],
+];
+
+/** Fontes em ordem de preferência; nunca substitui Shiny/fêmea por outra variante. */
+export function spriteCandidates(
+  id,
+  { still = false, shiny = false, female = false, local = false, game = 'scarlet-violet' } = {},
+) {
+  const variant = `${shiny ? 'shiny/' : ''}${female ? 'female/' : ''}`;
+  const result = [];
+  // Megas preservam a prioridade anterior de Legends: Z-A. Não tentamos
+  // Scarlet/Violet depois de Z-A, pois esse jogo não tem Mega Evolução.
+  const games = game === 'legends-za' ? GAME_SPRITES.slice(1) : GAME_SPRITES;
+  for (const [generation, version] of games) {
+    const gamePath = `pokemon/versions/${generation}/${version}/${variant}${id}.webp`;
+    if (!still) result.push(`https://assets.pokestats.gg/pokeapi/v1/anim/${gamePath}`);
+    result.push(`https://assets.pokestats.gg/pokeapi/v1/${gamePath}`);
+  }
+  // Espécies e formas ausentes no jogo escolhido podem usar outras imagens
+  // do PokeStats, sem trocar a variante Shiny ou a aparência de gênero.
+  if (!still) {
+    result.push(`${SPRITE_ROOT}/other/showdown/${variant}${id}.gif`);
+    result.push(`${SPRITE_ROOT}/versions/generation-v/black-white/animated/${variant}${id}.gif`);
+  }
+  result.push(`${SPRITE_ROOT}/${variant}${id}.webp`);
+  if (local && !shiny && !female && (id <= 151 || (id >= 443 && id <= 445))) {
+    result.push(`${BASE}sprites/${id}.png`);
+  }
+  return result;
+}
+
+export function pokemonSprite(id, still = false) {
+  return spriteCandidates(id, { still, local: true })[0];
+}
+
+export function fallbackSprite(id) {
+  return spriteCandidates(id, { still: true, local: true })[0];
+}
+
+export function advanceSprite(event, candidates) {
+  const image = event.currentTarget;
+  const index = candidates.indexOf(image.getAttribute('src'));
+  if (index >= 0 && index < candidates.length - 1) {
+    image.src = candidates[index + 1];
+    return true;
+  }
+  return false;
+}
+
+export function useSpriteFallback(event, id, still = false) {
+  if (!advanceSprite(event, spriteCandidates(id, { still, local: true }))) {
+    event.currentTarget.onerror = null;
+  }
+}

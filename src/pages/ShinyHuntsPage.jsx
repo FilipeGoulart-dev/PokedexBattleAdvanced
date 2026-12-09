@@ -1,0 +1,137 @@
+import { useState } from 'react';
+import { useSaved } from '../hooks/useSaved.js';
+import { shinyChance, attemptsForChance } from '../shinyHunts.js';
+
+export default function ShinyHuntsPage() {
+  const [hunts, setHunts] = useSaved('pokeatlas-shiny-hunts', []);
+  const [name, setName] = useState('');
+  const [denominator, setDenominator] = useState('8192');
+  const [custom, setCustom] = useState('4096');
+  const rate = Number(denominator === 'custom' ? custom : denominator);
+  const valid = Number.isFinite(rate) && rate >= 1 && rate <= 1000000000;
+  function add(e) {
+    e.preventDefault();
+    if (!name.trim() || !valid) return;
+    setHunts((old) => [
+      ...old,
+      { id: crypto.randomUUID(), name: name.trim().slice(0, 80), denominator: rate, count: 0 },
+    ]);
+    setName('');
+  }
+  const update = (id, fn) => setHunts((old) => old.map((h) => (h.id === id ? fn(h) : h)));
+  return (
+    <section className="shiny-page">
+      <div className="page-title">
+        <div>
+          <div className="eyebrow">CONTADOR E PROBABILIDADES</div>
+          <h1>Caça Shiny</h1>
+          <p>Acompanhe suas tentativas e estime suas chances acumuladas.</p>
+        </div>
+      </div>
+      <form className="shiny-form" onSubmit={add}>
+        <label>
+          Pokémon ou nome da caça
+          <input
+            aria-label="Nome da caça"
+            maxLength={80}
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Ex.: Charmander"
+          />
+        </label>
+        <label>
+          Chance por tentativa
+          <select
+            aria-label="Chance por tentativa"
+            value={denominator}
+            onChange={(e) => setDenominator(e.target.value)}
+          >
+            <option value="8192">1 em 8.192 · chance base (gerações II–V)</option>
+            <option value="4096">1 em 4.096 · chance base (geração VI em diante)</option>
+            <option value="custom">Informar chance personalizada</option>
+          </select>
+        </label>
+        {denominator === 'custom' && (
+          <label>
+            1 em{' '}
+            <input
+              aria-label="Denominador personalizado"
+              type="number"
+              min="1"
+              max="1000000000"
+              step="any"
+              value={custom}
+              onChange={(e) => setCustom(e.target.value)}
+              required
+            />
+          </label>
+        )}
+        <button className="primary-button" disabled={!valid}>
+          Iniciar caça
+        </button>
+      </form>
+      <p className="fine-print">
+        As chances base não incluem métodos, Shiny Charm, bloqueios ou regras especiais. A
+        probabilidade acumulada pressupõe tentativas independentes e chance constante; informe uma
+        taxa personalizada apenas se souber a taxa correta para seu jogo e método.
+      </p>
+      <div className="shiny-list">
+        {hunts.length ? (
+          hunts.map((h) => (
+            <article className="shiny-hunt" key={h.id}>
+              <div>
+                <h2>{h.name}</h2>
+                <p>1 em {Number(h.denominator).toLocaleString('pt-BR')} por tentativa</p>
+              </div>
+              <strong className="shiny-count">{Number(h.count).toLocaleString('pt-BR')}</strong>
+              <div className="shiny-actions">
+                <button
+                  className="secondary-button"
+                  aria-label={`Remover tentativa de ${h.name}`}
+                  onClick={() => update(h.id, (x) => ({ ...x, count: Math.max(0, x.count - 1) }))}
+                >
+                  −
+                </button>
+                <button
+                  className="primary-button"
+                  aria-label={`Adicionar tentativa de ${h.name}`}
+                  onClick={() =>
+                    update(h.id, (x) => ({ ...x, count: Math.min(1000000000, x.count + 1) }))
+                  }
+                >
+                  +1 tentativa
+                </button>
+                <button
+                  className="text-button"
+                  onClick={() => {
+                    if (window.confirm(`Excluir a caça de ${h.name}?`))
+                      setHunts((old) => old.filter((x) => x.id !== h.id));
+                  }}
+                >
+                  Excluir
+                </button>
+              </div>
+              <p>
+                Chance acumulada:{' '}
+                <strong>
+                  {((shinyChance(h.count, h.denominator) ?? 0) * 100).toLocaleString('pt-BR', {
+                    maximumFractionDigits: 2,
+                  })}
+                  %
+                </strong>{' '}
+                · 50% após {attemptsForChance(0.5, h.denominator)?.toLocaleString('pt-BR')}{' '}
+                tentativas
+              </p>
+            </article>
+          ))
+        ) : (
+          <p>Nenhuma caça iniciada.</p>
+        )}
+      </div>
+      <a href="https://pokestats.gg/shiny-hunting-hub" target="_blank" rel="noreferrer">
+        Referência: Shiny Hunting Hub · PokeStats
+      </a>
+    </section>
+  );
+}

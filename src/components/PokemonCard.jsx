@@ -1,5 +1,5 @@
+import { pokemonSprite, useSpriteFallback } from '../pokemonSprites.js';
 import TypeBadge from '../TypeBadge.jsx';
-import { BASE } from '../assetPath.js';
 import { typeColors, pad } from '../lib';
 import { Heart, ArrowUpRight, Check } from 'lucide-react';
 
@@ -21,7 +21,8 @@ export default function PokemonCard({ p, favorite, caught, onFavorite, onOpen, l
         <div className="pokemon-stage">
           <div className="stage-orbit" />
           <img
-            src={still ? `${BASE}sprites/${p.id}.png` : `${BASE}pokemon/${p.id}.gif`}
+            src={pokemonSprite(p.id, still)}
+            onError={(event) => useSpriteFallback(event, p.id, still)}
             alt={p.name}
             loading="lazy"
           />

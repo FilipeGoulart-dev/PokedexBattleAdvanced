@@ -13,7 +13,7 @@ import {
 const pokemon = JSON.parse(readFileSync(new URL('../src/data/pokemon.json', import.meta.url)));
 const data = parseLocationsMarkdown(
   readFileSync(new URL('../src/data/pba_localizacoes_pokemon.md', import.meta.url), 'utf8'),
-  pokemon.filter((p) => !p.special),
+  pokemon.filter((p) => p.id <= 151),
 );
 const index = buildMapIndex(data, pokemon, mapNodes);
 
@@ -23,7 +23,7 @@ test('map covers 25 numbered routes and keeps every Markdown encounter exactly o
   assert.equal(index.areaCount, 132);
   assert.equal(index.recordCount, 1016);
   assert.equal(index.groups.length, 47);
-  for (const p of pokemon.filter((p) => !p.special)) {
+  for (const p of pokemon.filter((p) => p.id <= 151)) {
     const actual = index.groups
       .flatMap((g) => g.records)
       .filter((e) => e.pokemonId === p.id)

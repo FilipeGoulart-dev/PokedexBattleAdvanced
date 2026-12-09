@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Calculator, Scale, Zap, Info, ArrowLeftRight, Gauge, Swords } from 'lucide-react';
-import pokemon from '../data/pokemon.json';
+import catalogue from '../data/pokemon.json';
 import { BASE } from '../assetPath.js';
 import { typeNames, typeColors, pad } from '../lib';
 import { TYPES, attackMultiplier } from '../typeChart';
@@ -15,6 +15,9 @@ import {
   koLabel,
   speedComparison,
 } from '../battleTools.js';
+
+// Ferramentas usam regras de Kanto/Coop, não dados nacionais não verificados.
+const pokemon = catalogue.filter((p) => !p.referenceOnly);
 
 const byId = Object.fromEntries(pokemon.map((p) => [p.id, p]));
 const total = (p) => STAT_KEYS.reduce((sum, key) => sum + p.stats[key], 0);

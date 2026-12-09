@@ -8,7 +8,7 @@ export function typeProgress(pokemon, caught) {
   const owned = new Set(caught);
   const rows = {};
   for (const p of pokemon) {
-    if (p.special) continue;
+    if (p.id > 151) continue;
     for (const type of p.types) {
       rows[type] ||= { type, total: 0, caught: 0 };
       rows[type].total++;
