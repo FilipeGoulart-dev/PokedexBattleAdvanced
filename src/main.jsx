@@ -563,6 +563,9 @@ function App() {
             </span>
             <span>
               Feito por fãs, para treinadores.{' '}
+              <span className="build-stamp" title="Versão carregada no seu navegador">
+                build {__BUILD_STAMP__}
+              </span>
               <button onClick={() => setAbout(true)}>
                 Sobre & créditos <ArrowUpRight size={12} />
               </button>
@@ -661,6 +664,24 @@ function App() {
 createRoot(document.getElementById('root')).render(<App />);
 
 // Service worker (apenas no build de produção): app instalável e offline.
+//
+// `registerType: 'autoUpdate'` + skipWaiting/clientsClaim no vite.config.js
+// fazem o SW novo assumir na hora; o `virtual:pwa-register` então recarrega a
+// página uma única vez (evento `activated` com `isUpdate`). Sem isso o SW
+// novo ficava em "waiting" e o navegador seguia servindo o index.html e os
+// chunks antigos do precache — o site publicado parecia "não carregar" as
+// mudanças.
+//
+// Além do check automático do navegador (a cada navegação), verificamos se há
+// versão nova de hora em hora, para quem deixa a aba aberta não ficar preso.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true }));
+  import('virtual:pwa-register').then(({ registerSW }) =>
+    registerSW({
+      immediate: true,
+      onRegisteredSW(_swUrl, registration) {
+        if (!registration) return;
+        setInterval(() => registration.update().catch(() => {}), 60 * 60 * 1000);
+      },
+    }),
+  );
 }

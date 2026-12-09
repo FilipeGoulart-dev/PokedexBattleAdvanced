@@ -117,6 +117,7 @@ Os testes E2E utilizam o Chromium empacotado em `@sparticuz/chromium` (Linux), e
 
 - **Instalável e offline** (`vite-plugin-pwa`): app, sprites, itens, fontes e mapa ficam em cache após a primeira visita; GIFs e artes entram em cache sob demanda. Um selo "Modo offline" aparece sem conexão.
 - **Backup do progresso** (Preferências): exportar/importar arquivo JSON ou **código de transferência** `PKA1.` para copiar e colar entre aparelhos, com validação e confirmação antes de restaurar.
+- **Atualização automática do app publicado**: o service worker usa `skipWaiting` + `clientsClaim`, assume as abas abertas na hora e recarrega a página uma única vez para trocar o `index.html` e os chunks antigos pelos novos. O rodapé mostra um carimbo `build AAAA-MM-DD HH:MM UTC`, útil para confirmar qual versão o navegador carregou. Detalhes em [`docs/pwa-atualizacao.md`](docs/pwa-atualizacao.md).
 - **Code splitting**: mapa, catálogos, PokeCriação, montador, ferramentas, quiz e treinador carregam sob demanda (e são pré-carregados quando o navegador fica ocioso). O mapa de fundo foi convertido para **WebP** (3,1 MB → 433 KB).
 - `main.jsx` foi dividido em `src/pages/`, `src/components/` e `src/hooks/`.
 
