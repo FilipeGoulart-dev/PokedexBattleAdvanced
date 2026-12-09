@@ -11,7 +11,7 @@ import {
 } from '../src/nuzlocke.js';
 
 const pokemon = JSON.parse(readFileSync(new URL('../src/data/pokemon.json', import.meta.url)));
-const kanto = pokemon.filter((p) => !p.special);
+const kanto = pokemon.filter((p) => p.id <= 151);
 
 test('quiz: 4 alternativas distintas incluindo a resposta, sem repetir recentes', () => {
   const random = seededRandom(42);

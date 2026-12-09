@@ -4,22 +4,20 @@ import { readFileSync, existsSync } from 'node:fs';
 import { filterPokemon } from '../src/lib.js';
 import { defenseMatchups } from '../src/typeChart.js';
 const pokemon = JSON.parse(readFileSync(new URL('../src/data/pokemon.json', import.meta.url)));
-test('Pokédex has 151 Kanto entries and the Coop evolutionary line, with local sprites', () => {
-  assert.equal(pokemon.length, 154);
-  for (let i = 1; i <= 151; i++) {
-    assert.equal(pokemon[i - 1].id, i);
-    assert.ok(existsSync(`public/pokemon/${i}.gif`));
-    assert.ok(existsSync(`public/sprites/${i}.png`));
-    assert.equal(Object.keys(pokemon[i - 1].stats).length, 6);
+test('Pokédex nacional contém 1025 espécies, sem duplicar a linha Coop', () => {
+  assert.equal(pokemon.length, 1025);
+  for (let i = 1; i <= 1025; i++) {
+    const p = pokemon[i - 1];
+    assert.equal(p.id, i);
+    assert.equal(Object.keys(p.stats).length, 6);
+    assert.ok(p.types.length && p.abilities.length);
+    if (i <= 151 || (i >= 443 && i <= 445)) {
+      assert.ok(existsSync(`public/pokemon/${i}.gif`));
+      assert.ok(existsSync(`public/sprites/${i}.png`));
+    } else assert.equal(p.referenceOnly, true);
   }
-  assert.deepEqual(
-    pokemon.slice(151).map((p) => p.id),
-    [443, 444, 445],
-  );
-  for (const p of pokemon.slice(151)) {
-    assert.ok(existsSync(`public/pokemon/${p.id}.gif`));
-    assert.ok(existsSync(`public/sprites/${p.id}.png`));
-  }
+  assert.equal(pokemon[151].name, 'Chikorita');
+  assert.equal(pokemon[1024].name, 'Pecharunt');
 });
 test('types, stats and abilities use original Generation III data', () => {
   assert.deepEqual(pokemon[34].types, ['Normal']);
@@ -30,10 +28,10 @@ test('types, stats and abilities use original Generation III data', () => {
 });
 test('search and collection filters compose without mutating source', () => {
   assert.equal(filterPokemon(pokemon, { search: '#025' })[0].name, 'Pikachu');
-  assert.equal(filterPokemon(pokemon, { search: 'char', type: 'Fire' }).length, 3);
+  assert.equal(filterPokemon(pokemon.slice(0, 151), { search: 'char', type: 'Fire' }).length, 3);
   assert.equal(filterPokemon(pokemon, { status: 'caught', caught: [25, 151] }).length, 2);
   assert.equal(filterPokemon(pokemon, { status: 'favorites', favorites: [6] })[0].id, 6);
-  assert.equal(filterPokemon(pokemon, { sort: 'name' })[0].name, 'Abra');
+  assert.equal(filterPokemon(pokemon.slice(0, 151), { sort: 'name' })[0].name, 'Abra');
   assert.equal(pokemon[0].name, 'Bulbasaur');
 });
 test('reference Pokémon data and its importer contain no alternative location source', () => {
@@ -50,7 +48,7 @@ test('Generation III defensive type multipliers include double weaknesses and im
 });
 
 test('Coop Gible family has official stats and linked evolutions', () => {
-  const [gible, gabite, garchomp] = pokemon.slice(151);
+  const [gible, gabite, garchomp] = pokemon.slice(442, 445);
   assert.deepEqual(gible.types, ['Dragon', 'Ground']);
   assert.equal(gible.stats.HP, 58);
   assert.equal(gabite.stats.Speed, 82);

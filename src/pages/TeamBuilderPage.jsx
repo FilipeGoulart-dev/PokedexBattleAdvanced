@@ -16,7 +16,7 @@ import {
   ArrowUpRight,
   Lightbulb,
 } from 'lucide-react';
-import pokemon from '../data/pokemon.json';
+import catalogue from '../data/pokemon.json';
 import locations from '../data/pba-locations.js';
 import { leaders, elite } from '../data/guide';
 import { BASE } from '../assetPath.js';
@@ -39,9 +39,12 @@ import { learnableMoves, evYield } from '../learnsets.js';
 import { moveCatalogue } from '../moveCatalogue.js';
 import { formatChance } from '../locations.js';
 
+// Ferramentas usam regras de Kanto/Coop, não dados nacionais não verificados.
+const pokemon = catalogue.filter((p) => !p.referenceOnly);
+
 const byId = Object.fromEntries(pokemon.map((p) => [p.id, p]));
 const finalForms = pokemon.filter((p) => !p.evolution?.next?.length);
-const kanto = pokemon.filter((p) => !p.special);
+const kanto = pokemon.filter((p) => p.id <= 151);
 const trainers = [...leaders, ...elite];
 const multiplierLabel = (m) =>
   m === 0 ? '0' : m === 0.25 ? '¼' : m === 0.5 ? '½' : m === 1 ? '' : `${m}`;

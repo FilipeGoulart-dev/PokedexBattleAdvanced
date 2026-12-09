@@ -31,8 +31,8 @@ export default function PokemonMoves({ p }) {
       <div className="info-note">
         <Info size={17} />
         <p>
-          {p.name} foi adicionado pelo mod Coop e não existe em FireRed/LeafGreen. A lista de golpes
-          do mod ainda não foi documentada nas fontes deste guia.
+          Não há lista de golpes de FireRed/LeafGreen disponível para {p.name}. Sua disponibilidade
+          no jogo não foi confirmada.
         </p>
       </div>
     );

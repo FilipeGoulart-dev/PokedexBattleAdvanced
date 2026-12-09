@@ -10,7 +10,7 @@ const entries = Object.entries(manifest);
 const pokemon = JSON.parse(readFileSync(new URL('../src/data/pokemon.json', import.meta.url)));
 
 test('sprite manifest covers every Pokémon the app already ships', () => {
-  for (const p of pokemon) {
+  for (const p of pokemon.filter((p) => !p.referenceOnly)) {
     assert.ok(manifest[p.id], `manifesto sem entrada para #${p.id}`);
     assert.ok(existsSync(`public/pokemon/${p.id}.gif`), `GIF ausente para #${p.id}`);
   }
@@ -55,4 +55,70 @@ test('frame boxes are measured so the 96x96 canvas can be generated', () => {
     );
     assert.equal(box.offsetY + box.height, CANVAS, `#${id} sem âncora inferior`);
   }
+});
+
+test('todos os sprites da Pokédex priorizam PokeStats, com reserva estática e local', async () => {
+  const { pokemonSprite, spriteCandidates, advanceSprite } =
+    await import('../src/pokemonSprites.js');
+  for (const p of pokemon) {
+    assert.equal(
+      pokemonSprite(p.id),
+      `https://assets.pokestats.gg/pokeapi/v1/anim/pokemon/versions/generation-ix/scarlet-violet/${p.id}.webp`,
+    );
+    assert.equal(
+      pokemonSprite(p.id, true),
+      `https://assets.pokestats.gg/pokeapi/v1/pokemon/versions/generation-ix/scarlet-violet/${p.id}.webp`,
+    );
+  }
+  const candidates = spriteCandidates(25, { local: true });
+  let src = candidates[0];
+  const image = {
+    getAttribute: () => src,
+    set src(value) {
+      src = value;
+    },
+  };
+  for (const next of candidates.slice(1)) {
+    assert.equal(advanceSprite({ currentTarget: image }, candidates), true);
+    assert.equal(src, next);
+  }
+  assert.equal(src, '/sprites/25.png');
+  assert.equal(advanceSprite({ currentTarget: image }, candidates), false);
+  assert.ok(spriteCandidates(1025, { still: true }).every((url) => !url.includes('/anim/')));
+});
+
+test('reservas dos jogos seguem a ordem solicitada sem mudar forma, gênero ou Shiny', async () => {
+  const { spriteCandidates } = await import('../src/pokemonSprites.js');
+  const paths = [
+    'generation-ix/scarlet-violet',
+    'generation-ix/legends-za',
+    'generation-ix/champions',
+    'generation-viii/brilliant-diamond-shining-pearl',
+    'generation-viii/sword-shield',
+  ];
+  const prefix = 'https://assets.pokestats.gg/pokeapi/v1/';
+  const animated = spriteCandidates(25, { shiny: true, female: true });
+  assert.deepEqual(
+    animated.slice(0, 10),
+    paths.flatMap((path) => [
+      `${prefix}anim/pokemon/versions/${path}/shiny/female/25.webp`,
+      `${prefix}pokemon/versions/${path}/shiny/female/25.webp`,
+    ]),
+  );
+  assert.deepEqual(
+    spriteCandidates(25, { shiny: true, female: true, still: true }).slice(0, 5),
+    paths.map((path) => `${prefix}pokemon/versions/${path}/shiny/female/25.webp`),
+  );
+  assert.ok(animated.every((url) => url.includes('/shiny/female/25.')));
+  const mega = spriteCandidates(10034, { game: 'legends-za', shiny: true });
+  assert.deepEqual(
+    mega.slice(0, 8),
+    paths
+      .slice(1)
+      .flatMap((path) => [
+        `${prefix}anim/pokemon/versions/${path}/shiny/10034.webp`,
+        `${prefix}pokemon/versions/${path}/shiny/10034.webp`,
+      ]),
+  );
+  assert.ok(mega.every((url) => url.includes('/shiny/10034.')));
 });

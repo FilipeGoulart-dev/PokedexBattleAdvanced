@@ -7,6 +7,6 @@ import { withCoopLocations } from '../coopLocations.js';
 export default withCoopLocations(
   parseLocationsMarkdown(
     markdown,
-    catalogue.filter((p) => !p.special),
+    catalogue.filter((p) => p.id <= 151),
   ),
 );

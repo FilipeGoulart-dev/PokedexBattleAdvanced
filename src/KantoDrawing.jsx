@@ -45,6 +45,10 @@ export default function KantoDrawing({
   layer = 'all',
   nodes = mapNodes,
   badges = null,
+  image = 'kanto',
+  regionName = 'Kanto',
+  mapWidth = MAP_WIDTH,
+  mapHeight = MAP_HEIGHT,
 }) {
   const uid = useId().replaceAll(':', '');
   const ids = {
@@ -80,14 +84,14 @@ export default function KantoDrawing({
   return (
     <svg
       className="kanto-svg"
-      viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
+      viewBox={`0 0 ${mapWidth} ${mapHeight}`}
       preserveAspectRatio={compact ? 'xMidYMid slice' : 'xMidYMid meet'}
       role={compact ? 'img' : 'group'}
-      aria-label="Mapa isométrico interativo de Kanto"
+      aria-label={`Mapa isométrico interativo de ${regionName}`}
     >
       <defs>
         <clipPath id={ids.clip}>
-          <rect width={MAP_WIDTH} height={MAP_HEIGHT} rx="18" />
+          <rect width={mapWidth} height={mapHeight} rx="18" />
         </clipPath>
 
         <filter id={ids.shadow} x="-22%" y="-22%" width="144%" height="156%">
@@ -166,17 +170,17 @@ export default function KantoDrawing({
         </linearGradient>
       </defs>
 
-      <rect width={MAP_WIDTH} height={MAP_HEIGHT} rx="18" fill="var(--map-water, #0b5aa6)" />
+      <rect width={mapWidth} height={mapHeight} rx="18" fill="var(--map-water, #0b5aa6)" />
       <image
-        href={`${BASE}art/kanto-map.webp`}
-        width={MAP_WIDTH}
-        height={MAP_HEIGHT}
+        href={`${BASE}art/${image}-map.webp`}
+        width={mapWidth}
+        height={mapHeight}
         preserveAspectRatio="none"
         clipPath={`url(#${ids.clip})`}
       />
       <rect
-        width={MAP_WIDTH}
-        height={MAP_HEIGHT}
+        width={mapWidth}
+        height={mapHeight}
         rx="18"
         fill="none"
         stroke="rgba(255, 255, 255, 0.24)"

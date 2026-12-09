@@ -6,7 +6,7 @@ import { pad } from '../lib';
 import TypeBadge from '../TypeBadge.jsx';
 import { createRound, nextStreak, quizRank } from '../quiz.js';
 
-const kanto = pokemon.filter((p) => !p.special);
+const kanto = pokemon.filter((p) => p.id <= 151);
 
 export default function QuizPage({ caught, quizBest, setQuizBest, onPokemon }) {
   const [source, setSource] = useState('all');

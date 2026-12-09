@@ -51,7 +51,7 @@ export default defineConfig(({ command, isPreview }) => ({
           'icons/*.png',
           'art/kanto-map.webp',
         ],
-        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: 'index.html',
         runtimeCaching: [
           {
