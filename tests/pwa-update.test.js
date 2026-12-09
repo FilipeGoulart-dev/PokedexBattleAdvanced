@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+
+const viteConfig = readFileSync(new URL('../vite.config.js', import.meta.url), 'utf8');
+const mainSource = readFileSync(new URL('../src/main.jsx', import.meta.url), 'utf8');
+
+// Contexto: o service worker novo ficava em "waiting" porque skipWaiting e
+// clientsClaim não estavam declarados. O site publicado seguia servindo o
+// index.html e os chunks antigos do precache, e parecia "não carregar" as
+// mudanças. Estes testes travam a configuração que corrigiu o problema.
+
+test('o service worker assume o controle na atualização (skipWaiting + clientsClaim)', () => {
+  assert.match(
+    viteConfig,
+    /skipWaiting:\s*true/,
+    'workbox.skipWaiting precisa ser true: sem isso o SW novo fica em waiting',
+  );
+  assert.match(
+    viteConfig,
+    /clientsClaim:\s*true/,
+    'workbox.clientsClaim precisa ser true: sem isso o SW novo não controla as abas abertas',
+  );
+});
+
+test('o registro do PWA é manual e imediato, com checagem periódica de versão', () => {
+  assert.match(mainSource, /registerSW\(\s*\{/, 'main.jsx deve registrar o service worker');
+  assert.match(mainSource, /immediate:\s*true/, 'o registro precisa ser imediato');
+  assert.match(
+    mainSource,
+    /registration\.update\(\)/,
+    'o registro deve procurar versão nova periodicamente (abas abertas por muito tempo)',
+  );
+});
+
+test('o build expõe um carimbo de versão para conferir o que o navegador carregou', () => {
+  assert.match(
+    viteConfig,
+    /__BUILD_STAMP__/,
+    'vite.config.js deve definir __BUILD_STAMP__ para o rodapé',
+  );
+  assert.match(mainSource, /__BUILD_STAMP__/, 'main.jsx deve exibir o carimbo do build no rodapé');
+});
+
+test('o precache limpa caches de versões anteriores', () => {
+  assert.match(viteConfig, /globPatterns/, 'globPatterns do precache precisa continuar definido');
+  // cleanupOutdatedCaches é injetado por padrão pelo generateSW do Workbox;
+  // aqui garantimos que o build não o desativa.
+  assert.doesNotMatch(
+    viteConfig,
+    /cleanupOutdatedCaches:\s*false/,
+    'cleanupOutdatedCaches não deve ser desativado',
+  );
+});
+
+// Se um dist/ existir localmente, confere que o SW gerado realmente carrega os
+// dois flags — é o artefato que vai para o GitHub Pages.
+const swPath = new URL('../dist/sw.js', import.meta.url);
+if (existsSync(swPath)) {
+  test('o sw.js gerado contém skipWaiting() e clientsClaim()', () => {
+    const sw = readFileSync(swPath, 'utf8');
+    assert.match(sw, /self\.skipWaiting\(\)/, 'sw.js gerado sem self.skipWaiting()');
+    assert.match(sw, /\.clientsClaim\(\)/, 'sw.js gerado sem clientsClaim()');
+  });
+}

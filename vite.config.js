@@ -42,6 +42,20 @@ export default defineConfig(({ command, isPreview }) => ({
         ],
       },
       workbox: {
+        // Atualização obrigatória do app.
+        //
+        // Sem estas duas opções o service worker novo entra em "waiting" e só
+        // assume quando todas as abas antigas forem fechadas — na prática o
+        // navegador continuava servindo o index.html e os chunks antigos do
+        // precache, e o site publicado parecia "não carregar" as mudanças.
+        //
+        // O VitePWA só liga isso sozinho quando `injectRegister` é 'auto'/null;
+        // aqui o registro é manual (virtual:pwa-register), então declaramos
+        // explicitamente. Com skipWaiting + clientsClaim o SW novo ativa na
+        // hora, o `cleanupOutdatedCaches()` abaixo apaga o precache antigo e o
+        // registro recarrega a página uma única vez (ver src/main.jsx).
+        skipWaiting: true,
+        clientsClaim: true,
         // App, sprites, ícones de itens, fontes e mapa ficam disponíveis offline.
         globPatterns: [
           '**/*.{js,css,html,svg,woff2,ttf}',
@@ -68,6 +82,13 @@ export default defineConfig(({ command, isPreview }) => ({
     }),
   ],
   server: { host: '0.0.0.0', allowedHosts: ['.e2b.app'] },
+  // Carimbo do build: aparece no rodapé e no "Sobre" para conferir, num
+  // relance, se o navegador está servindo a versão nova ou o cache antigo.
+  define: {
+    __BUILD_STAMP__: JSON.stringify(
+      `${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`,
+    ),
+  },
   preview: { host: '0.0.0.0', allowedHosts: ['.e2b.app'] },
   build: {
     rollupOptions: {

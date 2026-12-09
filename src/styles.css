@@ -1301,6 +1301,16 @@ option {
   align-items: center;
   gap: 6px;
 }
+/* Carimbo do build: mostra, no rodapé, qual versão o navegador carregou. */
+.build-stamp {
+  font-variant-numeric: tabular-nums;
+  color: #b0b7a6;
+  opacity: 0.75;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  white-space: nowrap;
+}
 .main-footer button {
   display: inline-flex;
   align-items: center;
