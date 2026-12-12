@@ -113,10 +113,10 @@ export default function LeadersPage({ onPokemon, onGuideChapter }) {
         <div>
           <div className="eyebrow">CONHEÇA O PRÓXIMO DESAFIO</div>
           <h1>Prepare-se para a batalha.</h1>
-          <p>{trainerTab === 'gyms' ? 'Equipes do jogo, insígnias e o papel de cada líder na história.' : 'Confrontos da Liga e rivais como referência de FireRed/LeafGreen.'}</p>
+          <p>{trainerTab === 'gyms' ? 'Equipes do jogo, insígnias e o papel de cada líder na história.' : trainerTab === 'enemies' ? 'Treinadores Rocket e Galácticos registrados no projeto Godot.' : 'Confrontos da Liga e rivais como referência de FireRed/LeafGreen.'}</p>
         </div>
         <span className="reference-chip">
-          <Shield size={14} /> {trainerTab === 'gyms' ? 'Dados do jogo Godot · PBA' : 'Referência · FR/LG'}
+          <Shield size={14} /> {trainerTab === 'gyms' || trainerTab === 'enemies' ? 'Dados do jogo Godot · PBA' : 'Referência · FR/LG'}
         </span>
       </div>
       <div className="leaders-banner">
@@ -139,6 +139,12 @@ export default function LeadersPage({ onPokemon, onGuideChapter }) {
           onClick={() => setTrainerTab('elite')}
         >
           Liga Pokémon · FR/LG <span>5</span>
+        </button>
+        <button
+          className={trainerTab === 'enemies' ? 'active' : ''}
+          onClick={() => setTrainerTab('enemies')}
+        >
+          Rocket / Galáctica <span>79</span>
         </button>
         <button
           className={trainerTab === 'rivals' ? 'active' : ''}
