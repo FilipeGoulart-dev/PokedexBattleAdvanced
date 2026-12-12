@@ -82,7 +82,7 @@ function gameEffectText(item) {
 }
 function GameSourceNote({ items = false }) {
   return <footer className="catalogue-source"><Info size={15} /><div>
-    <p>Dados extraídos de <code>data/${items ? 'items.json' : 'moves.json'}</code> de Pokémon Ultimate Evolved.</p>
+    <p>Dados extraídos de <code>{items ? 'data/items.json' : 'data/moves.json'}</code> de Pokémon Ultimate Evolved.</p>
     <small>{items ? 'O registro contém categoria, preço e efeito, mas não informa em quais lojas ou mapas cada item é obtido. Preço zero não confirma gratuidade.'
       : 'Os valores descrevem o sistema de combate do jogo; usos, poder e precisão não são balanceamento oficial de outros títulos.'}</small>
     <small>Descrições sem tradução cadastrada permanecem no idioma original do arquivo.</small>
@@ -184,6 +184,16 @@ function SearchField({ query, onChange, items = false }) {
       )}
     </label>
   );
+}
+const initialMoveFilters = { query: '', type: 'all', category: 'all', tmOnly: false, sort: 'name' };
+function Empty({ onClear }) {
+  return <div className="empty-state catalogue-empty"><Search size={25} /><h3>Nenhum resultado encontrado.</h3>
+    <p>Tente outro nome, efeito ou combinação de filtros.</p>
+    <button className="secondary-button" onClick={onClear}>Limpar filtros</button></div>;
+}
+function LoadMore({ items = false, count, total, onClick }) {
+  return <div className="catalogue-more"><p>Mostrando {Math.min(count, total)} de {total} {items ? 'itens' : 'golpes'}</p>
+    {count < total && <button className="secondary-button" onClick={onClick}><Plus size={15} />Mostrar mais {items ? 'itens' : 'golpes'}</button>}</div>;
 }
 function MovesPage() {
   const [filters, setFilters] = useState(initialMoveFilters);
