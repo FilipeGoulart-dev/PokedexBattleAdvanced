@@ -95,7 +95,7 @@ export default function LeadersPage({ onPokemon, onGuideChapter }) {
           className={trainerTab === 'rivals' ? 'active' : ''}
           onClick={() => setTrainerTab('rivals')}
         >
-          Rival e Equipe Rocket
+          Rival e Equipe Rocket (FR/LG)
         </button>
       </div>
       {trainerTab === 'rivals' ? (
