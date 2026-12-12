@@ -70,7 +70,6 @@ const TeamBuilderPage = lazy(() => import('./pages/TeamBuilderPage.jsx'));
 // Pré-carrega as páginas sob demanda quando o navegador estiver ocioso (navegação instantânea).
 const preloadPages = () =>
   Promise.all([
-    import('./pages/OfficialMapPage.jsx'),
     import('./BreedingSimulator.jsx'),
     import('./ReferenceCatalogues.jsx'),
     import('./pages/TeamBuilderPage.jsx'),
