@@ -38,8 +38,9 @@ const categories = { Físico: Crosshair, Especial: Sparkles, Status: Shield };
 const gameMoveNames = new Map(movesGuide.entries.map((move) => [move.id, move.portugueseName]));
 const gameItemNames = new Map(itemsGuide.entries.map((item) => [normalizeGuideText(item.name), item.portugueseName]));
 const moveByGameId = new Map(gameCatalogues.moves.map((move) => [move.id, move]));
+const typeForBadge = (type) => type && type !== 'none' ? type[0].toUpperCase() + type.slice(1) : null;
 const gameMoves = gameCatalogues.moves.map((move) => ({
-  ...move, description: move.desc, portugueseName: gameMoveNames.get(move.id) || '',
+  ...move, type: typeForBadge(move.type), description: move.desc, portugueseName: gameMoveNames.get(move.id) || '',
   category: { physical: 'Físico', special: 'Especial', status: 'Status' }[move.category] || 'Status',
   accuracy: move.accuracy ?? -1, pp: move.uses, tm: null, gameSource: true,
 }));
