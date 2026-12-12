@@ -1,12 +1,12 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
-// Base do build: '/PokedexBattleAdvanced/' em produção (padrão) e
-// '/PokedexBattleAdvanced/preview/pr-<N>/' nos previews de PR, via VITE_BASE_PATH.
-// GitHub Pages serves the project from /PokedexBattleAdvanced/; development stays at "/".
-const base = process.env.VITE_BASE_PATH || '/PokedexBattleAdvanced/';
+// Base do build: '/PokeAtlas/' em produção (padrão) e
+// '/PokeAtlas/preview/pr-<N>/' nos previews de PR, via VITE_BASE_PATH.
+// GitHub Pages serves the project from /PokeAtlas/; development stays at "/".
+const base = process.env.VITE_BASE_PATH || '/PokeAtlas/';
 // Build de preview: qualquer base diferente da de produção.
-const isPreviewBuild = base !== '/PokedexBattleAdvanced/';
+const isPreviewBuild = base !== '/PokeAtlas/';
 
 export default defineConfig(({ command, isPreview }) => ({
   base: command === 'build' || isPreview ? base : '/',
