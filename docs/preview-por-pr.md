@@ -5,8 +5,8 @@ para testar antes do merge. A produção continua no endereço de sempre.
 
 | Ambiente | URL |
 |---|---|
-| Produção | https://filipegoulart-dev.github.io/PokedexBattleAdvanced/ |
-| Preview da PR N | https://filipegoulart-dev.github.io/PokedexBattleAdvanced/preview/pr-N/ |
+| Produção | https://filipegoulart-dev.github.io/PokeAtlas/ |
+| Preview da PR N | https://filipegoulart-dev.github.io/PokeAtlas/preview/pr-N/ |
 
 ## Como funciona
 
@@ -16,7 +16,7 @@ Tudo vive na branch **`gh-pages`**, que é a fonte do GitHub Pages:
   e publica o `dist` na **raiz** da `gh-pages`, preservando a pasta `preview/`.
 - **Preview** — o workflow `preview.yml` roda em toda PR aberta contra a `main`
   (`opened`, `synchronize`, `reopened`): roda `npm ci`, `npm test` e
-  `npm run build` com a base `/PokedexBattleAdvanced/preview/pr-<N>/`, publica
+  `npm run build` com a base `/PokeAtlas/preview/pr-<N>/`, publica
   o `dist` em `preview/pr-<N>/` na `gh-pages` e comenta o link na PR
   (um único comentário, atualizado a cada push).
 - **Limpeza** — o workflow `cleanup-preview.yml` roda quando a PR fecha
@@ -29,9 +29,9 @@ serializadas, para um push não sobrescrever o outro.
 ### O build de preview
 
 - `vite.config.js` lê a base da variável `VITE_BASE_PATH`, com padrão
-  `/PokedexBattleAdvanced/`. O build de produção continua idêntico ao de
+  `/PokeAtlas/`. O build de produção continua idêntico ao de
   antes; o de preview só muda a base. Para testar localmente:
-  `VITE_BASE_PATH=/PokedexBattleAdvanced/preview/pr-999/ npm run build`.
+  `VITE_BASE_PATH=/PokeAtlas/preview/pr-999/ npm run build`.
 - Nos builds de preview o service worker do VitePWA é desativado
   (`disable: true`): o SW registrado no escopo de produção poderia servir
   o preview com cache velho e atrapalhar o teste. O preview continua
@@ -51,7 +51,7 @@ topo do arquivo). Faça o merge e a troca na mesma sessão, nesta ordem:
    e trocar para **Deploy from a branch**; em **Branch**, escolher
    **`gh-pages`** e a pasta **`/ (root)`**. Salvar.
 4. Conferir a produção em
-   https://filipegoulart-dev.github.io/PokedexBattleAdvanced/ e abrir
+   https://filipegoulart-dev.github.io/PokeAtlas/ e abrir
    uma PR de teste para ver o link do preview aparecer no comentário.
 
 ## Limitações
