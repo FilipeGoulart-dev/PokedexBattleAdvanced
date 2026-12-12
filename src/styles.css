@@ -5871,3 +5871,87 @@ input[type='checkbox'] {
     max-height: none;
   }
 }
+
+
+/* Contexto narrativo e equipes confirmadas no projeto Pokémon Ultimate Evolved. */
+.trainer-story {
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
+.trainer-story strong {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  color: var(--accent-strong);
+}
+.trainer-story p {
+  font-size: 10px;
+  line-height: 1.7;
+  color: var(--text);
+}
+.pba-story-summary {
+  margin: 18px 0;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+}
+.pba-story-summary > summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+.pba-story-summary > summary span {
+  float: right;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 500;
+}
+.pba-story-summary ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pba-story-summary li {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
+.pba-story-summary li strong,
+.pba-story-summary li small {
+  display: block;
+}
+.pba-story-summary li strong {
+  font-size: 10px;
+}
+.pba-story-summary li small {
+  margin-top: 3px;
+  color: var(--accent-strong);
+  font-size: 9px;
+}
+.pba-story-summary li p,
+.pba-story-summary > .fine-print {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.7;
+}
+@media (max-width: 720px) {
+  .pba-story-summary ol {
+    grid-template-columns: 1fr;
+  }
+  .pba-story-summary > summary span {
+    float: none;
+    display: block;
+    margin-top: 4px;
+  }
+}
