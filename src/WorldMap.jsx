@@ -229,7 +229,7 @@ export default function WorldMap({ onGuide, onPokemon, caught = [] }) {
               style={{ '--zoom': zoom, '--pan-x': `${pan.x}px`, '--pan-y': `${pan.y}px` }}
             >
               <div className="pue-map-stage">
-                <img src={BASE + 'maps/pue_world_pokeatlas_3d.png'} alt="Mapa 3D de Kanto do Pokémon Ultimate Evolved" draggable="false" />
+                <img src={BASE + 'maps/pue_world_pokeatlas_3d.jpg'} alt="Mapa 3D de Kanto do Pokémon Ultimate Evolved" draggable="false" />
                 {mapPlaces.map((place) => {
                   if (!results.some((node) => node.id === place.mapId)) return null;
                   const city = place.kind === 'city' || place.kind === 'town';
