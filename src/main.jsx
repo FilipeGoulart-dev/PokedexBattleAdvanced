@@ -496,17 +496,14 @@ function App() {
             {page === 'items' && <ItemsPage />}
             {page === 'breeding' && <BreedingSimulatorPage onPokemon={setSelected} />}
             {navPage === 'map' && (
-              <>
-                <WorldMap
-                    caught={caught}
-                    onPokemon={openLocations}
-                    onGuide={(id) => {
-                      setChapter(id);
-                      navigate('guide');
-                    }}
-                  />
-                )}
-              </>
+              <WorldMap
+                caught={caught}
+                onPokemon={openLocations}
+                onGuide={(id) => {
+                  setChapter(id);
+                  navigate('guide');
+                }}
+              />
             )}
             {page === 'shiny' && <ShinyHuntsPage />}
             {page === 'feebas' && <FeebasPage />}
