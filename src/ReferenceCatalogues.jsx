@@ -82,7 +82,7 @@ function gameEffectText(item) {
 }
 function GameSourceNote({ items = false }) {
   return <footer className="catalogue-source"><Info size={15} /><div>
-    <p>Dados extraídos de <code>data/${items ? 'items.json' : 'moves.json'}</code> de Pokémon Ultimate Evolved.</p>
+    <p>Dados extraídos de <code>{items ? 'data/items.json' : 'data/moves.json'}</code> de Pokémon Ultimate Evolved.</p>
     <small>{items ? 'O registro contém categoria, preço e efeito, mas não informa em quais lojas ou mapas cada item é obtido. Preço zero não confirma gratuidade.'
       : 'Os valores descrevem o sistema de combate do jogo; usos, poder e precisão não são balanceamento oficial de outros títulos.'}</small>
     <small>Descrições sem tradução cadastrada permanecem no idioma original do arquivo.</small>
