@@ -54,18 +54,19 @@ export function filterItems(items, { query = '', category = 'all', sort = 'name'
           : a.name.localeCompare(b.name, 'en', { numeric: true }),
     );
 }
+const officialItemSpriteSlugs = new Set(['antidote', 'burn-heal', 'awakening', 'escape-rope', 'ether', 'dragon-scale', 'big-mushroom', 'dome-fossil', 'helix-fossil', 'elixir', 'bluk-berry', 'fire-stone', 'ice-heal', 'full-heal', 'cheri-berry', 'everstone', 'cleanse-tag', 'chesto-berry', 'iron', 'full-restore', 'hyper-potion', 'fresh-water', 'dire-hit', 'hp-up', 'calcium', 'carbos', 'air-balloon', 'honey', 'coin-case', 'bike-voucher', 'bicycle', 'focus-band', 'hard-stone', 'charcoal', 'dragon-fang', 'big-pearl', 'aspear-berry', 'auspicious-armor', 'black-augurite', 'chipped-pot', 'cracked-pot', 'dawn-stone', 'deep-sea-scale', 'deep-sea-tooth', 'dubious-disc', 'dusk-stone', 'electirizer', 'ice-stone', 'great-ball']);
 export function itemImage(item, moves) {
   if (item.move) {
     const move = moves.find((move) => move.name === item.move.name);
     return move?.type
-      ? {
-          file: `tm-${move.type.toLowerCase()}.png`,
-          kind: 'sprite',
-          sourcePath: `sprites/items/tm-${move.type.toLowerCase()}.png`,
-        }
+      ? { file: `tm-${move.type.toLowerCase()}.png`, kind: 'sprite', sourcePath: `sprites/items/tm-${move.type.toLowerCase()}.png` }
       : null;
   }
-  return Object.hasOwn(imageManifest.images, item.name) ? imageManifest.images[item.name] : null;
+  if (Object.hasOwn(imageManifest.images, item.name)) return imageManifest.images[item.name];
+  const slug = normalizeGuideText(item.name).replaceAll(' ', '-');
+  return officialItemSpriteSlugs.has(slug)
+    ? { url: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${slug}.png`, kind: 'sprite', sourcePath: `sprites/items/${slug}.png` }
+    : null;
 }
 export function displayItemName(item) {
   return (

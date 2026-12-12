@@ -307,6 +307,11 @@ O mapa de encontros usa os registros dos CSVs da [PokeAPI](https://github.com/Po
 O contador de caça Shiny sugere nomes da Pokédex, aceita números nacionais e apelidos, salva os registros no navegador e calcula a chance acumulada para uma taxa constante escolhida pelo usuário. Ele não determina automaticamente taxas especiais de cada jogo. O guia de Feebas inclui instruções por jogo, diário manual e anotações salvas por jogo no navegador; os números do diário são uma sequência pessoal, não coordenadas. O cálculo de pontos ainda não foi implementado aqui e o guia direciona à calculadora externa do PokeStats.
 
 
-### Dados extraídos do projeto Godot
+### Dados do Pokémon Ultimate Evolved
 
-O arquivo `src/data/pba-game-catalogues.json` registra 216 itens, 607 golpes e 79 treinadores adversários a partir dos dados do jogo. Ele alimenta as abas de catálogo e o filtro Rocket/Galáctica. Golpes pertencem ao sistema de combate em tempo real e seus usos não devem ser interpretados como PP oficial. A única batalha Galáctica estruturada é opcional (`pue_historia`); diálogos e recursos visuais com nomes de personagens não comprovam outros times de batalha. As referências FireRed/LeafGreen permanecem identificadas separadamente.
+O arquivo `src/data/pba-game-catalogues.json` reúne 216 itens, 607 golpes e 79 treinadores adversários extraídos do jogo. As páginas de golpes e itens exibem somente esse catálogo; golpes ficam agrupados e filtráveis por tipo elemental. Os usos e atributos refletem o combate próprio do projeto, não o balanceamento oficial de outros títulos.
+
+A Pokédex e o mapa usam a mesma fonte `src/data/game-locations.json`: 219 espécies com encontros selvagens registrados em 682 registros de localização. Assim, a lista exibida em cada destino do mapa acompanha a localização, o nível e o horário mostrados na ficha do Pokémon.
+
+Os sprites de itens disponíveis são do repositório [PokeAPI/sprites](https://github.com/PokeAPI/sprites); quando uma imagem não existe na coleção, o PokéAtlas mostra o ícone genérico. Sprites dos NPCs foram encontrados no projeto do jogo em `assets/sprites/hd2d` e incluídos no PokéAtlas para os líderes de Kanto, Blue, Giovanni, executivos e recrutas Rocket. A Galáctica possui apenas uma batalha estruturada no conteúdo opcional `pue_historia`; nomes em diálogos ou artes não foram tratados como equipes confirmadas.
+
