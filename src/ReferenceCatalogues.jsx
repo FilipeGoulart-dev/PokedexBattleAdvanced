@@ -41,7 +41,7 @@ const moveByGameId = new Map(gameCatalogues.moves.map((move) => [move.id, move])
 const gameMoves = gameCatalogues.moves.map((move) => ({
   ...move, description: move.desc, portugueseName: gameMoveNames.get(move.id) || '',
   category: { physical: 'Físico', special: 'Especial', status: 'Status' }[move.category] || 'Status',
-  accuracy: move.accuracy ?? -1, pp: move.uses, tm: null, effectText: gameEffectText(item), gameSource: true,
+  accuracy: move.accuracy ?? -1, pp: move.uses, tm: null, gameSource: true,
 }));
 const gameItems = gameCatalogues.items.map((item) => {
   const taught = item.effect?.teach ? moveByGameId.get(item.effect.teach) : null;
@@ -49,7 +49,7 @@ const gameItems = gameCatalogues.items.map((item) => {
     ...item, portugueseName: gameItemNames.get(normalizeGuideText(item.name)) || '',
     description: item.description || '',
     move: taught ? { id: taught.id, name: taught.name, portugueseName: gameMoveNames.get(taught.id) || '' } : null,
-    gameSource: true,
+    effectText: gameEffectText(item), gameSource: true,
   };
 });
 const moveKindNames = {
