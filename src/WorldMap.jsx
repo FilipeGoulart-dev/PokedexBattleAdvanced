@@ -19,14 +19,14 @@ import {
   ArrowRight,
   CircleDashed,
 } from 'lucide-react';
-import KantoDrawing from './KantoDrawing.jsx';
+import mapPlaces from './data/pue-world-map.json';
+import { BASE } from './assetPath.js';
 import PokemonSprite from './components/PokemonSprite.jsx';
 import locations from './data/pba-locations.js';
 import { normalizeMapText, searchMapGroups, filterMapRecords, missingByGroup } from './kantoMap.js';
 import { formatChance, periodLabels } from './locations.js';
 import { region } from './mapRegion.js';
 
-export { default as KantoDrawing } from './KantoDrawing.jsx';
 const categoryNames = {
   city: 'Cidade',
   route: 'Rota',
@@ -48,7 +48,6 @@ const iconFor = (node) =>
           : Mountain;
 
 export default function WorldMap({ onGuide, onPokemon, caught = [] }) {
-  const [mode, setMode] = useState('2d');
   const [selected, setSelected] = useState('pallet');
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -189,26 +188,10 @@ export default function WorldMap({ onGuide, onPokemon, caught = [] }) {
       <div className="map-workspace">
         <div className="map-main">
           <div className="map-toolbar">
-            <div className="segmented">
-              <button
-                className={mode === '2d' ? 'active' : ''}
-                aria-pressed={mode === '2d'}
-                onClick={() => setMode('2d')}
-              >
-                Mapa 2D
-              </button>
-              <button
-                className={mode === '3d' ? 'active' : ''}
-                aria-pressed={mode === '3d'}
-                onClick={() => setMode('3d')}
-              >
-                <Layers size={14} /> Visão 3D
-              </button>
-            </div>
-            <span className="map-drag-hint">Arraste para explorar</span>
+            <span className="map-drag-hint"><Layers size={14} /> Mapa 3D de Kanto · arraste para explorar</span>
           </div>
           <div
-            className={`map-canvas ${mode === '3d' ? 'isometric' : ''} ${drag?.captured ? 'dragging' : ''}`}
+            className={`map-canvas ${drag?.captured ? 'dragging' : ''}`}
             onPointerDown={(e) => {
               if (e.button !== 0 || e.target.closest('button')) return;
               dragMoved.current = false;
@@ -245,13 +228,34 @@ export default function WorldMap({ onGuide, onPokemon, caught = [] }) {
               className="map-transform"
               style={{ '--zoom': zoom, '--pan-x': `${pan.x}px`, '--pan-y': `${pan.y}px` }}
             >
-              <KantoDrawing
-                selected={town.id}
-                onSelect={selectDestination}
-                nodes={results}
-                badges={missingOnly ? missing : null}
-              />
-            </div>
+              <div className="pue-map-stage">
+                <img src={BASE + 'maps/pue_world_pokeatlas_3d.jpg'} alt="Mapa 3D de Kanto do Pokémon Ultimate Evolved" draggable="false" />
+                {mapPlaces.map((place) => {
+                  if (!results.some((node) => node.id === place.mapId)) return null;
+                  const city = place.kind === 'city' || place.kind === 'town';
+                  const route = place.kind === 'route';
+                  return (
+                    <button
+                      key={place.id}
+                      type="button"
+                      className={`pue-map-marker ${city ? 'city' : route ? 'route' : 'poi'} ${town.id === place.mapId ? 'selected' : ''}`}
+                      style={{ left: `${place.x * 100}%`, top: `${place.y * 100}%` }}
+                      title={place.display}
+                      aria-label={`Abrir ${place.display}`}
+                      aria-pressed={town.id === place.mapId}
+                      onClick={() => selectDestination(place.mapId)}
+                    >
+                      {city ? (
+                        <span className="pue-map-plaque"><small>{place.kind === 'town' ? 'VILA' : 'CIDADE'}</small><strong>{place.plaque}</strong></span>
+                      ) : route ? (
+                        <span className="pue-route-pin">{place.plaque}</span>
+                      ) : (
+                        <span className="pue-poi-pin"><MapPin size={12} /></span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>           </div>
             {!results.length && (
               <div className="map-no-results">
                 <Search size={22} />
@@ -261,7 +265,7 @@ export default function WorldMap({ onGuide, onPokemon, caught = [] }) {
             )}
             <span className="map-corner">
               <span className="live-dot" /> KANTO ·{' '}
-              {mode === '3d' ? 'PROJEÇÃO 3D' : 'MAPA ISOMÉTRICO'}
+              MAPA 3D · PUE
             </span>
             <div className="map-zoom">
               <button
@@ -295,8 +299,7 @@ export default function WorldMap({ onGuide, onPokemon, caught = [] }) {
             </span>
           </div>
           <p className="map-disclaimer">
-            Mapa isométrico ilustrado, sem escala. Clique nas plaquinhas para consultar os encontros
-            registrados na PBA Wiki e no mod Coop.
+            Mapa 3D do Pokémon Ultimate Evolved, sem escala. Selecione uma plaquinha ou ponto para consultar os Pokémon registrados neste destino.
           </p>
         </div>
         <aside className="destination-panel" aria-label="Detalhes do destino">
