@@ -122,3 +122,27 @@ test('reservas dos jogos seguem a ordem solicitada sem mudar forma, gênero ou S
   );
   assert.ok(mega.every((url) => url.includes('/shiny/10034.')));
 });
+
+test('as ferramentas só apontam para arquivos locais existentes e falham com uma imagem reserva', async () => {
+  const { localSprite, spriteCandidates, useSpriteFallback } =
+    await import('../src/pokemonSprites.js');
+  for (const p of pokemon) {
+    const local = existsSync(`public/sprites/${p.id}.png`);
+    assert.equal(localSprite(p.id), local ? `/sprites/${p.id}.png` : null);
+    assert.equal(
+      spriteCandidates(p.id, { still: true, local: true }).some((src) =>
+        src.startsWith('/sprites/'),
+      ),
+      local,
+    );
+  }
+  let src = spriteCandidates(1025, { still: true }).at(-1);
+  const image = {
+    getAttribute: () => src,
+    set src(value) {
+      src = value;
+    },
+  };
+  assert.equal(useSpriteFallback({ currentTarget: image }, 1025, true), false);
+  assert.equal(src, '/favicon.svg');
+});

@@ -1,3 +1,5 @@
+import { sanitizePokemonId } from './pokedex.js';
+
 // Modo Nuzlocke: o primeiro encontro de cada área é o único que pode ser capturado,
 // e Pokémon derrotados são considerados perdidos.
 
@@ -26,8 +28,8 @@ export function sanitizeNuzlocke(value, validAreas, validPokemon) {
   if (typeof value.startedAt === 'string') clean.startedAt = value.startedAt;
   for (const [area, entry] of Object.entries(value.encounters || {})) {
     if (!validAreas.has(area) || !entry || typeof entry !== 'object') continue;
-    const pokemonId = Number(entry.pokemonId);
-    if (!validPokemon.has(pokemonId)) continue;
+    const pokemonId = sanitizePokemonId(entry.pokemonId, validPokemon);
+    if (pokemonId === null) continue;
     clean.encounters[area] = {
       pokemonId,
       status: NUZLOCKE_STATUS[entry.status] ? entry.status : 'alive',

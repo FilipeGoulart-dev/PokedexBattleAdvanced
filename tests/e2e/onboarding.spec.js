@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { mockSprites, isSpriteRequest } from './sprites.js';
 
 async function expectReadable(page, selectors) {
   const measurements = await page.evaluate((sels) => {
@@ -48,8 +49,10 @@ async function expectReadable(page, selectors) {
 test('exibe tela de boas-vindas com personalização seguida de explicação apenas no primeiro acesso', async ({
   page,
 }) => {
+  await mockSprites(page);
   const externalUrls = [];
   page.on('request', (req) => {
+    if (isSpriteRequest(req)) return;
     const url = new URL(req.url());
     if (!['localhost', '127.0.0.1'].includes(url.hostname) && url.protocol.startsWith('http')) {
       externalUrls.push(req.url());
@@ -91,7 +94,7 @@ test('exibe tela de boas-vindas com personalização seguida de explicação ape
   ).toBeVisible();
 
   await expect(tourStep.locator('.onboarding-feature-card')).toHaveCount(6);
-  await expect(tourStep).toContainText('Pokédex de Kanto (151 Pokémon)');
+  await expect(tourStep).toContainText('Pokédex nacional (1.025 Pokémon)');
   await expect(tourStep).toContainText('Mapa Interativo em 2D e 3D');
   await expect(tourStep).toContainText('Guia da Jornada Passo a Passo');
   await expect(tourStep).toContainText('Líderes, Liga Pokémon e Rival');
@@ -106,7 +109,7 @@ test('exibe tela de boas-vindas com personalização seguida de explicação ape
   // Conclui e entra no guia
   await page.getByRole('button', { name: /Começar minha jornada/ }).click();
   await expect(onboarding).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Pokédex de Kanto' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Pokédex nacional' })).toBeVisible();
   await expect(page.locator('.profile-text')).toContainText('Olá, Marina!');
   await expect(page.locator('.trainer-profile-button img')).toHaveAttribute(
     'src',
@@ -129,7 +132,7 @@ test('exibe tela de boas-vindas com personalização seguida de explicação ape
   // Recarrega e navega: NÃO aparece novamente após o primeiro acesso
   await page.reload();
   await expect(page.getByTestId('welcome-onboarding')).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Pokédex de Kanto' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Pokédex nacional' })).toBeVisible();
   await page.goto('/#map');
   await expect(page.getByTestId('welcome-onboarding')).toHaveCount(0);
   expect(externalUrls).toEqual([]);

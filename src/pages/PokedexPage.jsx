@@ -1,6 +1,6 @@
-import pokemon from '../data/pokemon.json';
+import { pokemon, dexCount } from '../pokedex.js';
 import { chapters } from '../data/guide';
-import { typeNames, typeColors } from '../lib';
+import { typeNames, typeColors, generationRegions } from '../lib';
 import KantoDrawing from '../KantoDrawing.jsx';
 import HeroPokemon from '../HeroPokemon.jsx';
 import Pokeball from '../components/Pokeball.jsx';
@@ -8,7 +8,7 @@ import PokemonCard from '../components/PokemonCard.jsx';
 import locations from '../data/pba-locations.js';
 import { nextTargets } from '../kantoMap.js';
 import { formatChance } from '../locations.js';
-import { pokemonSprite, useSpriteFallback } from '../pokemonSprites.js';
+import PokemonSprite from '../components/PokemonSprite.jsx';
 import {
   Target,
   Map,
@@ -45,16 +45,12 @@ function NextTargets({ caught, onOpen, navigate }) {
         {targets.map(({ pokemon: p, encounter }) => (
           <li key={p.id}>
             <button onClick={() => onOpen(p.id)} aria-label={`Onde encontrar ${p.name}`}>
-              <img
-                src={pokemonSprite(p.id, true)}
-                onError={(event) => useSpriteFallback(event, p.id, true)}
-                alt=""
-                loading="lazy"
-              />
+              <PokemonSprite id={p.id} loading="lazy" />
               <span>
                 <strong>{p.name}</strong>
                 <small>
                   {encounter.location} · {formatChance(encounter.chance)}
+                  {encounter.estimated ? ' (estimada · Coop)' : ''}
                 </small>
               </span>
               <ArrowUpRight size={14} />
@@ -62,7 +58,7 @@ function NextTargets({ caught, onOpen, navigate }) {
           </li>
         ))}
       </ul>
-      <button className="map-open-link" onClick={() => navigate('map')}>
+      <button className="map-open-link" onClick={() => navigate('map-pba')}>
         Ver o que falta no mapa <ArrowRight size={15} />
       </button>
     </section>
@@ -109,12 +105,12 @@ export default function PokedexPage({
             <span /> O SEU GUIA PARA POKÉMON BATTLE ADVANCED
           </div>
           <h1>
-            Uma região inteira.
+            Nove gerações.
             <br />
             <span>Infinitas aventuras.</span>
           </h1>
           <p>
-            Conheça seus parceiros, descubra novos caminhos
+            Explore a Pokédex nacional, monte sua equipe
             <br className="desktop-break" /> e escreva a sua história em Kanto.
           </p>
           <div className="hero-actions">
@@ -129,7 +125,7 @@ export default function PokedexPage({
           <div className="hero-meta">
             <span>
               <Pokeball size={15} />
-              <strong>{pokemon.length}</strong> Pokémon
+              <strong>{dexCount}</strong> Pokémon
             </span>
             <i />
             <span>
@@ -242,17 +238,7 @@ export default function PokedexPage({
                   onChange={(e) => setGeneration(e.target.value)}
                 >
                   <option value="all">Todas as gerações</option>
-                  {[
-                    'Kanto',
-                    'Johto',
-                    'Hoenn',
-                    'Sinnoh',
-                    'Unova',
-                    'Kalos',
-                    'Alola',
-                    'Galar',
-                    'Paldea',
-                  ].map((region, i) => (
+                  {generationRegions.map((region, i) => (
                     <option key={region} value={String(i + 1)}>
                       {i + 1}ª geração · {region}
                     </option>
@@ -403,19 +389,19 @@ export default function PokedexPage({
                 <Map size={16} /> CADA CAMINHO, UMA HISTÓRIA
               </span>
             </div>
-            <h3>O seu mundo é Kanto.</h3>
+            <h3>Sua jornada em Kanto.</h3>
             <p>Encontre cidades, rotas e o seu próximo destino.</p>
             <button
               className="mini-map"
               aria-label="Abrir mapa interativo de Kanto"
-              onClick={() => navigate('map')}
+              onClick={() => navigate('map-pba')}
             >
               <KantoDrawing compact />
               <span>
                 <MapPin size={11} /> KANTO
               </span>
             </button>
-            <button className="map-open-link" onClick={() => navigate('map')}>
+            <button className="map-open-link" onClick={() => navigate('map-pba')}>
               Explorar mapa interativo <ArrowUpRight size={16} />
             </button>
           </section>
@@ -438,7 +424,7 @@ export default function PokedexPage({
             <p>
               Fontes separadas, dados mais claros.
               <br />
-              <strong>Locais: PBA Wiki · demais dados: FR/LG.</strong>
+              <strong>PBA Wiki e Coop · FR/LG e PokeAPI.</strong>
               <button onClick={() => setAbout(true)}>
                 Entenda as referências <ArrowUpRight size={12} />
               </button>

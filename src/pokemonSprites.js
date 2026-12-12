@@ -9,6 +9,12 @@ const GAME_SPRITES = [
   ['generation-viii', 'sword-shield'],
 ];
 
+// Só estes PNGs fazem parte do pacote local; os IDs nacionais não implicam
+// que exista um arquivo correspondente em public/sprites.
+export function localSprite(id) {
+  return (id >= 1 && id <= 151) || (id >= 443 && id <= 445) ? `${BASE}sprites/${id}.png` : null;
+}
+
 /** Fontes em ordem de preferência; nunca substitui Shiny/fêmea por outra variante. */
 export function spriteCandidates(
   id,
@@ -31,9 +37,7 @@ export function spriteCandidates(
     result.push(`${SPRITE_ROOT}/versions/generation-v/black-white/animated/${variant}${id}.gif`);
   }
   result.push(`${SPRITE_ROOT}/${variant}${id}.webp`);
-  if (local && !shiny && !female && (id <= 151 || (id >= 443 && id <= 445))) {
-    result.push(`${BASE}sprites/${id}.png`);
-  }
+  if (local && !shiny && !female && localSprite(id)) result.push(localSprite(id));
   return result;
 }
 
@@ -56,7 +60,9 @@ export function advanceSprite(event, candidates) {
 }
 
 export function useSpriteFallback(event, id, still = false) {
-  if (!advanceSprite(event, spriteCandidates(id, { still, local: true }))) {
-    event.currentTarget.onerror = null;
-  }
+  if (advanceSprite(event, spriteCandidates(id, { still, local: true }))) return true;
+  const image = event.currentTarget;
+  const placeholder = `${BASE}favicon.svg`;
+  if (image.getAttribute('src') !== placeholder) image.src = placeholder;
+  return false;
 }

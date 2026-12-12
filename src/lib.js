@@ -53,10 +53,35 @@ export const descriptions = {
   445: 'A forma final da linha de Gible, conhecida por sua velocidade. Faz parte do mod Pokémon Battle Advanced Coop.',
 };
 // Limites da Pokédex nacional para cada geração.
+export const generationRegions = [
+  'Kanto',
+  'Johto',
+  'Hoenn',
+  'Sinnoh',
+  'Unova',
+  'Kalos',
+  'Alola',
+  'Galar',
+  'Paldea',
+];
 export const generationLimits = [151, 251, 386, 493, 649, 721, 809, 905, 1025];
 export function pokemonGeneration(id) {
   const index = generationLimits.findIndex((limit) => id <= limit && id > 0);
   return index < 0 ? null : index + 1;
+}
+
+export const normalizeSearch = (text) =>
+  String(text ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toLowerCase();
+
+// Números completos devem ser inequívocos: 025 é Pikachu e não #1025 nem #0250.
+export function matchesPokemon(p, query) {
+  if (!query) return true;
+  if (/^#\d+$|^\d{3,}$/.test(query)) return p.id === Number(query.replace('#', ''));
+  return normalizeSearch(p.name).includes(query) || pad(p.id).includes(query);
 }
 
 export function filterPokemon(
@@ -71,13 +96,10 @@ export function filterPokemon(
     generation = 'all',
   },
 ) {
-  const q = search.toLowerCase().trim().replace('#', '');
+  const q = normalizeSearch(search);
   const list = data.filter(
     (p) =>
-      (!q ||
-        p.name.toLowerCase().includes(q) ||
-        pad(p.id).includes(q) ||
-        String(p.id).padStart(4, '0').includes(q)) &&
+      matchesPokemon(p, q) &&
       (type === 'all' || p.types.includes(type)) &&
       (generation === 'all' || pokemonGeneration(p.id) === Number(generation)) &&
       (status === 'all' ||

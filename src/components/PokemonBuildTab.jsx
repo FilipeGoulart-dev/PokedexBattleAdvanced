@@ -6,8 +6,6 @@ import { moveCatalogue } from '../moveCatalogue.js';
 
 /** Aba "Melhor build" da ficha (carregada sob demanda junto com os golpes). */
 export default function PokemonBuildTab({ p, onOpenTeam }) {
-  if (p.referenceOnly)
-    return <p>Não há dados confirmados para recomendar uma build no Pokémon Battle Advanced.</p>;
   const build = recommendBuild(p);
   const { primary, alternate } = suggestMoveSets(p, build, learnableMoves(p.id, moveCatalogue));
   return (

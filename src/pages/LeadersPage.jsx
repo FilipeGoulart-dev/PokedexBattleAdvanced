@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import pokemon from '../data/pokemon.json';
+import { pokemonById } from '../pokedex.js';
+import PokemonSprite from '../components/PokemonSprite.jsx';
 import { BASE } from '../assetPath.js';
 import { leaders, elite } from '../data/guide';
 import { typeColors } from '../lib';
@@ -28,10 +29,10 @@ function TrainerCard({ trainer, onPokemon }) {
           <button
             key={`${id}-${i}`}
             onClick={() => onPokemon(id)}
-            title={`Ver ${pokemon[id - 1].name}`}
+            title={`Ver ${pokemonById[id].name}`}
           >
-            <img src={`${BASE}sprites/${id}.png`} alt={pokemon[id - 1].name} />
-            <strong>{pokemon[id - 1].name}</strong>
+            <PokemonSprite id={id} alt={pokemonById[id].name} />
+            <strong>{pokemonById[id].name}</strong>
             <small>Nv. {level}</small>
           </button>
         ))}
@@ -69,7 +70,7 @@ export default function LeadersPage({ onPokemon, onGuideChapter }) {
           <h3>Não é só sobre força. É sobre estratégia.</h3>
           <p>Explore os tipos do adversário, equilibre sua equipe e leve itens de cura.</p>
         </div>
-        <img src={`${BASE}sprites/25.png`} alt="Pikachu" />
+        <PokemonSprite id={25} alt={pokemonById[25].name} />
       </div>
       <div className="leader-tabs">
         <button
@@ -110,13 +111,13 @@ export default function LeadersPage({ onPokemon, onGuideChapter }) {
               ].map(([a, b]) => (
                 <div key={a}>
                   <button onClick={() => onPokemon(a)}>
-                    <img src={`${BASE}sprites/${a}.png`} alt={pokemon[a - 1].name} />
-                    {pokemon[a - 1].name}
+                    <PokemonSprite id={a} alt={pokemonById[a].name} />
+                    {pokemonById[a].name}
                   </button>
                   <ArrowRight size={15} />
                   <button onClick={() => onPokemon(b)}>
-                    <img src={`${BASE}sprites/${b}.png`} alt={pokemon[b - 1].name} />
-                    {pokemon[b - 1].name}
+                    <PokemonSprite id={b} alt={pokemonById[b].name} />
+                    {pokemonById[b].name}
                   </button>
                 </div>
               ))}
@@ -136,8 +137,8 @@ export default function LeadersPage({ onPokemon, onGuideChapter }) {
             <div className="story-pokemon">
               {[95, 111, 31, 34].map((id) => (
                 <button onClick={() => onPokemon(id)} key={id}>
-                  <img src={`${BASE}sprites/${id}.png`} alt={pokemon[id - 1].name} />
-                  <span>{pokemon[id - 1].name}</span>
+                  <PokemonSprite id={id} alt={pokemonById[id].name} />
+                  <span>{pokemonById[id].name}</span>
                 </button>
               ))}
             </div>

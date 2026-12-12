@@ -16,11 +16,12 @@ import {
   ArrowUpRight,
   Lightbulb,
 } from 'lucide-react';
-import catalogue from '../data/pokemon.json';
+import { pokemon, pokemonById as byId, dexCount } from '../pokedex.js';
+import PokemonSprite from '../components/PokemonSprite.jsx';
 import locations from '../data/pba-locations.js';
 import { leaders, elite } from '../data/guide';
 import { BASE } from '../assetPath.js';
-import { typeNames, typeColors, pad } from '../lib';
+import { typeNames, typeColors, pad, matchesPokemon, normalizeSearch } from '../lib';
 import { TYPES } from '../typeChart';
 import TypeBadge from '../TypeBadge.jsx';
 import BuildSummary, { SuggestedMovesTabs } from '../components/BuildSummary.jsx';
@@ -39,12 +40,7 @@ import { learnableMoves, evYield } from '../learnsets.js';
 import { moveCatalogue } from '../moveCatalogue.js';
 import { formatChance } from '../locations.js';
 
-// Ferramentas usam regras de Kanto/Coop, não dados nacionais não verificados.
-const pokemon = catalogue.filter((p) => !p.referenceOnly);
-
-const byId = Object.fromEntries(pokemon.map((p) => [p.id, p]));
 const finalForms = pokemon.filter((p) => !p.evolution?.next?.length);
-const kanto = pokemon.filter((p) => p.id <= 151);
 const trainers = [...leaders, ...elite];
 const multiplierLabel = (m) =>
   m === 0 ? '0' : m === 0.25 ? '¼' : m === 0.5 ? '½' : m === 1 ? '' : `${m}`;
@@ -72,7 +68,7 @@ function Picker({ team, onAdd, caught, favorites }) {
   const [query, setQuery] = useState('');
   const [source, setSource] = useState('all');
   const [limit, setLimit] = useState(24);
-  const q = query.trim().toLowerCase().replace('#', '');
+  const q = normalizeSearch(query);
   const pool =
     source === 'caught'
       ? pokemon.filter((p) => caught.includes(p.id))
@@ -84,10 +80,7 @@ function Picker({ team, onAdd, caught, favorites }) {
   const list = pool.filter(
     (p) =>
       !team.includes(p.id) &&
-      (!q ||
-        p.name.toLowerCase().includes(q) ||
-        pad(p.id).includes(q) ||
-        p.types.some((t) => typeNames[t].toLowerCase().includes(q))),
+      (matchesPokemon(p, q) || p.types.some((t) => normalizeSearch(typeNames[t]).includes(q))),
   );
   const full = team.length >= MAX_TEAM;
   return (
@@ -118,7 +111,7 @@ function Picker({ team, onAdd, caught, favorites }) {
             setLimit(24);
           }}
         >
-          <option value="all">Todos os Pokémon</option>
+          <option value="all">Todos os Pokémon ({dexCount})</option>
           <option value="final">Só formas finais</option>
           <option value="caught">Meus capturados ({caught.length})</option>
           <option value="favorites">Meus favoritos ({favorites.length})</option>
@@ -139,7 +132,7 @@ function Picker({ team, onAdd, caught, favorites }) {
               aria-label={`Adicionar ${p.name} à equipe`}
               style={{ '--poke-color': typeColors[p.types[0]] }}
             >
-              <img src={`${BASE}sprites/${p.id}.png`} alt="" loading="lazy" />
+              <PokemonSprite id={p.id} loading="lazy" />
               <strong>{p.name}</strong>
               <small>Nº {pad(p.id)}</small>
             </button>
@@ -171,7 +164,7 @@ function DefenseMatrix({ members, analysis }) {
             <th scope="col">Ataque</th>
             {members.map(({ p }) => (
               <th scope="col" key={p.id}>
-                <img src={`${BASE}sprites/${p.id}.png`} alt={p.name} title={p.name} />
+                <PokemonSprite id={p.id} alt={p.name} title={p.name} />
               </th>
             ))}
             <th scope="col">Fracos</th>
@@ -266,7 +259,7 @@ function TrainerMatchups({ members, attackTypes, onPokemon }) {
         {matchups.map(({ enemy, best, risky }, i) => (
           <article key={`${enemy.id}-${i}`} className="matchup-card">
             <button className="matchup-enemy" onClick={() => onPokemon(enemy.id)}>
-              <img src={`${BASE}sprites/${enemy.id}.png`} alt="" />
+              <PokemonSprite id={enemy.id} />
               <span>
                 <strong>{enemy.name}</strong>
                 <small>Nv. {enemy.level}</small>
@@ -284,12 +277,7 @@ function TrainerMatchups({ members, attackTypes, onPokemon }) {
               {best.length ? (
                 <div className="mini-sprites">
                   {best.map((id) => (
-                    <img
-                      key={id}
-                      src={`${BASE}sprites/${id}.png`}
-                      alt={byId[id].name}
-                      title={byId[id].name}
-                    />
+                    <PokemonSprite key={id} id={id} alt={byId[id].name} title={byId[id].name} />
                   ))}
                 </div>
               ) : (
@@ -302,12 +290,7 @@ function TrainerMatchups({ members, attackTypes, onPokemon }) {
                   </span>
                   <div className="mini-sprites">
                     {risky.map((id) => (
-                      <img
-                        key={id}
-                        src={`${BASE}sprites/${id}.png`}
-                        alt={byId[id].name}
-                        title={byId[id].name}
-                      />
+                      <PokemonSprite key={id} id={id} alt={byId[id].name} title={byId[id].name} />
                     ))}
                   </div>
                 </>
@@ -327,13 +310,13 @@ function EvSpots({ build }) {
   return (
     <div className="ev-spots">
       <h4 className="build-subtitle">
-        <Dumbbell size={15} /> Onde treinar os EVs
+        <Dumbbell size={15} /> Onde treinar os EVs · PBA Wiki
       </h4>
       {build.focus.map((stat) => {
         const spots = evTrainingSpots(stat, {
-          pokemon: kanto,
+          pokemon,
           evYieldFor: evYield,
-          encountersFor: (id) => locations.species[id]?.encounters,
+          encountersFor: (id) => locations.species[id]?.encounters.filter((e) => !e.estimated),
         });
         return (
           <div key={stat} className="ev-spot-row">
@@ -341,7 +324,7 @@ function EvSpots({ build }) {
             <ul>
               {spots.map(({ pokemon: p, amount, encounter }) => (
                 <li key={p.id}>
-                  <img src={`${BASE}sprites/${p.id}.png`} alt="" loading="lazy" />
+                  <PokemonSprite id={p.id} loading="lazy" />
                   <span>
                     <strong>
                       {p.name} <em>+{amount}</em>
@@ -429,7 +412,7 @@ export default function TeamBuilderPage({ team, setTeam, caught, favorites, onPo
                 onClick={() => setOpenBuild(p.id)}
                 aria-label={`Ver build de ${p.name}`}
               >
-                <img src={`${BASE}sprites/${p.id}.png`} alt="" />
+                <PokemonSprite id={p.id} />
                 <strong>{p.name}</strong>
                 <span className="type-row">
                   {p.types.map((t) => (
@@ -574,9 +557,9 @@ export default function TeamBuilderPage({ team, setTeam, caught, favorites, onPo
                       <TypeBadge type={row.type} />
                       <div className="mini-sprites">
                         {row.hitters.map((id) => (
-                          <img
+                          <PokemonSprite
                             key={id}
-                            src={`${BASE}sprites/${id}.png`}
+                            id={id}
                             alt={byId[id].name}
                             title={byId[id].name}
                           />
@@ -605,7 +588,7 @@ export default function TeamBuilderPage({ team, setTeam, caught, favorites, onPo
                         className={p.id === detailed.p.id ? 'active' : ''}
                         onClick={() => setOpenBuild(p.id)}
                       >
-                        <img src={`${BASE}sprites/${p.id}.png`} alt="" />
+                        <PokemonSprite id={p.id} />
                         {p.name}
                       </button>
                     ))}
@@ -616,11 +599,6 @@ export default function TeamBuilderPage({ team, setTeam, caught, favorites, onPo
                     moves={detailed.moves}
                     alternateMoves={detailed.alternateMoves}
                   >
-                    {!detailed.moves.length && detailed.p.special && (
-                      <p className="fine-print">
-                        Golpes da linha Coop não documentados; a build de atributos continua válida.
-                      </p>
-                    )}
                     <EvSpots build={detailed.build} />
                     <button className="text-button" onClick={() => onPokemon(detailed.p.id)}>
                       Abrir ficha de {detailed.p.name} <ArrowUpRight size={14} />
@@ -635,7 +613,7 @@ export default function TeamBuilderPage({ team, setTeam, caught, favorites, onPo
                     {members.map(({ p, build, moves, alternateMoves }) => (
                       <article key={p.id}>
                         <header>
-                          <img src={`${BASE}sprites/${p.id}.png`} alt="" />
+                          <PokemonSprite id={p.id} />
                           <span>
                             <strong>{p.name}</strong>
                             <small>
@@ -646,7 +624,7 @@ export default function TeamBuilderPage({ team, setTeam, caught, favorites, onPo
                         {moves.length || alternateMoves.length ? (
                           <SuggestedMovesTabs primary={moves} alternate={alternateMoves} />
                         ) : (
-                          <small className="muted">Golpes não documentados (mod Coop).</small>
+                          <small className="muted">Sem sugestão automática de golpes.</small>
                         )}
                       </article>
                     ))}
@@ -667,7 +645,7 @@ export default function TeamBuilderPage({ team, setTeam, caught, favorites, onPo
                   <div className="suggestion-grid">
                     {suggestions.map(({ pokemon: p, fixes, adds }) => (
                       <article key={p.id}>
-                        <img src={`${BASE}sprites/${p.id}.png`} alt="" />
+                        <PokemonSprite id={p.id} />
                         <div>
                           <strong>{p.name}</strong>
                           {fixes.length > 0 && (
@@ -693,9 +671,9 @@ export default function TeamBuilderPage({ team, setTeam, caught, favorites, onPo
           )}
           <p className="source-note">
             <Info size={14} />
-            Tabela de tipos e fórmulas da Geração III (FR/LG). Builds e golpes são sugestões
-            automáticas a partir dos atributos base e golpes aprendidos; Battle Advanced pode ter
-            ajustes próprios.
+            Fórmulas de FR/LG e tabela de tipos estendida com Fada. Sugestões baseadas nos atributos
+            da Pokédex, com golpes de FR/LG para Kanto e da PokeAPI para as demais espécies. Não
+            garantem disponibilidade em Battle Advanced.
           </p>
         </div>
         <Picker team={team} onAdd={add} caught={caught} favorites={favorites} />

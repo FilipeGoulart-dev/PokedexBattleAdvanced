@@ -1,3 +1,4 @@
+import { sanitizePokemonIds } from './pokedex.js';
 import { TYPES, attackMultiplier, defenseMatchups } from './typeChart.js';
 
 // ---------------------------------------------------------------------------
@@ -169,6 +170,14 @@ export function recommendBuild(p) {
     evs = spread([['HP', 252]]);
     reasons.push('Transform copia Ataque, Defesas, Atq./Def. especial e Velocidade do alvo.');
     reasons.push('Só o HP é próprio de Ditto, então todo o investimento vai para ele.');
+  } else if (hp === 1) {
+    role = 'fast-physical';
+    nature = 'jolly';
+    evs = spread([
+      ['Attack', 252],
+      ['Speed', 252],
+    ]);
+    reasons.push(`${p.name} sempre tem 1 HP. Invista em Ataque e Velocidade em vez de HP.`);
   } else if (spe >= 80 && offense >= bestDefense - 10 && (offense >= 80 || spe >= bestDefense)) {
     role = mixed ? 'fast-mixed' : physical ? 'fast-physical' : 'fast-special';
     nature = mixed ? 'naive' : physical ? 'jolly' : 'timid';
@@ -246,7 +255,7 @@ export function recommendBuild(p) {
   const notes = [];
   if (p.evolution?.next?.length)
     notes.push(
-      `${p.name} ainda evolui. Os EVs ganhos agora continuam após a evolução, mas a forma final terá outros atributos base.`,
+      `A linha de ${p.name} inclui evoluções na Pokédex nacional. Os EVs são mantidos ao evoluir, mas os atributos base mudam.`,
     );
   if (total(s) < 330 && p.evolution?.next?.length)
     notes.push(
@@ -265,7 +274,7 @@ export function recommendBuild(p) {
 }
 
 // ---------------------------------------------------------------------------
-// Sugestão de golpes (a partir dos golpes aprendidos em FR/LG)
+// Sugestão de golpes (a partir dos golpes aprendidos no jogo de referência)
 // ---------------------------------------------------------------------------
 const MULTI_HIT = {
   doublekick: 2,
@@ -632,8 +641,7 @@ export function evTrainingSpots(stat, { pokemon, evYieldFor, encountersFor, limi
 // ---------------------------------------------------------------------------
 // Análise de equipe
 // ---------------------------------------------------------------------------
-const attackTypesOf = (member, attackTypes) =>
-  attackTypes?.[member.id]?.length ? attackTypes[member.id] : member.types;
+const attackTypesOf = (member, attackTypes) => attackTypes?.[member.id] ?? member.types;
 
 /**
  * Fraquezas, resistências e cobertura ofensiva da equipe.
@@ -754,12 +762,5 @@ export function suggestTeammates(members, pool, limit = 3) {
 }
 
 export function sanitizeTeam(value, validIds) {
-  if (!Array.isArray(value)) return [];
-  const result = [];
-  for (const id of value) {
-    const n = Number(id);
-    if (validIds.has(n) && !result.includes(n)) result.push(n);
-    if (result.length === MAX_TEAM) break;
-  }
-  return result;
+  return sanitizePokemonIds(value, validIds).slice(0, MAX_TEAM);
 }

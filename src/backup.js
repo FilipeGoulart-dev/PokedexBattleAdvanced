@@ -1,3 +1,6 @@
+import { sanitizePokemonIds } from './pokedex.js';
+import { sanitizeTeam } from './teamBuilder.js';
+
 // Backup e transferência do progresso salvo no navegador (localStorage).
 export const BACKUP_APP = 'PokeAtlas';
 export const BACKUP_FORMAT = 1;
@@ -57,9 +60,13 @@ export function parseBackup(input) {
     if (!key.startsWith(STORAGE_PREFIX) || key.length > 64) continue;
     if (NUMBER_LIST_KEYS.includes(key)) {
       if (!Array.isArray(item)) continue;
-      data[key] = [
-        ...new Set(item.map(Number).filter((n) => Number.isInteger(n) && n > 0 && n < 10000)),
-      ];
+      if (key === 'pokeatlas-progress') {
+        data[key] = [
+          ...new Set(item.map(Number).filter((n) => Number.isInteger(n) && n > 0 && n < 10000)),
+        ];
+      } else {
+        data[key] = key === 'pokeatlas-team' ? sanitizeTeam(item) : sanitizePokemonIds(item);
+      }
       continue;
     }
     if (item === null || ['string', 'number', 'boolean', 'object'].includes(typeof item))

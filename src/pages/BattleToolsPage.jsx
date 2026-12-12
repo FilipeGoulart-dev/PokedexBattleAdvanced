@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Calculator, Scale, Zap, Info, ArrowLeftRight, Gauge, Swords } from 'lucide-react';
-import catalogue from '../data/pokemon.json';
-import { BASE } from '../assetPath.js';
-import { typeNames, typeColors, pad } from '../lib';
+import { pokemonById as byId } from '../pokedex.js';
+import PokemonOptions from '../components/PokemonOptions.jsx';
+import PokemonSprite from '../components/PokemonSprite.jsx';
+import { typeNames, typeColors } from '../lib';
 import { TYPES, attackMultiplier } from '../typeChart';
 import TypeBadge from '../TypeBadge.jsx';
 import { STAT_KEYS, STAT_LABELS, effectivePower, recommendBuild, statsAt } from '../teamBuilder.js';
-import { learnableMoves } from '../learnsets.js';
+import { learnableMoves, referenceGame } from '../learnsets.js';
 import { moveCatalogue } from '../moveCatalogue.js';
 import {
   attackProfile,
@@ -16,10 +17,6 @@ import {
   speedComparison,
 } from '../battleTools.js';
 
-// Ferramentas usam regras de Kanto/Coop, não dados nacionais não verificados.
-const pokemon = catalogue.filter((p) => !p.referenceOnly);
-
-const byId = Object.fromEntries(pokemon.map((p) => [p.id, p]));
 const total = (p) => STAT_KEYS.reduce((sum, key) => sum + p.stats[key], 0);
 const multiplierText = (m) => `×${String(m).replace('.', ',')}`;
 
@@ -28,11 +25,7 @@ function PokemonSelect({ value, onChange, label }) {
     <label className="tool-select">
       <span>{label}</span>
       <select value={value} onChange={(e) => onChange(Number(e.target.value))} aria-label={label}>
-        {pokemon.map((p) => (
-          <option key={p.id} value={p.id}>
-            #{pad(p.id)} {p.name}
-          </option>
-        ))}
+        <PokemonOptions />
       </select>
     </label>
   );
@@ -106,9 +99,7 @@ function TypeCalculator() {
           <span>{label.text}</span>
         </div>
         <div className="type-result-side">
-          {mode === 'pokemon' && (
-            <img src={`${BASE}sprites/${defenderId}.png`} alt={byId[defenderId].name} />
-          )}
+          {mode === 'pokemon' && <PokemonSprite id={defenderId} alt={byId[defenderId].name} />}
           <span className="type-row">
             {defenderTypes.map((t) => (
               <TypeBadge key={t} type={t} />
@@ -140,7 +131,7 @@ function TypeCalculator() {
         </div>
       </div>
       <details className="full-type-chart">
-        <summary>Ver tabela completa de tipos (Geração III)</summary>
+        <summary>Ver tabela completa de tipos (FR/LG + Fada)</summary>
         <div className="matrix-wrap">
           <table className="type-matrix chart">
             <caption className="sr-only">Linhas: tipo do golpe. Colunas: tipo do defensor.</caption>
@@ -189,7 +180,7 @@ function TypeCalculator() {
 function DamageBlock({ attacker, defender, level, title }) {
   const attackerBuild = recommendBuild(attacker);
   const defenderBuild = recommendBuild(defender);
-  // Ordena pelo dano real estimado (categoria da Geração III e atributos da build),
+  // Ordena pelo dano real estimado (categoria do golpe e atributos da build),
   // ponderado por precisão e desvantagens (recarga, carga, Focus Punch...).
   const expected = (m) =>
     (estimateDamage({ attacker, defender, move: m, level, attackerBuild, defenderBuild })?.max ||
@@ -205,7 +196,7 @@ function DamageBlock({ attacker, defender, level, title }) {
     return (
       <div className="damage-block">
         <h4>{title}</h4>
-        <p className="muted">Golpes de {attacker.name} não documentados (mod Coop).</p>
+        <p className="muted">Nenhum golpe de {attacker.name} tem poder fixo para estimar o dano.</p>
       </div>
     );
   const result = estimateDamage({
@@ -221,7 +212,9 @@ function DamageBlock({ attacker, defender, level, title }) {
     <div className="damage-block">
       <h4>{title}</h4>
       <label className="tool-select">
-        <span>Golpe de {attacker.name}</span>
+        <span>
+          Golpe de {attacker.name} · {referenceGame(attacker.id) || 'FR/LG'}
+        </span>
         <select
           value={move.key}
           onChange={(e) => setMoveKey(e.target.value)}
@@ -301,7 +294,7 @@ function Comparator() {
           [b, buildB],
         ].map(([p, build], i) => (
           <article key={i} style={{ '--poke-color': typeColors[p.types[0]] }}>
-            <img src={`${BASE}sprites/${p.id}.png`} alt={p.name} />
+            <PokemonSprite id={p.id} alt={p.name} />
             <div>
               <strong>{p.name}</strong>
               <span className="type-row">
@@ -383,14 +376,14 @@ function Comparator() {
       </div>
       <div className="damage-grid">
         <DamageBlock
-          key={`${aId}-${bId}`}
+          key={`a-${aId}-${bId}`}
           attacker={a}
           defender={b}
           level={level}
           title={`${a.name} ataca ${b.name}`}
         />
         <DamageBlock
-          key={`${bId}-${aId}`}
+          key={`b-${bId}-${aId}`}
           attacker={b}
           defender={a}
           level={level}
@@ -440,8 +433,9 @@ export default function BattleToolsPage() {
       {tab === 'types' ? <TypeCalculator /> : <Comparator />}
       <p className="source-note">
         <Info size={14} />
-        Tabela de tipos da Geração III (FireRed/LeafGreen), com Aço e Sombrio. Habilidades como
-        Levitate não são consideradas.
+        Tipos e atributos da Pokédex nacional. A tabela mantém as resistências de Aço a Fantasma e
+        Sombrio de FR/LG e inclui as relações do tipo Fada. Habilidades como Levitate não são
+        consideradas. Dados de referência não confirmam disponibilidade em Battle Advanced.
       </p>
     </section>
   );

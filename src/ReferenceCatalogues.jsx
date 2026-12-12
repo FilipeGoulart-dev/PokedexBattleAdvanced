@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Search,
   X,
@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import TypeBadge from './TypeBadge.jsx';
 import { BASE } from './assetPath.js';
-import { typeNames, typeColors } from './lib.js';
+import { typeNames, typeColors, matchesPokemon, normalizeSearch } from './lib.js';
 import { movesGuide, itemsGuide } from './data/pba-guides.js';
 import {
   filterMoves,
@@ -27,43 +27,60 @@ import {
 } from './guideCatalogue.js';
 import { generationOneSources } from './generationOne.js';
 import { formatSourceDate } from './locations.js';
-import { learnersOf } from './learnsets.js';
-import pokemonData from './data/pokemon.json';
+import { learnersOf, levelLabel, referenceGame } from './learnsets.js';
+import { pokemonById } from './pokedex.js';
+import PokemonSprite from './components/PokemonSprite.jsx';
 import './catalogues.css';
 
 const categories = { Físico: Crosshair, Especial: Sparkles, Status: Shield };
-const pokemonNames = Object.fromEntries(pokemonData.map((p) => [p.id, p.name]));
 function MoveLearners({ move, onPokemon }) {
   const [open, setOpen] = useState(false);
-  const learners = open ? learnersOf(move.name) : null;
+  const [query, setQuery] = useState('');
+  const learners = useMemo(() => (open ? learnersOf(move.name) : []), [open, move.name]);
+  const search = normalizeSearch(query);
+  const filtered = learners.filter(({ id }) => matchesPokemon(pokemonById[id], search));
   return (
     <details className="move-learners" onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>Quem aprende · FR/LG</summary>
-      {learners &&
+      <summary>Quem aprende · Pokédex nacional</summary>
+      {open &&
         (learners.length ? (
-          <ul>
-            {learners.map((l) => (
-              <li key={l.id}>
-                <button
-                  onClick={() => onPokemon?.(l.id)}
-                  title={`${pokemonNames[l.id]} · ${[l.level != null ? `Nv. ${l.level}` : null, l.machine].filter(Boolean).join(' · ')}`}
-                >
-                  <img src={`${BASE}sprites/${l.id}.png`} alt="" loading="lazy" />
-                  <span>{pokemonNames[l.id]}</span>
-                  <small>
-                    {[l.level != null ? `Nv. ${l.level}` : null, l.machine]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </small>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <>
+            <p>Por nível ou máquina no jogo indicado. A numeração das máquinas varia por jogo.</p>
+            <label className="search-box">
+              <Search size={14} />
+              <input
+                type="search"
+                aria-label={`Buscar Pokémon que aprende ${move.name}`}
+                placeholder="Nome ou número..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </label>
+            {!filtered.length && <p>Nenhum Pokémon encontrado.</p>}
+            <ul>
+              {filtered.map(({ id, level, machine }) => {
+                const { name } = pokemonById[id];
+                const source = [
+                  level != null && levelLabel(level),
+                  machine,
+                  referenceGame(id) || 'FR/LG',
+                ]
+                  .filter(Boolean)
+                  .join(' · ');
+                return (
+                  <li key={id}>
+                    <button onClick={() => onPokemon?.(id)} title={`${name} · ${source}`}>
+                      <PokemonSprite id={id} loading="lazy" />
+                      <span>{name}</span>
+                      <small>{source}</small>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
         ) : (
-          <p>
-            Nenhum Pokémon de Kanto aprende por nível ou MT/MO em FR/LG (pode vir de tutor ou
-            evento).
-          </p>
+          <p>Sem registro de aprendizado por nível ou máquina nos jogos de referência.</p>
         ))}
     </details>
   );

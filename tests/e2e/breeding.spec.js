@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
+import { mockSprites, isSpriteRequest } from './sprites.js';
 
 test.beforeEach(async ({ page }) => {
+  await mockSprites(page);
   await page.addInitScript(() => localStorage.setItem('pokeatlas-onboarded', 'true'));
 });
 
@@ -49,11 +51,12 @@ async function expectReadable(page, selectors) {
   }
 }
 
-test('menu lateral exibe PokeCriação offline usando apenas sprites estáticos e os 151 Pokémon de Kanto', async ({
+test('menu lateral exibe a PokeCriação com os dados locais da Pokédex nacional e sprites estáticos', async ({
   page,
 }) => {
   const externalUrls = [];
   page.on('request', (req) => {
+    if (isSpriteRequest(req)) return;
     const url = new URL(req.url());
     if (!['localhost', '127.0.0.1'].includes(url.hostname) && url.protocol.startsWith('http')) {
       externalUrls.push(req.url());
@@ -71,20 +74,24 @@ test('menu lateral exibe PokeCriação offline usando apenas sprites estáticos 
   await expect(page.locator('.breadcrumb strong')).toHaveText('PokeCriação');
   await expect(page.getByRole('heading', { name: 'Simulador de PokeCriação.' })).toBeVisible();
 
-  // Abre o seletor do Parceiro A e valida escopo estrito de 151 Pokémon com nomes em inglês
+  // O seletor segue a ordem da Pokédex e não duplica a linha Coop.
   await page.getByRole('button', { name: 'Selecionar Parceiro A' }).click();
   const options = page.locator('[data-testid="parent-card-A"] .parent-picker-option');
-  await expect(options).toHaveCount(151);
+  await expect(options).toHaveCount(1025);
   await expect(options.first()).toContainText('#001 Bulbasaur');
-  await expect(options.last()).toContainText('#151 Mew');
+  await expect(options.last()).toContainText('#1025 Pecharunt');
 
   const searchInput = page.getByLabel('Buscar Pokémon para Parceiro A');
   await searchInput.fill('Pichu');
-  await expect(options).toHaveCount(0);
+  await expect(options).toHaveCount(1);
+  await expect(options.first()).toContainText('#0172 Pichu');
+  await searchInput.fill('#0443');
+  await expect(options).toHaveCount(1);
+  await expect(options.first()).toContainText('Gible');
   await searchInput.fill('');
   await page.getByRole('button', { name: 'Selecionar Parceiro A' }).click();
 
-  // Garante zero GIFs animados e que todas as imagens visíveis são PNGs estáticos carregados
+  // As imagens locais e as do catálogo nacional devem ser estáticas
   const imgReport = await page.evaluate(() => {
     const imgs = Array.from(document.querySelectorAll('.breeding-page img'));
     return imgs.map((img) => ({
@@ -96,7 +103,8 @@ test('menu lateral exibe PokeCriação offline usando apenas sprites estáticos 
   expect(imgReport.length).toBeGreaterThan(5);
   for (const img of imgReport) {
     expect(img.src).not.toContain('.gif');
-    expect(img.src).toMatch(/\.png$/);
+    expect(img.src).not.toContain('/anim/');
+    expect(img.src).toMatch(/\.(png|webp)$/);
     if (img.complete) {
       expect(img.naturalWidth).toBeGreaterThan(0);
     }

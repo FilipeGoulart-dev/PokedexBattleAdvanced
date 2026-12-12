@@ -1,12 +1,8 @@
 import markdown from './pba_localizacoes_pokemon.md?raw';
-import catalogue from './pokemon.json';
+import { pokemon } from '../pokedex.js';
 import { parseLocationsMarkdown } from '../parseLocationsMarkdown.js';
 import { withCoopLocations } from '../coopLocations.js';
 
-// Preserve the Wiki dataset and add the separately attributed Coop records.
-export default withCoopLocations(
-  parseLocationsMarkdown(
-    markdown,
-    catalogue.filter((p) => p.id <= 151),
-  ),
-);
+// Só as seções presentes no Markdown fornecem registros da Wiki. Os dados
+// do mod Coop mantêm sua própria identificação e suas estimativas.
+export default withCoopLocations(parseLocationsMarkdown(markdown, pokemon));

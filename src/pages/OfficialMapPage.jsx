@@ -3,7 +3,10 @@ import { MapPin, ExternalLink } from 'lucide-react';
 import KantoDrawing from '../KantoDrawing.jsx';
 import { mapNodes } from '../data/kanto-map.js';
 import { regionalCityPlaques } from '../data/regional-city-plaques.js';
-import { pokemonSprite, useSpriteFallback } from '../pokemonSprites.js';
+import { dexCount, pokemonById } from '../pokedex.js';
+import PokemonOptions from '../components/PokemonOptions.jsx';
+import PokemonSprite from '../components/PokemonSprite.jsx';
+import { normalizeSearch } from '../lib.js';
 import { versions, regions, getPlaces, getEncounters, nodeForSlug } from '../officialEncounters.js';
 
 const defaultVersions = { 1: 10, 2: 15, 3: 9, 4: 14, 5: 17, 6: 23, 7: 27, 8: 33, 10: 40 };
@@ -44,16 +47,21 @@ export default function OfficialMapPage({ onPokemon }) {
   const [regionId, setRegionId] = useState(1);
   const [version, setVersion] = useState(10);
   const [placeId, setPlaceId] = useState(null);
+  const [pokemonId, setPokemonId] = useState(null);
   const [emptyCity, setEmptyCity] = useState(null);
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(30);
   const region = regions.find((r) => r.id === regionId);
-  const places = useMemo(() => getPlaces(regionId, version), [regionId, version]);
-  const filtered = places.filter((p) => p.name.toLowerCase().includes(query.trim().toLowerCase()));
+  const places = useMemo(
+    () => getPlaces(regionId, version, pokemonId),
+    [regionId, version, pokemonId],
+  );
+  const search = normalizeSearch(query);
+  const filtered = places.filter((p) => normalizeSearch(p.name).includes(search));
   const place = emptyCity ? null : filtered.find((p) => p.id === placeId) || filtered[0];
   const encounters = useMemo(
-    () => (place ? getEncounters(place.id, version) : []),
-    [place, version],
+    () => (place ? getEncounters(place.id, version, pokemonId) : []),
+    [place, version, pokemonId],
   );
   const mapPlaces = places.map((p) => ({ ...p, node: nodeForSlug(p.slug) })).filter((p) => p.node);
   const markers =
@@ -116,6 +124,23 @@ export default function OfficialMapPage({ onPokemon }) {
                 {versionNames[v.name] || v.name}
               </option>
             ))}
+          </select>
+        </label>
+        <label>
+          Pokémon
+          <select
+            aria-label="Filtrar encontros por Pokémon"
+            value={pokemonId ?? ''}
+            onChange={(e) => {
+              setPokemonId(Number(e.target.value) || null);
+              setQuery('');
+              setPlaceId(null);
+              setEmptyCity(null);
+              setLimit(30);
+            }}
+          >
+            <option value="">Todos os Pokémon ({dexCount})</option>
+            <PokemonOptions />
           </select>
         </label>
         <label>
@@ -189,6 +214,11 @@ export default function OfficialMapPage({ onPokemon }) {
               ))}
             </select>
           </label>
+          {pokemonId && (
+            <button className="text-button" onClick={() => onPokemon?.(pokemonId)}>
+              Ver ficha de {pokemonById[pokemonId].name}
+            </button>
+          )}
           {regionId === 10 && (version === 40 || version === 41) && (
             <p className="fine-print">
               A PokeAPI ainda não fornece dados de encontros de Scarlet/Violet. A ausência de
@@ -201,7 +231,7 @@ export default function OfficialMapPage({ onPokemon }) {
                 <MapPin size={18} /> {emptyCity.name}
               </h2>
               <p>
-                Não há dados de encontros disponíveis nesta cidade para o jogo selecionado. Isso não
+                Não há dados de encontros disponíveis nesta cidade com os filtros atuais. Isso não
                 confirma a ausência de Pokémon; consulte também outros locais na lista.
               </p>
             </>
@@ -225,11 +255,7 @@ export default function OfficialMapPage({ onPokemon }) {
                     className="map-encounter"
                     onClick={() => onPokemon?.(e.pokemonId)}
                   >
-                    <img
-                      src={pokemonSprite(e.pokemonId, true)}
-                      onError={(event) => useSpriteFallback(event, e.pokemonId, true)}
-                      alt=""
-                    />
+                    <PokemonSprite id={e.pokemonId} loading="lazy" />
                     <span className="map-encounter-copy">
                       <strong>
                         {e.name}
@@ -256,8 +282,9 @@ export default function OfficialMapPage({ onPokemon }) {
             </>
           ) : (
             <p>
-              Nenhum dado de encontro disponível para esta combinação de região e jogo. Isso não
-              confirma a ausência de Pokémon.
+              Nenhum dado de encontro disponível
+              {pokemonId ? ` para ${pokemonById[pokemonId].name}` : ''} com os filtros atuais. Isso
+              não confirma a ausência de Pokémon.
             </p>
           )}
           <a

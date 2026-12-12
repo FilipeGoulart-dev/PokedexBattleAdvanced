@@ -1,14 +1,16 @@
+import { pokemon as nationalDex } from './pokedex.js';
+import { pokemonGeneration } from './lib.js';
+
 // Conquistas e estatísticas do treinador, calculadas a partir do progresso salvo.
 
 const has = (set, ids) => ids.every((id) => set.has(id));
 const hasAny = (set, ids) => ids.some((id) => set.has(id));
 
-/** Progresso de captura por tipo (apenas os 151 de Kanto). */
+/** Progresso de captura por tipo em todo o catálogo. */
 export function typeProgress(pokemon, caught) {
   const owned = new Set(caught);
   const rows = {};
   for (const p of pokemon) {
-    if (p.id > 151) continue;
     for (const type of p.types) {
       rows[type] ||= { type, total: 0, caught: 0 };
       rows[type].total++;
@@ -26,7 +28,7 @@ export function typeProgress(pokemon, caught) {
  */
 export function computeAchievements(state) {
   const {
-    pokemon = [],
+    pokemon = nationalDex,
     caught = [],
     favorites = [],
     progress = [],
@@ -37,14 +39,28 @@ export function computeAchievements(state) {
     nuzlockeEncounters = 0,
   } = state;
   const owned = new Set(caught);
-  const kantoCaught = caught.filter((id) => id >= 1 && id <= 151).length;
+  const totalCaught = pokemon.filter((p) => owned.has(p.id)).length;
+  const kanto = pokemon.filter((p) => pokemonGeneration(p.id) === 1);
   const types = typeProgress(pokemon, caught);
   const completeTypes = types.filter((t) => t.caught === t.total).length;
   const list = [
-    ['first-catch', 'Primeira captura', 'Registre seu primeiro Pokémon.', kantoCaught, 1],
-    ['collector', 'Colecionador', 'Capture 25 Pokémon de Kanto.', kantoCaught, 25],
-    ['researcher', 'Pesquisador', 'Capture 75 Pokémon de Kanto.', kantoCaught, 75],
-    ['dex-master', 'Pokédex completa', 'Capture os 151 Pokémon de Kanto.', kantoCaught, 151],
+    ['first-catch', 'Primeira captura', 'Registre seu primeiro Pokémon.', totalCaught, 1],
+    ['collector', 'Colecionador', 'Capture 25 Pokémon.', totalCaught, 25],
+    ['researcher', 'Pesquisador', 'Capture 75 Pokémon.', totalCaught, 75],
+    [
+      'dex-master',
+      'Pokédex nacional completa',
+      `Capture as ${pokemon.length.toLocaleString('pt-BR')} espécies da Pokédex nacional.`,
+      totalCaught,
+      pokemon.length,
+    ],
+    [
+      'kanto-master',
+      'Kanto completa',
+      'Capture todos os Pokémon de Kanto.',
+      kanto.filter((p) => owned.has(p.id)).length,
+      kanto.length,
+    ],
     [
       'starters',
       'Trio inicial',
@@ -117,7 +133,7 @@ export function computeAchievements(state) {
     description,
     value: Math.min(value, goal),
     goal,
-    unlocked: value >= goal,
+    unlocked: goal > 0 && value >= goal,
   }));
 }
 

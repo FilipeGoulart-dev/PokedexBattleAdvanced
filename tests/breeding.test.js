@@ -7,30 +7,38 @@ import {
   EGG_MOVE_NAMES_PT,
   POKE_BALLS,
   defaultParentConfig,
+  GENDER_INFO,
   evaluateBreeding,
   filterBreedingPokemon,
   findBreedingPaths,
   findCompatiblePartners,
-  kantoBreedingCatalogue,
+  breedingCatalogue,
 } from '../src/breeding.js';
 
 const pokemonData = JSON.parse(readFileSync(new URL('../src/data/pokemon.json', import.meta.url)));
 
-test('PokeCriação inclui exatamente os 151 Pokémon de Kanto mantendo nomes originais em inglês e sprites estáticos locais', () => {
-  assert.equal(kantoBreedingCatalogue.length, 151);
-  assert.equal(kantoBreedingCatalogue[0].id, 1);
-  assert.equal(kantoBreedingCatalogue[0].name, 'Bulbasaur');
-  assert.equal(kantoBreedingCatalogue[28].name, 'Nidoran♀');
-  assert.equal(kantoBreedingCatalogue[31].name, 'Nidoran♂');
-  assert.equal(kantoBreedingCatalogue[121].name, 'Mr. Mime');
-  assert.equal(kantoBreedingCatalogue[150].id, 151);
-  assert.equal(kantoBreedingCatalogue[150].name, 'Mew');
+test('PokeCriação tem todas as espécies da Pokédex, em ordem, com seus próprios metadados', () => {
+  assert.deepEqual(
+    breedingCatalogue.map((p) => p.id),
+    pokemonData.map((p) => p.id),
+  );
+  assert.equal(breedingCatalogue[0].id, 1);
+  assert.equal(breedingCatalogue[0].name, 'Bulbasaur');
+  assert.equal(breedingCatalogue[28].name, 'Nidoran♀');
+  assert.equal(breedingCatalogue[31].name, 'Nidoran♂');
+  assert.equal(breedingCatalogue[121].name, 'Mr. Mime');
+  assert.equal(breedingCatalogue[150].id, 151);
+  assert.equal(breedingCatalogue[150].name, 'Mew');
 
-  for (let i = 0; i < 151; i++) {
-    assert.equal(kantoBreedingCatalogue[i].name, pokemonData[i].name);
-    assert.ok(existsSync(`public/sprites/${i + 1}.png`));
-    assert.ok(kantoBreedingCatalogue[i].eggGroups.length >= 1);
-    for (const group of kantoBreedingCatalogue[i].eggGroups) {
+  for (const [i, p] of breedingCatalogue.entries()) {
+    assert.equal(p.name, pokemonData[i].name);
+    if (!pokemonData[i].referenceOnly) assert.ok(existsSync(`public/sprites/${p.id}.png`));
+    assert.ok(p.eggGroups.length >= 1);
+    assert.ok(p.eggCycles > 0);
+    assert.ok(GENDER_INFO[p.gender]);
+    assert.ok(p.abilitiesPt.length > 0);
+    assert.ok(breedingCatalogue.some((entry) => entry.id === p.baseSpeciesId));
+    for (const group of p.eggGroups) {
       assert.ok(EGG_GROUP_NAMES[group]);
     }
   }
@@ -40,8 +48,15 @@ test('PokeCriação inclui exatamente os 151 Pokémon de Kanto mantendo nomes or
   }
 });
 
-test('PokeCriação traduz 100% das habilidades e movimentos de ovo dos 151 Pokémon para português', () => {
-  for (const p of kantoBreedingCatalogue) {
+test('PokeCriação traduz 100% das habilidades e movimentos de ovo da Pokédex nacional para português', () => {
+  for (const p of breedingCatalogue) {
+    if (p.hiddenAbilityPt)
+      assert.notEqual(
+        p.hiddenAbilityPt,
+        pokemonData[p.id - 1].abilities
+          .find((a) => a.endsWith(' (Hidden Ability)'))
+          .replace(' (Hidden Ability)', ''),
+      );
     for (const ab of p.abilities) {
       assert.ok(ABILITY_NAMES_PT[ab], `Habilidade sem tradução: ${ab}`);
     }
@@ -53,13 +68,22 @@ test('PokeCriação traduz 100% das habilidades e movimentos de ovo dos 151 Pok�
 });
 
 test('PokeCriação filtra por nome em inglês, número da Pokédex e grupo de ovos em português', () => {
-  const dragons = filterBreedingPokemon(kantoBreedingCatalogue, { query: 'dragao' });
+  const dragons = filterBreedingPokemon(breedingCatalogue, { query: 'dragao' });
   assert.ok(dragons.some((p) => p.name === 'Dragonite'));
   assert.ok(dragons.some((p) => p.name === 'Charizard'));
 
-  const byNumber = filterBreedingPokemon(kantoBreedingCatalogue, { query: '#132' });
+  const byNumber = filterBreedingPokemon(breedingCatalogue, { query: '#132' });
   assert.equal(byNumber.length, 1);
   assert.equal(byNumber[0].name, 'Ditto');
+  assert.deepEqual(
+    filterBreedingPokemon(breedingCatalogue, { query: '025' }).map((p) => p.id),
+    [25],
+  );
+  assert.equal(filterBreedingPokemon(breedingCatalogue, { query: '#1025' })[0].name, 'Pecharunt');
+  assert.equal(
+    filterBreedingPokemon(breedingCatalogue, { query: 'gible', eggGroup: 'dragon' })[0].id,
+    443,
+  );
 });
 
 test('PokeCriação avalia cruzamento direto, escolha da fêmea e passos na 3ª Geração · Kanto vs Esmeralda', () => {
@@ -146,7 +170,7 @@ test('PokeCriação calcula probabilidades exatas de IVs (Laço do Destino), Bri
   assert.ok(gen8Eval.natureOdds.summary.includes('Alegre'));
 });
 
-test('PokeCriação encontra caminhos em cadeia de 1 ponte e 2 pontes entre os 151 Pokémon', () => {
+test('PokeCriação encontra caminhos em cadeia de 1 ponte e 2 pontes na Pokédex nacional', () => {
   const oneHop = findBreedingPaths(131, 130); // Lapras (Água 1/Monstro) + Gyarados (Água 2/Dragão)
   assert.equal(oneHop.direct, false);
   assert.equal(oneHop.hops, 1);
@@ -157,11 +181,47 @@ test('PokeCriação encontra caminhos em cadeia de 1 ponte e 2 pontes entre os 1
   assert.equal(twoHop.hops, 2);
   assert.equal(twoHop.paths[0].nodes.length, 4);
 
-  // Humanoide em Kanto (#1-#151) não possui espécie de grupo duplo, logo reporta ausência de ponte
-  const isolatedGroup = findBreedingPaths(73, 68);
-  assert.equal(isolatedGroup.direct, false);
-  assert.equal(isolatedGroup.hops, null);
+  // Agora há uma segunda ponte para o grupo Humanoide (ex.: Clobbopus).
+  const nationalPath = findBreedingPaths(73, 68);
+  assert.equal(nationalPath.direct, false);
+  assert.equal(nationalPath.hops, 2);
+  assert.ok(nationalPath.paths.some((path) => path.nodes.some((p) => p.id > 151)));
 
   const partnersOfDitto = findCompatiblePartners(132);
-  assert.equal(partnersOfDitto.length, 143);
+  assert.equal(partnersOfDitto.filter((p) => p.id <= 151).length, 143);
+  assert.deepEqual(
+    partnersOfDitto,
+    breedingCatalogue.filter((p) => p.id !== 132 && !p.eggGroups.includes('undiscovered')),
+  );
+});
+
+test('PokeCriação usa a raiz evolutiva nacional e respeita filhotes e espécies especiais', () => {
+  const withDitto = (id, gen = 'gen9') =>
+    evaluateBreeding({ parentAId: id, parentBId: 132, generationId: gen });
+  for (const [id, child] of [
+    [25, 172],
+    [107, 236],
+    [212, 123],
+    [445, 443],
+    [448, 447],
+    [490, 489],
+    [700, 133],
+    [908, 906],
+  ]) {
+    assert.equal(withDitto(id).primaryOffspring.id, child);
+  }
+  assert.deepEqual(
+    withDitto(314).offspring.map(({ pokemon }) => pokemon.id),
+    [314, 313],
+  );
+  assert.equal(withDitto(143, 'gen3-frlg').primaryOffspring.id, 143);
+  assert.equal(withDitto(143, 'gen9').primaryOffspring.id, 446);
+  assert.equal(withDitto(667).parentA.genderInfo.female, 87.5);
+  assert.equal(withDitto(445).parentA.hiddenAbilityPt, 'Pele Áspera');
+  assert.ok(!withDitto(445).parentA.abilities.includes('Rough Skin'));
+  for (const id of [172, 447, 1025]) {
+    assert.equal(withDitto(id).compatible, false);
+    assert.deepEqual(findCompatiblePartners(id), []);
+  }
+  assert.ok(findCompatiblePartners(6).some((p) => p.id === 445));
 });

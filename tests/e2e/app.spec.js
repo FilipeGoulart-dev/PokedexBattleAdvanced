@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
+import { mockSprites, isSpriteRequest } from './sprites.js';
 
 test.beforeEach(async ({ page }) => {
+  await mockSprites(page);
   await page.addInitScript(() => localStorage.setItem('pokeatlas-onboarded', 'true'));
 });
 
@@ -8,7 +10,7 @@ test('search, details, captures and favorites persist', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Pokédex de Kanto' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Pokédex nacional' })).toBeVisible();
   await expect(page.locator('.pokemon-card')).toHaveCount(12);
   await page.getByRole('textbox', { name: 'Buscar Pokémon' }).fill('025');
   await expect(page.locator('.pokemon-card')).toHaveCount(1);
@@ -48,7 +50,7 @@ test('151 local animations and static sprites resolve', async ({ page, request }
 });
 test('map modes, destinations and related guide', async ({ page, request }) => {
   expect((await request.get('/art/kanto-map.webp')).status()).toBe(200);
-  await page.goto('/#map');
+  await page.goto('/#map-pba');
   await expect(page.locator('.map-main .kanto-svg image')).toHaveAttribute(
     'href',
     '/art/kanto-map.webp',
@@ -80,17 +82,19 @@ test('gym leaders, league, rival and original sprites', async ({ page }) => {
   await page.getByRole('button', { name: 'Preferências' }).click();
   await page.getByRole('checkbox', { name: 'Usar sprites estáticos' }).check();
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Pokédex 154' }).click();
+  await page.route('https://assets.pokestats.gg/**', (route) => route.abort());
+  await page.getByRole('button', { name: 'Pokédex 1025' }).click();
   await expect(page.locator('.pokemon-card img').first()).toHaveAttribute('src', '/sprites/1.png');
 });
 test('mobile menu, no horizontal overflow and theme', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Abrir menu' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Uma região inteira.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Nove gerações.' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.getByRole('button', { name: 'Abrir menu' }).click();
-  await page.locator('.sidebar').getByRole('button', { name: 'Mapa de Kanto' }).click();
+  await page.locator('.sidebar').getByRole('button', { name: 'Mapa de encontros' }).click();
+  await page.getByRole('tab', { name: 'Battle Advanced e Coop' }).click();
   await expect(page.locator('.map-main')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.getByRole('button', { name: 'Ativar tema escuro' }).click();
@@ -213,11 +217,12 @@ test('location cards contain only location, level, percentage and time', async (
   }
 });
 
-test('Markdown supplies previously missing locations without any external requests', async ({
+test('Markdown supplies previously missing locations without any external data requests', async ({
   page,
 }) => {
   const external = [];
   page.on('request', (request) => {
+    if (isSpriteRequest(request)) return;
     if (!new URL(request.url()).hostname.match(/^(localhost|127\.0\.0\.1)$/))
       external.push(request.url());
   });
@@ -243,7 +248,7 @@ test('Markdown supplies previously missing locations without any external reques
 test('map searches Markdown encounters, filters time and opens capture details', async ({
   page,
 }) => {
-  await page.goto('/#map');
+  await page.goto('/#map-pba');
   await expect(page.locator('.region-totals')).toContainText('132');
   await page.getByRole('textbox', { name: 'Buscar no mapa' }).fill('Bulbasaur');
   await expect(page.locator('.destination-grid .destination-item')).toHaveCount(1);
@@ -266,7 +271,7 @@ test('map searches Markdown encounters, filters time and opens capture details',
 test('map retains source subareas and unpositioned locations with keyboard markers', async ({
   page,
 }) => {
-  await page.goto('/#map');
+  await page.goto('/#map-pba');
   await page.getByRole('textbox', { name: 'Buscar no mapa' }).fill('route_24_water');
   await expect(page.locator('.destination-panel h2')).toHaveText('Rota 24');
   await expect(page.locator('.destination-grid .destination-item')).toHaveCount(1);
@@ -288,7 +293,7 @@ test('map retains source subareas and unpositioned locations with keyboard marke
 
 test('map pans, resets and stays within a narrow mobile viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/#map');
+  await page.goto('/#map-pba');
   await page.getByRole('button', { name: 'Aproximar mapa' }).click();
   const canvas = await page.locator('.map-canvas').boundingBox();
   await page.mouse.move(canvas.x + 10, canvas.y + 10);
@@ -326,7 +331,7 @@ test('trainer name and original-game avatar preview, save and persist across pag
     'src',
     '/trainers/leaf.png',
   );
-  await page.getByRole('button', { name: 'Mapa de Kanto', exact: true }).click();
+  await page.getByRole('button', { name: 'Mapa de encontros', exact: true }).click();
   await page.reload();
   await expect(page.locator('.profile-text')).toContainText('João de Kanto');
   await page
@@ -422,13 +427,13 @@ test('Coop family supports capture, navigation, evolution and estimated encounte
   await expect(dialog).toContainText('Gabite');
   await page.keyboard.press('Escape');
   await page.reload();
-  await expect(page.locator('.collection-label')).toContainText('1 / 154');
+  await expect(page.locator('.collection-label')).toContainText('1 / 1025');
 });
 
 test('Coop Gible is discoverable on the map without attributing its estimated encounter to the Wiki', async ({
   page,
 }) => {
-  await page.goto('/#map');
+  await page.goto('/#map-pba');
   await page.getByRole('textbox', { name: 'Buscar no mapa' }).fill('Gible');
   await expect(page.locator('.destination-panel h2')).toHaveText('Rock Tunnel');
   const encounter = page.getByRole('button', {

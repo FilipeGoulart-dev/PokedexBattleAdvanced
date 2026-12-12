@@ -1,7 +1,7 @@
-import { pokemonSprite, useSpriteFallback } from '../pokemonSprites.js';
+import PokemonSprite from './PokemonSprite.jsx';
 import React, { Suspense, lazy, useState } from 'react';
 import PokemonVariant from './PokemonVariant.jsx';
-import pokemon from '../data/pokemon.json';
+import { pokemon, pokemonById } from '../pokedex.js';
 import { typeColors, pad, descriptions } from '../lib';
 import { defenseMatchups } from '../typeChart';
 import PokemonLocations from '../PokemonLocations';
@@ -24,6 +24,32 @@ import {
   Info,
 } from 'lucide-react';
 
+// A mesma condição é exibida ao navegar nos dois sentidos da linha evolutiva.
+const evolutionConditions = {
+  'level up in a Magnetic Field area': 'Subir de nível em uma área magnética',
+  'level up near a Mossy Rock': 'Subir de nível perto de Mossy Rock',
+  'level up near an Icy Rock': 'Subir de nível perto de Icy Rock',
+  'High Affection and knowing Fairy move': 'Afeição alta e um golpe do tipo Fada',
+  'hold Oval Stone, Daytime': 'Subir de nível de dia com Oval Stone',
+};
+
+function evolutionLabel(method = '') {
+  return (
+    evolutionConditions[method] ||
+    method
+      .replace(/^Level /, 'Nível ')
+      .replace('Attack', 'Ataque')
+      .replace('Defense', 'Defesa')
+      .replace(/^high Friendship/, 'Amizade alta')
+      .replace(', Daytime', ' de dia')
+      .replace(', Nighttime', ' à noite')
+      .replace(/^after (.+) learned$/, 'Após aprender $1')
+      .replace(/^use /, 'Usar ')
+      .replace(/^trade holding /, 'Troca com ')
+      .replace(/^Trade$/, 'Troca')
+  );
+}
+
 export default function PokemonDetail({
   p,
   onClose,
@@ -41,9 +67,9 @@ export default function PokemonDetail({
 }) {
   const [tab, setTab] = useState(initialTab);
   const position = pokemon.findIndex((entry) => entry.id === p.id);
-  const prev = p.evolution.prev && pokemon.find((x) => x.id === Number(p.evolution.prev[0]));
+  const prev = p.evolution.prev && pokemonById[p.evolution.prev[0]];
   const next = (p.evolution.next || [])
-    .map(([id, method]) => ({ p: pokemon.find((x) => x.id === Number(id)), method }))
+    .map(([id, method]) => ({ p: pokemonById[id], method }))
     .filter((x) => x.p);
   return (
     <Modal onClose={onClose} className="pokemon-modal" label={`Detalhes de ${p.name}`}>
@@ -135,7 +161,7 @@ export default function PokemonDetail({
             </p>
             <div className="detail-section-label">
               {p.special || p.referenceOnly
-                ? 'HABILIDADES DE REFERÊNCIA (INCLUI OCULTA)'
+                ? 'HABILIDADES DE REFERÊNCIA'
                 : 'HABILIDADES DA GERAÇÃO III'}
             </div>
             <div className="abilities">
@@ -170,25 +196,23 @@ export default function PokemonDetail({
             <div className="stat-total">
               Total <strong>{Object.values(p.stats).reduce((a, b) => a + b, 0)}</strong>
             </div>
-            {!p.referenceOnly && (
-              <div className="matchup-section">
-                <h3>Fraquezas de tipo</h3>
-                <div className="matchup-list">
-                  {defenseMatchups(p.types)
-                    .filter((x) => x.multiplier > 1)
-                    .map((x) => (
-                      <span key={x.type}>
-                        <TypeBadge type={x.type} />
-                        <strong>×{x.multiplier}</strong>
-                      </span>
-                    ))}
-                </div>
-                <p className="fine-print">
-                  Apenas os tipos são considerados. Habilidades como Levitate podem alterar as
-                  imunidades.
-                </p>
+            <div className="matchup-section">
+              <h3>Fraquezas de tipo</h3>
+              <div className="matchup-list">
+                {defenseMatchups(p.types)
+                  .filter((x) => x.multiplier > 1)
+                  .map((x) => (
+                    <span key={x.type}>
+                      <TypeBadge type={x.type} />
+                      <strong>×{x.multiplier}</strong>
+                    </span>
+                  ))}
               </div>
-            )}
+              <p className="fine-print">
+                Tabela de FR/LG com o tipo Fada. Habilidades como Levitate podem alterar as
+                imunidades.
+              </p>
+            </div>
           </>
         )}
         {tab === 'locations' && <PokemonLocations p={p} />}
@@ -209,23 +233,15 @@ export default function PokemonDetail({
               {prev && (
                 <>
                   <button onClick={() => onSelect(prev.id)}>
-                    <img
-                      src={pokemonSprite(prev.id, true)}
-                      onError={(event) => useSpriteFallback(event, prev.id, true)}
-                      alt={prev.name}
-                    />
+                    <PokemonSprite id={prev.id} alt={prev.name} />
                     <strong>{prev.name}</strong>
-                    <small>{p.evolution.prev[1]?.replace('Level', 'Nível')}</small>
+                    <small>{evolutionLabel(p.evolution.prev[1])}</small>
                   </button>
                   <ArrowRight size={19} />
                 </>
               )}
               <button className="current" onClick={() => {}}>
-                <img
-                  src={pokemonSprite(p.id, true)}
-                  onError={(event) => useSpriteFallback(event, p.id, true)}
-                  alt={p.name}
-                />
+                <PokemonSprite id={p.id} alt={p.name} />
                 <strong>{p.name}</strong>
                 <small>Você está aqui</small>
               </button>
@@ -233,18 +249,9 @@ export default function PokemonDetail({
                 <React.Fragment key={np.id}>
                   <ArrowRight size={19} />
                   <button onClick={() => onSelect(np.id)}>
-                    <img
-                      src={pokemonSprite(np.id, true)}
-                      onError={(event) => useSpriteFallback(event, np.id, true)}
-                      alt={np.name}
-                    />
+                    <PokemonSprite id={np.id} alt={np.name} />
                     <strong>{np.name}</strong>
-                    <small>
-                      {method
-                        .replace('Level', 'Nível')
-                        .replace('use ', 'Usar ')
-                        .replace('trade', 'Troca')}
-                    </small>
+                    <small>{evolutionLabel(method)}</small>
                   </button>
                 </React.Fragment>
               ))}
@@ -264,7 +271,7 @@ export default function PokemonDetail({
               ? 'Dados de referência: PokeAPI. A disponibilidade e as regras no Pokémon Battle Advanced não foram confirmadas. Sprites: Scarlet/Violet e Mega de Legends: Z-A no PokeStats, com reservas quando necessário.'
               : p.special
                 ? 'Pokémon adicionado com o mod Pokémon Battle Advanced Coop. Atributos, habilidades e evoluções usam dados oficiais de referência; a implementação do mod pode variar. Sprites: Scarlet/Violet e Mega de Legends: Z-A no PokeStats, com reservas quando necessário.'
-                : 'Localizações: PBA Wiki, a partir do Markdown fornecido. Atributos e evoluções: referência de FireRed/LeafGreen. Sprites: Scarlet/Violet e Mega de Legends: Z-A no PokeStats, com reservas quando necessário.'}
+                : 'Localizações: PBA Wiki, a partir do Markdown fornecido. Atributos de FireRed/LeafGreen; a linha evolutiva inclui as gerações posteriores. Sprites: Scarlet/Violet e Mega de Legends: Z-A no PokeStats, com reservas quando necessário.'}
           </p>
         )}
       </div>
