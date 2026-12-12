@@ -1,10 +1,14 @@
 import { useState } from 'react';
-import { MapPin, Info, ExternalLink, Sun, Moon, Clock } from 'lucide-react';
-import wiki from './data/pba-locations.js';
-import { filterWikiEncounters, formatChance, formatSourceDate, periodLabels } from './locations';
+import { MapPin, Info, Sun, Moon, Clock } from 'lucide-react';
+import locations from './data/pba-locations.js';
+import { filterWikiEncounters, formatSourceDate, periodLabels } from './locations';
+
+function formatWeight(value) {
+  return new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(value);
+}
 
 function EncounterRow({ encounter }) {
-  const { location, min, max, chance, period } = encounter;
+  const { location, min, max, weight, period } = encounter;
   const PeriodIcon = period === 'dia' ? Sun : period === 'noite' ? Moon : Clock;
   return (
     <article className="wiki-encounter">
@@ -17,9 +21,8 @@ function EncounterRow({ encounter }) {
       <span className="wiki-level">
         {min == null ? 'Nível não informado' : `Nv. ${min}${min !== max ? `–${max}` : ''}`}
       </span>
-      <span className="wiki-chance" aria-label={`Chance: ${formatChance(chance)}`}>
-        {formatChance(chance)}
-        {encounter.estimated ? ' (estimada)' : ''}
+      <span className="wiki-chance" aria-label={`Peso do slot: ${weight}`}>
+        Peso {formatWeight(weight)}
       </span>
       <span
         className={`wiki-period period-${period}`}
@@ -34,7 +37,7 @@ function EncounterRow({ encounter }) {
 
 export default function PokemonLocations({ p }) {
   const [period, setPeriod] = useState('all');
-  const entry = wiki.species[p.id];
+  const entry = locations.species[p.id];
   const encounters = entry?.encounters || [];
   const filtered = filterWikiEncounters(encounters, period);
   return (
@@ -56,21 +59,14 @@ export default function PokemonLocations({ p }) {
       {!entry ? (
         <div className="wiki-pending location-empty">
           <MapPin size={20} />
-          <p>Não há dados de encontro de {p.name} nas fontes de Battle Advanced e Coop.</p>
+          <p>Não há dados de encontro de {p.name} nas tabelas do projeto.</p>
           <small>A presença na Pokédex nacional não confirma a disponibilidade no jogo.</small>
-          <a href={wiki.source.url} target="_blank" rel="noreferrer">
-            Consultar na PBA Wiki <ExternalLink size={12} />
-          </a>
         </div>
       ) : encounters.length === 0 ? (
         <div className="wiki-no-records location-empty">
           <Info size={20} />
-          <p>Sem registro de encontro selvagem.</p>
-          <small>
-            {p.special
-              ? 'Obtenção por evolução; encontros selvagens não informados.'
-              : 'Outras formas de obtenção não verificadas.'}
-          </small>
+          <p>Sem registro de encontro selvagem nas tabelas do projeto.</p>
+          <small>Isso não exclui obtenção por evolução, presente ou evento.</small>
         </div>
       ) : (
         <>
@@ -79,7 +75,7 @@ export default function PokemonLocations({ p }) {
               <div className="wiki-table-heading" aria-hidden="true">
                 <span>Local</span>
                 <span>Nível</span>
-                <span>Chance</span>
+                <span>Peso</span>
                 <span>Horário</span>
               </div>
               <div className="wiki-encounter-list">
@@ -96,26 +92,15 @@ export default function PokemonLocations({ p }) {
           )}
         </>
       )}
-      {entry?.status === 'coop' && (
-        <p className="fine-print">
-          Pokémon adicionado com o mod Pokémon Battle Advanced Coop.{' '}
-          {p.id === 443 &&
-            'Chance estimada a partir de Machop no mesmo andar (16,67% na PBA Wiki); não é uma taxa confirmada do mod. Nível e horário não informados.'}
-        </p>
-      )}
-      {entry && entry.status !== 'coop' && (
-        <footer className="wiki-location-footer">
-          <a
-            className="wiki-original-link"
-            href={entry.sourceUrl}
-            target="_blank"
-            rel="noreferrer"
-            title={`Dados do Markdown · extração em ${formatSourceDate(wiki.source.extractedAt)}`}
-          >
-            PBA Wiki <ExternalLink size={11} />
-          </a>
-        </footer>
-      )}
+      <p className="fine-print">
+        O peso é o valor do slot na tabela de encontros, não uma porcentagem de chance. Os locais,
+        níveis, horários e condições vêm dos dados do projeto Godot.
+      </p>
+      <footer className="wiki-location-footer">
+        <span className="wiki-original-link" title={locations.source.name}>
+          Dados do jogo · {formatSourceDate(locations.source.extractedAt)}
+        </span>
+      </footer>
     </section>
   );
 }
