@@ -55,7 +55,6 @@ import './features.css';
 
 // Páginas pesadas carregam sob demanda (code splitting) para abrir a Pokédex mais rápido.
 const WorldMap = lazy(() => import('./WorldMap.jsx'));
-const OfficialMapPage = lazy(() => import('./pages/OfficialMapPage.jsx'));
 const ShinyHuntsPage = lazy(() => import('./pages/ShinyHuntsPage.jsx'));
 const FeebasPage = lazy(() => import('./pages/FeebasPage.jsx'));
 const BreedingSimulatorPage = lazy(() =>
@@ -86,7 +85,6 @@ const TrainerPage = lazy(() => import('./pages/TrainerPage.jsx'));
 const PAGES = [
   'pokedex',
   'map',
-  'map-pba',
   'guide',
   'leaders',
   'team',
@@ -113,6 +111,7 @@ function PageLoading() {
 function App() {
   const initialPage = () => {
     const p = window.location.hash.slice(1);
+    if (p === 'map-pba') return 'map';
     return PAGES.includes(p) ? p : 'pokedex';
   };
   const [page, setPage] = useState(initialPage),
@@ -262,7 +261,7 @@ function App() {
       ],
     ],
   ];
-  const navPage = page === 'map-pba' ? 'map' : page;
+  const navPage = page;
   const title = {
     pokedex: 'Pokédex',
     map: 'Mapa de encontros',
@@ -498,26 +497,7 @@ function App() {
             {page === 'breeding' && <BreedingSimulatorPage onPokemon={setSelected} />}
             {navPage === 'map' && (
               <>
-                <div className="team-tabs" role="tablist" aria-label="Fonte dos encontros">
-                  {[
-                    ['map', 'Jogos oficiais'],
-                    ['map-pba', 'Kanto e Coop'],
-                  ].map(([id, label]) => (
-                    <button
-                      key={id}
-                      role="tab"
-                      aria-selected={page === id}
-                      className={page === id ? 'active' : ''}
-                      onClick={() => navigate(id)}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-                {page === 'map' ? (
-                  <OfficialMapPage onPokemon={setSelected} />
-                ) : (
-                  <WorldMap
+                <WorldMap
                     caught={caught}
                     onPokemon={openLocations}
                     onGuide={(id) => {
