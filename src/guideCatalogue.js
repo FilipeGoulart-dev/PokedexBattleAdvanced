@@ -43,6 +43,7 @@ export function filterItems(items, { query = '', category = 'all', sort = 'name'
           item.obtain,
           item.move?.name,
           item.move?.portugueseName,
+          item.effectText,
         ]),
     )
     .sort((a, b) =>

@@ -1,12 +1,13 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { pokemonById } from '../pokedex.js';
 import PokemonSprite from '../components/PokemonSprite.jsx';
 import { BASE } from '../assetPath.js';
 import { pbaLeaders as leaders } from '../data/pba-leaders.js';
 import { elite } from '../data/guide';
-import { typeColors } from '../lib';
+import { typeColors, normalizeSearch } from '../lib';
+import gameCatalogues from '../data/pba-game-catalogues.json' with { type: 'json' };
 import TypeBadge from '../TypeBadge.jsx';
-import { ArrowRight, Shield, Sparkles, Info, Trophy } from 'lucide-react';
+import { ArrowRight, Shield, Sparkles, Info, Trophy, Search } from 'lucide-react';
 
 function TrainerCard({ trainer, onPokemon }) {
   return (
@@ -56,6 +57,54 @@ function TrainerCard({ trainer, onPokemon }) {
   );
 }
 
+
+const enemyLocations = (id) => {
+  if (id.startsWith('rocket_') || id.startsWith('rocket_proton')) return 'Monte Lua';
+  if (id.startsWith('rh_')) return 'Esconderijo Rocket · Celadon';
+  if (id.startsWith('cgc_grunt')) return 'Game Corner · Celadon';
+  if (id.startsWith('rocket_pocket_')) return 'Cerulean · evento Rocket';
+  if (id.startsWith('rocket_grunt_tower_')) return 'Torre Pokémon · Lavender';
+  if (id.startsWith('rocket_ship_')) return 'S.S. Anne · Vermilion';
+  if (id.startsWith('silph_')) return 'Silph Co. · Saffron';
+  if (id.startsWith('rb_')) return 'Celadon · área Rocket';
+  if (id.startsWith('pue_dive_')) return 'Profundezas de Cerulean';
+  if (id === 'pue_galactic_pewter') return 'Pewter · história alternativa';
+  return 'Localização específica não mapeada';
+};
+const pokemonIdByName = new Map(Object.values(pokemonById).map((p) => [normalizeSearch(p.name), p.id]));
+const gameMoveById = new Map(gameCatalogues.moves.map((move) => [move.id, move]));
+function EnemyRoster({ onPokemon }) {
+  const [query, setQuery] = useState('');
+  const [faction, setFaction] = useState('all');
+  const trainers = useMemo(() => gameCatalogues.adversaries.filter((trainer) => {
+    if (faction !== 'all' && trainer.faction !== faction) return false;
+    const haystack = normalizeSearch([trainer.id, trainer.name, trainer.faction, enemyLocations(trainer.id),
+      ...trainer.party.flatMap((member) => [member.species, ...member.moves.map((id) => gameMoveById.get(id)?.name || id)])].join(' '));
+    return haystack.includes(normalizeSearch(query));
+  }), [query, faction]);
+  return <div className="enemy-roster">
+    <div className="catalogue-filters">
+      <label className="search-box"><Search size={16}/><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar treinador, local, Pokémon ou golpe"/></label>
+      <select value={faction} onChange={(e) => setFaction(e.target.value)} aria-label="Filtrar facção">
+        <option value="all">Todas as facções</option><option value="team_rocket">Equipe Rocket · 72</option>
+        <option value="rocket_executive">Executivos Rocket · 6</option><option value="galactic_grunt">Equipe Galáctica · 1</option>
+      </select>
+    </div>
+    <p className="catalogue-results">{trainers.length} de {gameCatalogues.adversaryCount} registros de batalha</p>
+    <div className="enemy-roster-grid">{trainers.map((trainer) => <article className="enemy-roster-card" key={trainer.id}>
+      <div className="enemy-roster-heading"><div><span className="eyebrow">{trainer.faction === 'team_rocket' ? 'EQUIPE ROCKET' : trainer.faction === 'rocket_executive' ? 'EXECUTIVO ROCKET' : 'EQUIPE GALÁCTICA'}</span>
+      <h3>{trainer.name}</h3></div><small>{trainer.id}</small></div>
+      <p className="enemy-location">{enemyLocations(trainer.id)}</p>
+      <div className="enemy-party">{trainer.party.map((member, i) => { const id = pokemonIdByName.get(normalizeSearch(member.species)); return <div className="enemy-pokemon-row" key={trainer.id + member.species + i}>
+        {id ? <button onClick={() => onPokemon(id)}><PokemonSprite id={id} alt={member.species}/></button> : <span className="enemy-sprite-fallback">{member.species.slice(0,1)}</span>}
+        <div><strong>{member.species}</strong><small>Nv. {member.level}</small><div className="enemy-moves">{member.moves.filter(Boolean).map((moveId) => <span key={moveId}>{gameMoveById.get(moveId)?.name || moveId}</span>)}</div></div>
+      </div>;})}</div>
+    </article>)}</div>
+    {trainers.length === 0 && <p className="empty-state">Nenhum treinador encontrado.</p>}
+    <p className="info-note">A base contém 72 membros Rocket, 6 registros de executivos e 1 batalha Galáctica. A Galáctica aparece no ramo opcional pue_historia; nomes em artes ou diálogos não foram contados como batalhas. Os locais são agrupados pelos prefixos dos IDs; entradas sem correspondência ficam marcadas como não mapeadas.</p>
+  </div>;
+}
+
 export default function LeadersPage({ onPokemon, onGuideChapter }) {
   const [trainerTab, setTrainerTab] = useState('gyms');
   return (
@@ -64,10 +113,10 @@ export default function LeadersPage({ onPokemon, onGuideChapter }) {
         <div>
           <div className="eyebrow">CONHEÇA O PRÓXIMO DESAFIO</div>
           <h1>Prepare-se para a batalha.</h1>
-          <p>{trainerTab === 'gyms' ? 'Equipes do jogo, insígnias e o papel de cada líder na história.' : 'Confrontos da Liga e rivais como referência de FireRed/LeafGreen.'}</p>
+          <p>{trainerTab === 'gyms' ? 'Equipes do jogo, insígnias e o papel de cada líder na história.' : trainerTab === 'enemies' ? 'Treinadores Rocket e Galácticos registrados no projeto Godot.' : 'Confrontos da Liga e rivais como referência de FireRed/LeafGreen.'}</p>
         </div>
         <span className="reference-chip">
-          <Shield size={14} /> {trainerTab === 'gyms' ? 'Dados do jogo Godot · PBA' : 'Referência · FR/LG'}
+          <Shield size={14} /> {trainerTab === 'gyms' || trainerTab === 'enemies' ? 'Dados do jogo Godot · PBA' : 'Referência · FR/LG'}
         </span>
       </div>
       <div className="leaders-banner">
@@ -92,13 +141,19 @@ export default function LeadersPage({ onPokemon, onGuideChapter }) {
           Liga Pokémon · FR/LG <span>5</span>
         </button>
         <button
+          className={trainerTab === 'enemies' ? 'active' : ''}
+          onClick={() => setTrainerTab('enemies')}
+        >
+          Rocket / Galáctica <span>79</span>
+        </button>
+        <button
           className={trainerTab === 'rivals' ? 'active' : ''}
           onClick={() => setTrainerTab('rivals')}
         >
           Rival e Equipe Rocket (FR/LG)
         </button>
       </div>
-      {trainerTab === 'rivals' ? (
+      {trainerTab === 'enemies' ? <EnemyRoster onPokemon={onPokemon} /> : trainerTab === 'rivals' ? (
         <div className="rival-grid">
           <article className="story-card">
             <img src={`${BASE}trainers/rival_early.png`} alt="Blue, seu rival" />
