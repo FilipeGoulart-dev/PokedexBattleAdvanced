@@ -195,7 +195,7 @@ function LoadMore({ items = false, count, total, onClick }) {
   return <div className="catalogue-more"><p>Mostrando {Math.min(count, total)} de {total} {items ? 'itens' : 'golpes'}</p>
     {count < total && <button className="secondary-button" onClick={onClick}><Plus size={15} />Mostrar mais {items ? 'itens' : 'golpes'}</button>}</div>;
 }
-function MovesPage() {
+export function MovesPage() {
   const [filters, setFilters] = useState(initialMoveFilters);
   const [limit, setLimit] = useState(24);
   const update = (key, value) => { setFilters((old) => ({ ...old, [key]: value })); setLimit(24); };
