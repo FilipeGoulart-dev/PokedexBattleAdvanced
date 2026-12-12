@@ -1,7 +1,7 @@
 name: Preview por PR
 
 # Publica o build da PR em
-# https://filipegoulart-dev.github.io/PokedexBattleAdvanced/preview/pr-<N>/
+# https://filipegoulart-dev.github.io/PokeAtlas/preview/pr-<N>/
 # na branch gh-pages, e comenta o link na PR (um único comentário, atualizado
 # a cada push). A limpeza é feita pelo workflow cleanup-preview.yml.
 #
@@ -43,7 +43,7 @@ jobs:
       - name: Build do preview
         run: npm run build
         env:
-          VITE_BASE_PATH: /PokedexBattleAdvanced/preview/pr-${{ github.event.pull_request.number }}/
+          VITE_BASE_PATH: /PokeAtlas/preview/pr-${{ github.event.pull_request.number }}/
       - name: Publicar preview na branch gh-pages
         uses: peaceiris/actions-gh-pages@v4
         with:
@@ -56,7 +56,7 @@ jobs:
         with:
           script: |
             const pr = context.payload.pull_request.number;
-            const url = `https://filipegoulart-dev.github.io/PokedexBattleAdvanced/preview/pr-${pr}/`;
+            const url = `https://filipegoulart-dev.github.io/PokeAtlas/preview/pr-${pr}/`;
             const body = [
               '<!-- pokeatlas-preview -->',
               '',
