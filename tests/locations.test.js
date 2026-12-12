@@ -111,6 +111,8 @@ test('day/night filtering includes always-available rows without summing percent
   assert.equal(filterWikiEncounters(rows, 'noite')[1].chance, 27.99);
   assert.equal(formatChance(0.09), '0,09%');
   assert.equal(formatChance(100), '100%');
+  assert.equal(formatChance('2.5'), '2,5%');
+  for (const unknown of [undefined, null, '', Number.NaN]) assert.equal(formatChance(unknown), '—');
 });
 
 test('source links preserve the wiki spellings of names with punctuation and symbols', () => {

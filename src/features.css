@@ -430,6 +430,7 @@
 
 /* ---------- Pokédex: próximos alvos ---------- */
 .next-targets-card {
+  min-width: 0;
   padding: 19px 18px 16px;
   border: 1px solid var(--line);
   border-radius: 11px;
@@ -445,14 +446,20 @@
   color: var(--ink-soft);
 }
 .next-targets-card ul {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   list-style: none;
   padding: 0;
   margin: 12px 0 8px;
   display: grid;
   gap: 6px;
 }
+.next-targets-card li {
+  min-width: 0;
+}
 .next-targets-card li button {
   width: 100%;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 9px;

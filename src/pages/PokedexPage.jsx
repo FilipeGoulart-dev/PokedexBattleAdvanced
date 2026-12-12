@@ -42,21 +42,27 @@ function NextTargets({ caught, onOpen, navigate }) {
       <h3 id="next-targets-title">O que capturar agora?</h3>
       <p>Os Pokémon que faltam com a maior chance de encontro registrada.</p>
       <ul>
-        {targets.map(({ pokemon: p, encounter }) => (
-          <li key={p.id}>
-            <button onClick={() => onOpen(p.id)} aria-label={`Onde encontrar ${p.name}`}>
-              <PokemonSprite id={p.id} loading="lazy" />
-              <span>
-                <strong>{p.name}</strong>
-                <small>
-                  {encounter.location} · {formatChance(encounter.chance)}
-                  {encounter.estimated ? ' (estimada · Coop)' : ''}
-                </small>
-              </span>
-              <ArrowUpRight size={14} />
-            </button>
-          </li>
-        ))}
+        {targets.map(({ pokemon: p, encounter }) => {
+          const encounterInfo = [
+            encounter.location,
+            Number.isFinite(encounter.chance) ? formatChance(encounter.chance) : null,
+            encounter.estimated ? 'estimada · Coop' : null,
+          ]
+            .filter(Boolean)
+            .join(' · ');
+          return (
+            <li key={p.id}>
+              <button onClick={() => onOpen(p.id)} aria-label={`Onde encontrar ${p.name}`}>
+                <PokemonSprite id={p.id} loading="lazy" />
+                <span>
+                  <strong>{p.name}</strong>
+                  <small title={encounterInfo}>{encounterInfo}</small>
+                </span>
+                <ArrowUpRight size={14} />
+              </button>
+            </li>
+          );
+        })}
       </ul>
       <button className="map-open-link" onClick={() => navigate('map-pba')}>
         Ver o que falta no mapa <ArrowRight size={15} />

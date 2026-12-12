@@ -14,8 +14,15 @@ export function filterWikiEncounters(encounters, period = 'all') {
 }
 
 export function formatChance(value) {
-  // A wiki publica números arredondados; não recalculamos ou somamos probabilidades.
-  return `${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 4 }).format(value)}%`;
+  // A Wiki publica números arredondados; não recalculamos nem somamos probabilidades.
+  const chance =
+    typeof value === 'number'
+      ? value
+      : typeof value === 'string' && value.trim()
+        ? Number(value)
+        : Number.NaN;
+  if (!Number.isFinite(chance)) return '—';
+  return `${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 4 }).format(chance)}%`;
 }
 
 export function formatSourceDate(isoDate) {
