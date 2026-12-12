@@ -80,14 +80,6 @@ function gameEffectText(item) {
   });
   return entries.join(' · ') || 'Nenhum efeito estruturado registrado.';
 }
-function DatasetSwitch({ value, onChange }) {
-  return (
-    <div className="catalogue-source-switch" aria-label="Fonte dos dados">
-      <button className={value === 'guide' ? 'active' : ''} aria-pressed={value === 'guide'} onClick={() => onChange('guide')}>Guia PBA · 1ª geração</button>
-      <button className={value === 'game' ? 'active' : ''} aria-pressed={value === 'game'} onClick={() => onChange('game')}>Pokémon Ultimate Evolved · Godot</button>
-    </div>
-  );
-}
 function GameSourceNote({ items = false }) {
   return <footer className="catalogue-source"><Info size={15} /><div>
     <p>Dados extraídos de <code>data/${items ? 'items.json' : 'moves.json'}</code> de Pokémon Ultimate Evolved.</p>
@@ -193,81 +185,7 @@ function SearchField({ query, onChange, items = false }) {
     </label>
   );
 }
-function SourceNote({ guide, items = false }) {
-  return (
-    <footer className="catalogue-source">
-      <Info size={15} />
-      <div>
-        <p>
-          Seleção da primeira geração · Markdown fornecido ·{' '}
-          <a href={guide.source.url} target="_blank" rel="noreferrer">
-            PBA Wiki <ArrowUpRight size={11} />
-          </a>{' '}
-          · Extração declarada em {formatSourceDate(guide.source.extractedAt)}.
-        </p>
-        <small>
-          {items
-            ? 'Preços e efeitos seguem o arquivo; preço 0 não confirma gratuidade. Artes e sprites de referência via PokeAPI/sprites; imagem da Pokédex fornecida pelo usuário. Não são extrações verificadas de Battle Advanced.'
-            : 'Valores e categorias seguem o arquivo, sem substituição por dados de outras versões. “—” indica informação não fornecida; precisão -1 é exibida como não informada.'}
-        </small>
-        <small>
-          Filtro por geração de estreia. Tipos e valores continuam os do guia de Battle Advanced
-          {items
-            ? '; MT01–TM50 apenas com golpes da Geração I, preservando a numeração PBA, não a tabela de Red/Blue/Yellow'
-            : ''}
-          .
-        </small>
-        <a
-          className="catalogue-art-credit"
-          href={generationOneSources[items ? 'items' : 'moves'].url}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Referência de classificação <ArrowUpRight size={10} />
-        </a>
-        {items && (
-          <a
-            className="catalogue-art-credit"
-            href="https://github.com/PokeAPI/sprites/tree/master/sprites/items"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Créditos das imagens <ArrowUpRight size={10} />
-          </a>
-        )}
-      </div>
-    </footer>
-  );
-}
-function Empty({ onClear }) {
-  return (
-    <div className="empty-state catalogue-empty">
-      <Search size={25} />
-      <h3>Nenhum resultado encontrado.</h3>
-      <p>Tente outro nome, efeito ou combinação de filtros.</p>
-      <button className="secondary-button" onClick={onClear}>
-        Limpar filtros
-      </button>
-    </div>
-  );
-}
-function LoadMore({ items = false, count, total, onClick }) {
-  return (
-    <div className="catalogue-more">
-      <p>
-        Mostrando {Math.min(count, total)} de {total} {items ? 'itens' : 'golpes'}
-      </p>
-      {count < total && (
-        <button className="secondary-button" onClick={onClick}>
-          <Plus size={15} />
-          Mostrar mais {items ? 'itens' : 'golpes'}
-        </button>
-      )}
-    </div>
-  );
-}
-const initialMoveFilters = { query: '', type: 'all', category: 'all', tmOnly: false, sort: 'name' };
-export function MovesPage() {
+function MovesPage() {
   const [filters, setFilters] = useState(initialMoveFilters);
   const [limit, setLimit] = useState(24);
   const update = (key, value) => { setFilters((old) => ({ ...old, [key]: value })); setLimit(24); };
