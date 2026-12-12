@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { pokemonById } from '../pokedex.js';
 import PokemonSprite from '../components/PokemonSprite.jsx';
 import { BASE } from '../assetPath.js';
-import { leaders, elite } from '../data/guide';
+import { pbaLeaders as leaders } from '../data/pba-leaders.js';
+import { elite } from '../data/guide';
 import { typeColors } from '../lib';
 import TypeBadge from '../TypeBadge.jsx';
 import { ArrowRight, Shield, Sparkles, Info, Trophy } from 'lucide-react';
@@ -41,6 +42,11 @@ function TrainerCard({ trainer, onPokemon }) {
         <Sparkles size={17} />
         <p>{trainer.tip}</p>
       </div>
+      <div className="trainer-story">
+        <strong>CONTEXTO NA HISTÓRIA</strong>
+        <p>{trainer.story}</p>
+      </div>
+      {trainer.variantNote && <p className="fine-print">{trainer.variantNote}</p>}
       {trainer.id === 'champion_rival' && (
         <p className="fine-print">
           Acima: três membros fixos. A equipe completa depende da escolha do inicial.
@@ -58,10 +64,10 @@ export default function LeadersPage({ onPokemon, onGuideChapter }) {
         <div>
           <div className="eyebrow">CONHEÇA O PRÓXIMO DESAFIO</div>
           <h1>Prepare-se para a batalha.</h1>
-          <p>Equipes, vantagens e dicas para os encontros que marcam a jornada.</p>
+          <p>{trainerTab === 'gyms' ? 'Equipes do jogo, insígnias e o papel de cada líder na história.' : 'Confrontos da Liga e rivais como referência de FireRed/LeafGreen.'}</p>
         </div>
         <span className="reference-chip">
-          <Shield size={14} /> Equipes originais · FR/LG
+          <Shield size={14} /> {trainerTab === 'gyms' ? 'Dados do jogo Godot · PBA' : 'Referência · FR/LG'}
         </span>
       </div>
       <div className="leaders-banner">
@@ -83,13 +89,13 @@ export default function LeadersPage({ onPokemon, onGuideChapter }) {
           className={trainerTab === 'elite' ? 'active' : ''}
           onClick={() => setTrainerTab('elite')}
         >
-          Liga Pokémon <span>5</span>
+          Liga Pokémon · FR/LG <span>5</span>
         </button>
         <button
           className={trainerTab === 'rivals' ? 'active' : ''}
           onClick={() => setTrainerTab('rivals')}
         >
-          Rival e Equipe Rocket
+          Rival e Equipe Rocket (FR/LG)
         </button>
       </div>
       {trainerTab === 'rivals' ? (

@@ -99,6 +99,12 @@ A aba **Jogos oficiais** filtra os registros de referência por região, versão
 - Suporta alternância entre **Visão 2D** e **Visão 3D** em perspectiva isométrica, zoom, arraste por ponteiro, navegação por teclado (`Tab`, `Enter`, `Espaço`) e busca em português ou inglês (ex.: `Cidade de Pallet`, `Rota 1`, ` Monte Lua`, `Cerulean City`).
 - Clicar em qualquer plaquinha abre imediatamente o painel lateral com os registros de aparição extraídos das tabelas do projeto Godot e atalhos para o Guia da Jornada.
 
+### Líderes e enredo de Pokémon Ultimate Evolved
+
+- A aba **Líderes de ginásio** usa as equipes, níveis e insígnias base de `data/trainers.json` do projeto Godot. Os perfis também resumem o contexto narrativo encontrado nas falas dos líderes.
+- A seção **Jornada** inclui um resumo em português de eventos encontrados nos scripts e dados do jogo, incluindo Misty e o Gyarados da Rota 25, o pedido de Erika, Koga na Torre Pokémon, o selo de Sabrina na Silph Co. e o plano de Giovanni com os pássaros lendários.
+- Variantes condicionais e rematches podem alterar equipes ou falas; os cartões identificam variantes conhecidas. A Liga e o roteiro detalhado de 12 capítulos continuam identificados como referência de FireRed/LeafGreen, não como conteúdo confirmado de Battle Advanced.
+
 ### 4. Tema Escuro, Acessibilidade e Persistência Offline
 
 - **Modo claro e escuro** sem flash inicial de carregamento (`index.html`), com contraste validado automaticamente (`WCAG AA >= 4.5:1`) nos testes E2E.
