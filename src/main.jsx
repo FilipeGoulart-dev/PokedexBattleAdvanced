@@ -322,7 +322,7 @@ function App() {
           </span>
           <span>
             Poké<span className="brand-light">Atlas</span>
-            <small>BATTLE ADVANCED</small>
+            <small>ULTIMATE EVOLVED</small>
           </span>
         </a>
         <div className="sidebar-caption">SEU COMPANHEIRO DE JORNADA</div>
@@ -501,7 +501,7 @@ function App() {
                 <div className="team-tabs" role="tablist" aria-label="Fonte dos encontros">
                   {[
                     ['map', 'Jogos oficiais'],
-                    ['map-pba', 'Battle Advanced e Coop'],
+                    ['map-pba', 'Kanto e Coop'],
                   ].map(([id, label]) => (
                     <button
                       key={id}
@@ -589,7 +589,9 @@ function App() {
               <a href="https://github.com/FilipeGoulart-dev" target="_blank" rel="noreferrer">
                 Filipe Goulart
               </a>{' '}
-              · A sua próxima descoberta está logo ali.
+              · <a href="https://discord.gg/7wTQdDPst" target="_blank" rel="noreferrer">
+                Discord de Pokémon Ultimate Evolved <ArrowUpRight size={12} />
+              </a>
             </span>
             <span>
               Feito por fãs, para treinadores.{' '}
