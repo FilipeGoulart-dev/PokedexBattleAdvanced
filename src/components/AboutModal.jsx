@@ -13,8 +13,7 @@ export default function AboutModal({ onClose }) {
       <div className="eyebrow">FEITO POR FÃS, PARA TREINADORES</div>
       <h2>Um atlas. Muitas descobertas.</h2>
       <p>
-        PokéAtlas é um guia independente para acompanhar sua aventura em Pokémon Battle Advanced, de
-        Daigan Games.
+        O PokéAtlas é uma wiki independente feita por fãs de Pokémon Ultimate Evolved.
       </p>
       <div className="author-credit-card">
         <div className="eyebrow">IDEALIZAÇÃO E DESENVOLVIMENTO</div>
@@ -29,7 +28,7 @@ export default function AboutModal({ onClose }) {
             GitHub · @FilipeGoulart-dev <ExternalLink size={12} />
           </a>
           <a
-            href="https://github.com/FilipeGoulart-dev/PokedexBattleAdvanced"
+            href="https://github.com/FilipeGoulart-dev/PokeAtlas"
             target="_blank"
             rel="noreferrer"
           >
