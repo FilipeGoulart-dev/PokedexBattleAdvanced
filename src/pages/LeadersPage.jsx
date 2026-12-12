@@ -9,12 +9,20 @@ import gameCatalogues from '../data/pba-game-catalogues.json' with { type: 'json
 import TypeBadge from '../TypeBadge.jsx';
 import { ArrowRight, Shield, Sparkles, Info, Trophy, Search } from 'lucide-react';
 
+const pueTrainerSprites = { brock: 'brock.png', misty: 'misty.png', lt_surge: 'lt_surge.png', erika: 'erika.png', koga: 'koga.png', sabrina: 'sabrina.png', blaine: 'blaine.png', giovanni: 'giovanni.png' };
+const enemySpriteFile = (trainer) => trainer.faction === 'rocket_executive'
+  ? ({ ariana: 'ariana.png', archer: 'archer.png', proton: 'proton.png' }[normalizeSearch(trainer.name)] || 'rocket_m.png')
+  : trainer.faction === 'team_rocket' ? 'rocket_m.png' : null;
+function SpriteSheet({ file, alt, className = '' }) {
+  return <span className={'pue-sprite-sheet ' + className} role="img" aria-label={alt}
+    style={{ '--npc-sheet': 'url("' + BASE + 'trainers/pue/' + file + '")' }} />;
+}
 function TrainerCard({ trainer, onPokemon }) {
   return (
     <article className="trainer-card">
       <div className="trainer-overview">
-        <div className="trainer-portrait" style={{ '--poke-color': typeColors[trainer.type] }}>
-          <img src={`${BASE}trainers/${trainer.id}.png`} alt={trainer.name} />
+        <div className={'trainer-portrait ' + (pueTrainerSprites[trainer.id] ? 'trainer-portrait-pue' : '')} style={{ '--poke-color': typeColors[trainer.type] }}>
+          {pueTrainerSprites[trainer.id] ? <SpriteSheet file={pueTrainerSprites[trainer.id]} alt={trainer.name} /> : <img src={`${BASE}trainers/${trainer.id}.png`} alt={trainer.name} />}
         </div>
         <div>
           <span className="eyebrow">
@@ -92,7 +100,7 @@ function EnemyRoster({ onPokemon }) {
     </div>
     <p className="catalogue-results">{trainers.length} de {gameCatalogues.adversaryCount} registros de batalha</p>
     <div className="enemy-roster-grid">{trainers.map((trainer) => <article className="enemy-roster-card" key={trainer.id}>
-      <div className="enemy-roster-heading"><div><span className="eyebrow">{trainer.faction === 'team_rocket' ? 'EQUIPE ROCKET' : trainer.faction === 'rocket_executive' ? 'EXECUTIVO ROCKET' : 'EQUIPE GALÁCTICA'}</span>
+      <div className="enemy-roster-heading">{enemySpriteFile(trainer) && <SpriteSheet file={enemySpriteFile(trainer)} alt={trainer.name} className="enemy-npc-sprite" />}<div><span className="eyebrow">{trainer.faction === 'team_rocket' ? 'EQUIPE ROCKET' : trainer.faction === 'rocket_executive' ? 'EXECUTIVO ROCKET' : 'EQUIPE GALÁCTICA'}</span>
       <h3>{trainer.name}</h3></div><small>{trainer.id}</small></div>
       <p className="enemy-location">{enemyLocations(trainer.id)}</p>
       <div className="enemy-party">{trainer.party.map((member, i) => { const id = pokemonIdByName.get(normalizeSearch(member.species)); return <div className="enemy-pokemon-row" key={trainer.id + member.species + i}>
@@ -156,7 +164,7 @@ export default function LeadersPage({ onPokemon, onGuideChapter }) {
       {trainerTab === 'enemies' ? <EnemyRoster onPokemon={onPokemon} /> : trainerTab === 'rivals' ? (
         <div className="rival-grid">
           <article className="story-card">
-            <img src={`${BASE}trainers/rival_early.png`} alt="Blue, seu rival" />
+            <SpriteSheet file="blue.png" alt="Blue, seu rival" className="story-npc-sprite" />
             <h2>Blue, seu rival</h2>
             <p>
               Escolhe o inicial com vantagem sobre o seu. Os encontros importantes acontecem no
@@ -189,7 +197,7 @@ export default function LeadersPage({ onPokemon, onGuideChapter }) {
             </p>
           </article>
           <article className="story-card">
-            <img src={`${BASE}trainers/giovanni.png`} alt="Giovanni" />
+            <SpriteSheet file="giovanni.png" alt="Giovanni" className="story-npc-sprite" />
             <h2>Giovanni e a Equipe Rocket</h2>
             <p>
               Os confrontos principais com Giovanni acontecem no Rocket Hideout de Celadon, na Silph
