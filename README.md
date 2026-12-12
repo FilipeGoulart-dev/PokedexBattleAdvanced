@@ -1,6 +1,8 @@
-# PokéAtlas · Battle Advanced
+# PokéAtlas · Wiki de Pokémon Ultimate Evolved
 
-> **Guia interativo em português para Pokémon Battle Advanced, com Pokédex nacional e dados disponíveis offline.**
+> **Wiki independente feita por fãs de Pokémon Ultimate Evolved, com Pokédex nacional e ferramentas para a jornada.**
+>
+> [Discord de Pokémon Ultimate Evolved](https://discord.gg/7wTQdDPst)
 >
 > Idealizado e desenvolvido por **[Filipe Goularte de Andrade Resende (`@FilipeGoulart-dev`)](https://github.com/FilipeGoulart-dev)**.
 
@@ -8,13 +10,13 @@
 
 ## Sobre o Projeto
 
-O **PokéAtlas** combina o guia de Kanto com ferramentas para as **1.025 espécies da Pokédex nacional**. As listas usam `src/pokedex.js`, que lê `src/data/pokemon.json`. Uma espécie de referência pode entrar na equipe, no quiz e nas simulações sem que isso confirme a presença dela em Battle Advanced. Não é necessário criar uma conta.
+O **PokéAtlas** combina o guia de Kanto com ferramentas para as **1.025 espécies da Pokédex nacional**. As listas usam `src/pokedex.js`, que lê `src/data/pokemon.json`. Uma espécie de referência pode entrar na equipe, no quiz e nas simulações sem que isso confirme a presença dela em Pokémon Ultimate Evolved. Não é necessário criar uma conta.
 
 | Módulo                        | Escopo e Destaques                                                                                                                                                                                                                                                                                                                |
 | :---------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Boas-Vindas & Perfil**      | Tela inicial em 2 etapas exibida apenas no primeiro acesso: personalização do nome (até 24 caracteres) + 17 avatares clássicos de Kanto, seguida de tour explicativo das seções do guia.                                                                                                                                          |
 | **Pokédex nacional**          | Gerações I–IX, incluindo uma única entrada por espécie da linha Coop (`#0443`–`#0445`). Busca por nome ou número, filtros de geração, tipo e coleção, atributos, evolução, golpes, builds, fraquezas e registros de encontros quando disponíveis.                                                                                 |
-| **Mapa de encontros**         | Jogos oficiais: regiões, versões, locais e filtro pela Pokédex nacional. Battle Advanced e Coop: mapa de Kanto em 2D/3D, busca de Pokémon e destinos, progresso de captura, zoom e filtros de horário.                                                                                                                            |
+| **Mapa de encontros**         | Jogos oficiais: regiões, versões, locais e filtro pela Pokédex nacional. Kanto e Coop: mapa de Kanto em 2D/3D, busca de Pokémon e destinos, progresso de captura, zoom e filtros de horário.                                                                                                                            |
 | **Guia da Jornada**           | Roteiro passo a passo em **12 capítulos** de Pallet Town até o pós-jogo, com marcação de etapas concluídas e dicas para iniciantes.                                                                                                                                                                                               |
 | **Líderes e Adversários**     | Equipes de referência, níveis e estratégias contra os **8 Líderes de Ginásio**, **Liga Pokémon (Elite Four + Campeão)**, **Rival** e **Equipe Rocket**.                                                                                                                                                                           |
 | **Catálogo de Golpes**        | **155 golpes** da 1ª geração com dados da PBA Wiki. “Quem aprende” pesquisa na Pokédex nacional, indicando o jogo de referência de cada Pokémon.                                                                                                                                                                                  |
@@ -90,7 +92,7 @@ Os testes E2E utilizam o Chromium empacotado em `@sparticuz/chromium` (Linux), e
 
 ### 3. Mapa de encontros (`#map` e `#map-pba`)
 
-A aba **Jogos oficiais** filtra os registros de referência por região, versão e Pokémon. A aba **Battle Advanced e Coop** separa os dados de encontro do projeto Godot dos jogos oficiais:
+A aba **Jogos oficiais** filtra os registros de referência por região, versão e Pokémon. A aba **Kanto e Coop** separa os dados de encontro do projeto Godot dos jogos oficiais:
 
 - Plano de fundo em alta definição (`public/art/kanto-map.webp`) combinado a **46 plaquinhas SVG em estilo 3D** diferenciadas por categoria:
   - **Cidades** (terracota), **25 Rotas numeradas** (verde-sálvia) e **Cavernas / Pontos de Interesse** (azul-ardósia).
@@ -128,7 +130,7 @@ A aba **Jogos oficiais** filtra os registros de referência por região, versão
 
 ## Referências e Limites de Precisão
 
-**Este não é um guia oficial ou verificado pelos criadores de Pokémon Battle Advanced.** A página pública de [Daigan Games](https://www.patreon.com/cw/DaiganGames) foi consultada apenas em seus resumos abertos. Portanto:
+**O PokéAtlas é um projeto comunitário independente.** Os dados de referência podem divergir da versão atual de Pokémon Ultimate Evolved.
 
 - **Localizações da Pokédex (`src/data/game-locations.json`)**: extraídas das **77 tabelas de encontro** do projeto Godot em 12/12/2026, com **219 espécies e 682 registros**. Cada registro mostra área em português, nível, peso do slot e horário; chuva e modo de encontro aparecem junto ao local. O peso bruto não é apresentado como porcentagem de chance.
 - **Espécies sem registro**: aparecem sem encontro selvagem quando não constam nas tabelas do projeto. Isso não exclui obtenção por evolução, presente ou evento.
@@ -237,7 +239,7 @@ tests/
 
 - **Filipe Goularte de Andrade Resende** — Idealização, arquitetura e desenvolvimento
   - GitHub: [@FilipeGoulart-dev](https://github.com/FilipeGoulart-dev)
-  - Repositório: [FilipeGoulart-dev/PokedexBattleAdvanced](https://github.com/FilipeGoulart-dev/PokedexBattleAdvanced)
+  - Repositório: [FilipeGoulart-dev/PokeAtlas](https://github.com/FilipeGoulart-dev/PokeAtlas)
 
 ### Fontes de Dados e Referências Visuais
 
@@ -254,7 +256,7 @@ _Pokémon e todos os nomes e personagens relacionados são marcas registradas de
 
 A Pokédex inclui as 1.025 espécies nacionais. As entradas adicionais usam dados
 atuais de referência da [PokeAPI](https://github.com/PokeAPI/pokeapi), não uma
-lista confirmada de Pokémon disponíveis no Battle Advanced. O campo `referenceOnly`
+lista confirmada de Pokémon disponíveis em Pokémon Ultimate Evolved. O campo `referenceOnly`
 sinaliza essa distinção, mas não bloqueia nenhuma espécie nos seletores. Os
 registros de captura e os favoritos usam os números nacionais, não os IDs de formas.
 
@@ -287,13 +289,13 @@ referência da PokeAPI, não uma garantia sobre a implementação no jogo.
 As fichas também oferecem formas regionais, Mega e Gigantamax quando cadastradas
 na PokeAPI. Essas opções não criam entradas numeradas nem alteram captura ou
 favorito: são visualizações da espécie. Os atributos exibidos continuam sendo da
-forma original, e a disponibilidade no Battle Advanced não foi confirmada.
+forma original, e a disponibilidade em Pokémon Ultimate Evolved não foi confirmada.
 Quando a imagem de uma forma não está disponível, o app informa em vez de
 mostrar outra forma.
 Para atualizar o catálogo: `python3 scripts/import-forms.py /caminho/pokeapi/data/v2/csv`.
 
 ### Encontros oficiais e caça Shiny
 
-O mapa de encontros usa os registros dos CSVs da [PokeAPI](https://github.com/PokeAPI/pokeapi), separados por jogo e por região. O PokeStats disponibiliza mapas de encontros até a geração IV; os registros aqui são da PokeAPI, inclusive os de Unova, Kalos, Alola e Galar, com cobertura variável. Paldea não possui dados de encontros de Scarlet/Violet na PokeAPI; a ausência de registros não indica ausência de Pokémon. Eles não são os encontros do mod Battle Advanced. Cada linha apresenta o peso do slot, não uma chance total agregada; método, área e condições devem ser considerados. As plaquinhas de cidades estão disponíveis nos nove mapas; as posições nas ilustrações fora de Kanto são aproximadas, não coordenadas oficiais. Outros locais podem ser selecionados na lista. Para atualizar os dados, execute `python3 scripts/import-official-encounters.py /caminho/pokeapi/data/v2/csv`.
+O mapa de encontros usa os registros dos CSVs da [PokeAPI](https://github.com/PokeAPI/pokeapi), separados por jogo e por região. O PokeStats disponibiliza mapas de encontros até a geração IV; os registros aqui são da PokeAPI, inclusive os de Unova, Kalos, Alola e Galar, com cobertura variável. Paldea não possui dados de encontros de Scarlet/Violet na PokeAPI; a ausência de registros não indica ausência de Pokémon. Eles não são os encontros de Pokémon Ultimate Evolved. Cada linha apresenta o peso do slot, não uma chance total agregada; método, área e condições devem ser considerados. As plaquinhas de cidades estão disponíveis nos nove mapas; as posições nas ilustrações fora de Kanto são aproximadas, não coordenadas oficiais. Outros locais podem ser selecionados na lista. Para atualizar os dados, execute `python3 scripts/import-official-encounters.py /caminho/pokeapi/data/v2/csv`.
 
 O contador de caça Shiny sugere nomes da Pokédex, aceita números nacionais e apelidos, salva os registros no navegador e calcula a chance acumulada para uma taxa constante escolhida pelo usuário. Ele não determina automaticamente taxas especiais de cada jogo. O guia de Feebas inclui instruções por jogo, diário manual e anotações salvas por jogo no navegador; os números do diário são uma sequência pessoal, não coordenadas. O cálculo de pontos ainda não foi implementado aqui e o guia direciona à calculadora externa do PokeStats.
