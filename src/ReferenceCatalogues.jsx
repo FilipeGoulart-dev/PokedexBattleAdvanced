@@ -338,7 +338,7 @@ function ItemCard({ item, gameSource = false }) {
         <span className="item-category-chip">{categoryShort(item.category)}</span>
         <span className={`item-art ${image?.kind === 'sprite' ? 'pixel-art' : ''}`}>
           {image && !failed ? (
-            <img src={`${BASE}items/${image.file}`} alt={displayItemName(item)} loading="lazy"
+            <img src={image.url || `${BASE}items/${image.file}`} alt={displayItemName(item)} loading="lazy"
               onError={() => setFailed(true)} />
           ) : (
             <span className="item-art-missing">
