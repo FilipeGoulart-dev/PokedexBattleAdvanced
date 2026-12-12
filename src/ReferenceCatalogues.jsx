@@ -185,6 +185,16 @@ function SearchField({ query, onChange, items = false }) {
     </label>
   );
 }
+const initialMoveFilters = { query: '', type: 'all', category: 'all', tmOnly: false, sort: 'name' };
+function Empty({ onClear }) {
+  return <div className="empty-state catalogue-empty"><Search size={25} /><h3>Nenhum resultado encontrado.</h3>
+    <p>Tente outro nome, efeito ou combinação de filtros.</p>
+    <button className="secondary-button" onClick={onClear}>Limpar filtros</button></div>;
+}
+function LoadMore({ items = false, count, total, onClick }) {
+  return <div className="catalogue-more"><p>Mostrando {Math.min(count, total)} de {total} {items ? 'itens' : 'golpes'}</p>
+    {count < total && <button className="secondary-button" onClick={onClick}><Plus size={15} />Mostrar mais {items ? 'itens' : 'golpes'}</button>}</div>;
+}
 function MovesPage() {
   const [filters, setFilters] = useState(initialMoveFilters);
   const [limit, setLimit] = useState(24);
