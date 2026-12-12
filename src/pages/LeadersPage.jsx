@@ -64,7 +64,7 @@ export default function LeadersPage({ onPokemon, onGuideChapter }) {
         <div>
           <div className="eyebrow">CONHEÇA O PRÓXIMO DESAFIO</div>
           <h1>Prepare-se para a batalha.</h1>
-          <p>Equipes do jogo, insígnias e o papel de cada líder na história.</p>
+          <p>{trainerTab === 'gyms' ? 'Equipes do jogo, insígnias e o papel de cada líder na história.' : 'Confrontos da Liga e rivais como referência de FireRed/LeafGreen.'}</p>
         </div>
         <span className="reference-chip">
           <Shield size={14} /> {trainerTab === 'gyms' ? 'Dados do jogo Godot · PBA' : 'Referência · FR/LG'}
@@ -89,7 +89,7 @@ export default function LeadersPage({ onPokemon, onGuideChapter }) {
           className={trainerTab === 'elite' ? 'active' : ''}
           onClick={() => setTrainerTab('elite')}
         >
-          Liga Pokémon <span>5</span>
+          Liga Pokémon · FR/LG <span>5</span>
         </button>
         <button
           className={trainerTab === 'rivals' ? 'active' : ''}
