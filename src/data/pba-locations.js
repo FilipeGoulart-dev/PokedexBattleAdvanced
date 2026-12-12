@@ -1,8 +1,4 @@
-import markdown from './pba_localizacoes_pokemon.md?raw';
-import { pokemon } from '../pokedex.js';
-import { parseLocationsMarkdown } from '../parseLocationsMarkdown.js';
-import { withCoopLocations } from '../coopLocations.js';
+import gameLocations from './game-locations.json' with { type: 'json' };
 
-// Só as seções presentes no Markdown fornecem registros da Wiki. Os dados
-// do mod Coop mantêm sua própria identificação e suas estimativas.
-export default withCoopLocations(parseLocationsMarkdown(markdown, pokemon));
+// Dados de encontros extraídos das tabelas do projeto Godot Pokémon Battle Advanced.
+export default gameLocations;

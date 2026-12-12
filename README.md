@@ -51,7 +51,7 @@ npm run build              # Valida localizações/guias e gera build de produç
 npm run preview            # Serve a versão compilada localmente
 npm test                   # Executa os testes unitários (Node Test Runner)
 npm run test:e2e           # Executa os testes E2E no navegador Chromium (Playwright)
-npm run validate:locations # Valida src/data/pba_localizacoes_pokemon.md
+npm run validate:locations # Valida src/data/game-locations.json
 npm run validate:guides    # Valida golpes, itens e manifesto de imagens locais
 npm run format             # Formata código e documentação com Prettier
 python3 scripts/make-roadmap-card.py         # Gera docs/roadmap-v2.png a partir do roadmap
@@ -90,12 +90,12 @@ Os testes E2E utilizam o Chromium empacotado em `@sparticuz/chromium` (Linux), e
 
 ### 3. Mapa de encontros (`#map` e `#map-pba`)
 
-A aba **Jogos oficiais** filtra os registros de referência por região, versão e Pokémon. A aba **Battle Advanced e Coop** separa os dados da Wiki e as informações do mod dos jogos oficiais:
+A aba **Jogos oficiais** filtra os registros de referência por região, versão e Pokémon. A aba **Battle Advanced e Coop** separa os dados de encontro do projeto Godot dos jogos oficiais:
 
 - Plano de fundo em alta definição (`public/art/kanto-map.webp`) combinado a **46 plaquinhas SVG em estilo 3D** diferenciadas por categoria:
   - **Cidades** (terracota), **25 Rotas numeradas** (verde-sálvia) e **Cavernas / Pontos de Interesse** (azul-ardósia).
 - Suporta alternância entre **Visão 2D** e **Visão 3D** em perspectiva isométrica, zoom, arraste por ponteiro, navegação por teclado (`Tab`, `Enter`, `Espaço`) e busca em português ou inglês (ex.: `Cidade de Pallet`, `Rota 1`, ` Monte Lua`, `Cerulean City`).
-- Clicar em qualquer plaquinha abre imediatamente o painel lateral com os registros de aparição da PBA Wiki e do mod Coop e atalhos para o Guia da Jornada.
+- Clicar em qualquer plaquinha abre imediatamente o painel lateral com os registros de aparição extraídos das tabelas do projeto Godot e atalhos para o Guia da Jornada.
 
 ### 4. Tema Escuro, Acessibilidade e Persistência Offline
 
@@ -130,8 +130,8 @@ A aba **Jogos oficiais** filtra os registros de referência por região, versão
 
 **Este não é um guia oficial ou verificado pelos criadores de Pokémon Battle Advanced.** A página pública de [Daigan Games](https://www.patreon.com/cw/DaiganGames) foi consultada apenas em seus resumos abertos. Portanto:
 
-- **Localizações da Pokédex (`src/data/pba_localizacoes_pokemon.md`)**: para Kanto seguem a [PBA Wiki](https://pbawiki.server.tec.br/pt/pokedex) (extração declarada em `04/12/2026`), cobrindo os **151 Pokémon de Kanto** e **1.016 registros de aparição** em **132 áreas**. A seção de Kingdra (`#0230`) também é lida, com declaração explícita de que não há encontros registrados. Não são inferidos encontros nas demais espécies sem dados.
-- **Adição Coop**: Gible, Gabite e Garchomp são incluídos pelo mod Pokémon Battle Advanced Coop. Dados de espécies e evoluções seguem referência oficial (níveis 24 e 48), com habilidade oculta identificada; a implementação do mod pode variar. O Gible é informado no primeiro subsolo do Túnel Rochoso (B1F). A chance de **16,67% é estimada**, baseada no Machop no mesmo andar na PBA Wiki, não confirmada no mod; nível e horário são desconhecidos. O registro fica separado da Wiki em `src/coopLocations.js`.
+- **Localizações da Pokédex (`src/data/game-locations.json`)**: extraídas das **77 tabelas de encontro** do projeto Godot em 12/12/2026, com **219 espécies e 682 registros**. Cada registro mostra área em português, nível, peso do slot e horário; chuva e modo de encontro aparecem junto ao local. O peso bruto não é apresentado como porcentagem de chance.
+- **Espécies sem registro**: aparecem sem encontro selvagem quando não constam nas tabelas do projeto. Isso não exclui obtenção por evolução, presente ou evento.
 - **Golpes e Itens (`src/data/pba_golpes_pokemon.md` e `src/data/pba_itens_pokemon.md`)**: contêm a seleção estrita da 1ª geração (**155 golpes** e **78 itens**, incluindo **17 MTs** entre `TM01–TM50` cujos golpes estrearam na Geração I), validada por `src/generationOne.js` e `scripts/validate-guides.js` no `prebuild`.
 - **Learnsets e rendimento de EVs (`src/data/kanto-learnsets.json`)**: gerados por `scripts/import-learnsets.py` a partir de `pret/pokefirered` (golpes por nível, compatibilidade de TM/HM e EV yield dos 151 Pokémon). As builds e golpes sugeridos são heurísticas automáticas de referência, não regras oficiais; o fangame pode ter ajustes próprios.
 - **Tipos**: a tabela mantém as resistências de Aço a Fantasma e Sombrio de FR/LG e acrescenta as relações de Fada para cobrir os 18 tipos presentes na Pokédex. É uma referência combinada, não uma confirmação das regras do fangame.
@@ -165,9 +165,9 @@ src/
   parseGuideMarkdown.js      Parser e validação estrutural dos Markdowns de golpes e itens
   generationOne.js           Validação estrita de escopo da 1ª geração
   catalogues.css             Estilos dos catálogos de referência
-  PokemonLocations.jsx       Aba de encontros selvagens lidos da PBA Wiki
-  locations.js               Links, horários e formatação de chances da wiki
-  parseLocationsMarkdown.js  Parser e validação de pba_localizacoes_pokemon.md
+  PokemonLocations.jsx       Aba de encontros selvagens extraídos das tabelas do projeto Godot
+  locations.js               Filtros de horário e formatação dos dados de localização
+  parseLocationsMarkdown.js  Parser legado da extração anterior da PBA Wiki
   WorldMap.jsx               Explorador do mapa 2D/3D, busca, filtros e painel de destino
   KantoDrawing.jsx           Mapa isométrico e renderização das 46 plaquinhas SVG em 3D
   kantoMap.js                Índice reverso de áreas, subáreas e busca em PT/EN
@@ -183,7 +183,8 @@ src/
     national-breeding.json   Grupos, ciclos e movimentos de ovo complementares
     national-breeding-pt.json Traduções de habilidades e movimentos de ovo
     kanto-breeding.json      Grupos de ovos, ciclos, gênero e egg moves dos 151 Pokémon
-    pba_localizacoes_pokemon.md Fonte primária dos 1.016 registros de aparição (PBA Wiki)
+    game-locations.json      682 registros de encontros extraídos do projeto Godot
+    pba_localizacoes_pokemon.md Arquivo histórico da extração anterior da PBA Wiki
     pba_golpes_pokemon.md    Fonte dos 155 golpes da 1ª geração
     pba_itens_pokemon.md     Fonte dos 78 itens da 1ª geração
     kanto-map.js             Coordenadas e rótulos das 46 plaquinhas do mapa de Kanto
@@ -240,7 +241,7 @@ tests/
 
 ### Fontes de Dados e Referências Visuais
 
-- **[PBA Wiki](https://pbawiki.server.tec.br/pt/pokedex)** — Fonte atribuída nos arquivos Markdown locais de localizações, golpes e itens de _Pokémon Battle Advanced_.
+- **Tabelas do projeto Godot** — Fonte das localizações atualmente exibidas na Pokédex do PokeAtlas. O arquivo antigo da PBA Wiki permanece apenas como referência histórica.
 - **[Daigan Games](https://www.patreon.com/cw/DaiganGames)** — Criador do fangame _Pokémon Battle Advanced_.
 - **[pret/pokefirered](https://github.com/pret/pokefirered)** — Referência de código da Geração III para atributos, tipos, habilidades, grupos de ovos, ciclos de eclosão, movimentos de ovo e sprites de treinadores.
 - **[PokeStats](https://pokestats.gg/)** — fonte dos sprites exibidos na Pokédex, incluindo imagens de Pokémon Showdown e da PokeAPI.
