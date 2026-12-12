@@ -1,3 +1,5 @@
+import pokemonDescriptionsPtBr from './data/pokemon-descriptions-ptbr.json' with { type: 'json' };
+
 export const typeNames = {
   Grass: 'Planta',
   Poison: 'Veneno',
@@ -39,7 +41,11 @@ export const typeColors = {
   Fairy: '#d58da9',
 };
 export const pad = (id) => String(id).padStart(id > 151 ? 4 : 3, '0');
+// Base PT-BR adaptada dos flavor texts da PokeAPI para as 1.025 espécies.
+// Descrições locais preservam o contexto do catálogo; Gible e sua linha usam Pokémon Scarlet (v40).
+// Fonte: https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_species_flavor_text.csv
 export const descriptions = {
+  ...pokemonDescriptionsPtBr,
   1: 'A semente em suas costas cresce junto com ele. Um parceiro equilibrado para os primeiros desafios de Kanto.',
   4: 'A chama na ponta de sua cauda indica sua vitalidade. Evolui em um dos Pokémon mais emblemáticos de Kanto.',
   6: 'Sobrevoa o céu em busca de adversários fortes. Apesar da aparência, em FireRed/LeafGreen é do tipo Fogo e Voador.',
@@ -48,9 +54,9 @@ export const descriptions = {
   133: 'Sua evolução se adapta a diferentes condições. Em Kanto, Water Stone, Thunder Stone e Fire Stone oferecem três caminhos.',
   150: 'Um Pokémon criado a partir de pesquisas genéticas, com notável poder psíquico.',
   151: 'Um Pokémon mítico de Kanto, conhecido por sua grande versatilidade de golpes.',
-  443: 'Um Pokémon Dragão e Terra que vive em cavernas. Adicionado pelo mod Pokémon Battle Advanced Coop.',
-  444: 'A evolução de Gible. Seus hábitos estão ligados às cavernas; faz parte do mod Pokémon Battle Advanced Coop.',
-  445: 'A forma final da linha de Gible, conhecida por sua velocidade. Faz parte do mod Pokémon Battle Advanced Coop.',
+  443: 'Esconde-se em cavernas e, quando uma presa ou um inimigo passa, salta para fora e morde. A força do ataque às vezes chega a lascar seus dentes. No PokéAtlas, integra a linha Coop de Pokémon Battle Advanced.',
+  444: 'Em casos raros, troca de pele e perde as escamas. Remédios feitos com elas podem revigorar até um corpo exausto. No PokéAtlas, integra a linha Coop de Pokémon Battle Advanced.',
+  445: 'Dizem que, quando corre em alta velocidade, suas asas criam lâminas de vento capazes de derrubar árvores próximas. No PokéAtlas, integra a linha Coop de Pokémon Battle Advanced.',
 };
 // Limites da Pokédex nacional para cada geração.
 export const generationRegions = [

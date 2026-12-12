@@ -13,6 +13,7 @@ import {
   itemImage,
   displayItemName,
   portugueseGuideText,
+  normalizeGuideText,
 } from '../src/guideCatalogue.js';
 
 const read = (name) => readFileSync(new URL(`../src/data/${name}`, import.meta.url), 'utf8');
@@ -20,6 +21,22 @@ const movesMarkdown = read('pba_golpes_pokemon.md'),
   itemsMarkdown = read('pba_itens_pokemon.md');
 const moves = parseMovesMarkdown(movesMarkdown),
   items = parseItemsMarkdown(itemsMarkdown);
+const gameCatalogues = JSON.parse(read('pba-game-catalogues.json'));
+const gameMoveDescriptionPartsPt = [1, 2, 3, 4].map((part) =>
+  JSON.parse(read(`pba-game-move-descriptions-ptbr-${part}.json`)),
+);
+const gameMoveManualDescriptionsPt = Object.assign({}, ...gameMoveDescriptionPartsPt);
+const gameItemDescriptionsPt = JSON.parse(read('pba-game-item-descriptions-ptbr.json'));
+const guideMoveDescriptionsPt = new Map(
+  moves.entries
+    .filter((move) => move.description)
+    .map((move) => [normalizeGuideText(move.name), move.description]),
+);
+const guideItemDescriptionsPt = new Map(
+  items.entries
+    .filter((item) => item.description)
+    .map((item) => [normalizeGuideText(item.name), item.description]),
+);
 
 test('first-generation guides preserve 155 moves, 78 items, groups and source dates', () => {
   assert.equal(moves.entries.length, 155);
@@ -34,6 +51,90 @@ test('first-generation guides preserve 155 moves, 78 items, groups and source da
   assert.equal(new Set(items.entries.map((e) => e.id)).size, 78);
   for (const group of items.groups)
     assert.equal(items.entries.filter((e) => e.category === group.name).length, group.count);
+});
+test('all in-game move and item descriptions resolve to Portuguese and cover the source catalogues', () => {
+  const gameMoveIds = new Set(gameCatalogues.moves.map((move) => move.id));
+  const gameItemIds = new Set(gameCatalogues.items.map((item) => item.id));
+  const gameMoveDescriptionsPt = new Map(
+    gameCatalogues.moves.map((move) => [
+      move.id,
+      gameMoveManualDescriptionsPt[move.id] ||
+        guideMoveDescriptionsPt.get(normalizeGuideText(move.name)) ||
+        '',
+    ]),
+  );
+  const gameMoveNamesPt = new Map(
+    moves.entries.map((move) => [normalizeGuideText(move.name), move.portugueseName]),
+  );
+  const gameItemsPt = gameCatalogues.items.map((item) => {
+    if (item.effect?.teach) {
+      const taught = gameCatalogues.moves.find((move) => move.id === item.effect.teach);
+      assert.ok(taught, `golpe ensinado por ${item.name}`);
+      const taughtName = gameMoveNamesPt.get(normalizeGuideText(taught.name)) || taught.name;
+      return {
+        ...item,
+        descriptionPt: `Uma Máquina Técnica que ensina o golpe ${taughtName} a um Pokémon.`,
+      };
+    }
+    return {
+      ...item,
+      descriptionPt:
+        gameItemDescriptionsPt[item.id] ||
+        guideItemDescriptionsPt.get(normalizeGuideText(item.name)) ||
+        '',
+    };
+  });
+
+  assert.equal(gameCatalogues.moves.length, 607);
+  assert.equal(gameCatalogues.items.length, 216);
+  assert.equal(Object.keys(gameMoveManualDescriptionsPt).length, 479);
+  assert.equal(Object.keys(gameItemDescriptionsPt).length, 106);
+  const manualMoveIds = gameMoveDescriptionPartsPt.flatMap((part) => Object.keys(part));
+  assert.equal(new Set(manualMoveIds).size, manualMoveIds.length, 'sem IDs de golpes repetidos');
+  for (const [index, [start, end]] of [
+    [0, 240],
+    [240, 360],
+    [360, 480],
+    [480, 607],
+  ].entries()) {
+    const expectedIds = gameCatalogues.moves
+      .slice(start, end)
+      .filter((move) => !guideMoveDescriptionsPt.has(normalizeGuideText(move.name)))
+      .map((move) => move.id)
+      .sort();
+    assert.deepEqual(Object.keys(gameMoveDescriptionPartsPt[index]).sort(), expectedIds);
+  }
+  assert.deepEqual(
+    Object.keys(gameMoveManualDescriptionsPt).filter((id) => !gameMoveIds.has(id)),
+    [],
+  );
+  const expectedManualItemIds = gameCatalogues.items
+    .filter(
+      (item) => !item.effect?.teach && !guideItemDescriptionsPt.has(normalizeGuideText(item.name)),
+    )
+    .map((item) => item.id)
+    .sort();
+  assert.deepEqual(Object.keys(gameItemDescriptionsPt).sort(), expectedManualItemIds);
+  assert.deepEqual(
+    Object.keys(gameItemDescriptionsPt).filter((id) => !gameItemIds.has(id)),
+    [],
+  );
+  assert.ok([...gameMoveDescriptionsPt.values()].every((description) => description.length > 20));
+  assert.ok(
+    gameItemsPt.every((item) => item.descriptionPt.length > 15),
+    'todos os itens têm descrição PT-BR',
+  );
+  assert.equal(
+    filterMoves(
+      gameCatalogues.moves.map((move) => ({
+        ...move,
+        descriptionPt: gameMoveDescriptionsPt.get(move.id),
+      })),
+      { query: 'folhas peculiares' },
+    )[0]?.id,
+    'magical_leaf',
+  );
+  assert.equal(filterItems(gameItemsPt, { query: 'moída' })[0]?.id, 'razz_berry');
 });
 test('English move names distinguish Thunder and Thunderbolt while retaining the Portuguese prose', () => {
   const thunder = moves.entries.find((m) => m.name === 'Thunder'),

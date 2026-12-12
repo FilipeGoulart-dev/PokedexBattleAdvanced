@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { filterPokemon } from '../src/lib.js';
+import { descriptions, filterPokemon } from '../src/lib.js';
 import { pokemonById, sanitizePokemonIds, validPokemonIds } from '../src/pokedex.js';
 import { attackMultiplier, defenseMatchups } from '../src/typeChart.js';
 const pokemon = JSON.parse(readFileSync(new URL('../src/data/pokemon.json', import.meta.url)));
@@ -58,6 +58,27 @@ test('Coop Gible family has official stats and linked evolutions', () => {
   assert.deepEqual(gabite.evolution.next, [['445', 'Level 48']]);
   assert.deepEqual(garchomp.evolution.prev, ['444', 'Level 48']);
   assert.equal(filterPokemon(pokemon, { search: '#0443' })[0].name, 'Gible');
+});
+
+test('descrições PT-BR da Pokédex da linha Coop usam registros de Pokémon Scarlet', () => {
+  assert.match(descriptions[443], /Esconde-se em cavernas/);
+  assert.match(descriptions[443], /lascar seus dentes/);
+  assert.match(descriptions[444], /troca de pele e perde as escamas/);
+  assert.match(descriptions[444], /revigorar até um corpo exausto/);
+  assert.match(descriptions[445], /lâminas de vento capazes de derrubar árvores próximas/);
+  for (const id of [443, 444, 445])
+    assert.match(descriptions[id], /linha Coop de Pokémon Battle Advanced/);
+});
+
+test('descrições PT-BR cobrem todas as espécies da Pokédex nacional', () => {
+  assert.deepEqual(
+    Object.keys(descriptions).map(Number),
+    pokemon.map((p) => p.id),
+  );
+  for (const p of pokemon) {
+    assert.equal(typeof descriptions[p.id], 'string', p.name);
+    assert.ok(descriptions[p.id].trim().length > 0, p.name);
+  }
 });
 
 test('cada evolução da Pokédex nacional está ligada nos dois sentidos, sem duplicatas', () => {

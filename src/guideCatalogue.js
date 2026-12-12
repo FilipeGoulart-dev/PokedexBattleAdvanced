@@ -21,7 +21,7 @@ export function filterMoves(
         (type === 'all' || (type === 'unknown' ? move.type === null : move.type === type)) &&
         (category === 'all' || move.category === category) &&
         (!tmOnly || move.tm) &&
-        contains(query, [move.name, move.portugueseName, move.description, move.tm]),
+        contains(query, [move.name, move.portugueseName, move.descriptionPt, move.description, move.tm]),
     )
     .sort((a, b) =>
       sort === 'power'
@@ -39,6 +39,7 @@ export function filterItems(items, { query = '', category = 'all', sort = 'name'
         contains(query, [
           item.name,
           item.portugueseName,
+          item.descriptionPt,
           item.description,
           item.obtain,
           item.move?.name,

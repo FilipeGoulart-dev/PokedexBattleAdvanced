@@ -31,26 +31,69 @@ import { formatSourceDate } from './locations.js';
 import { learnersOf, levelLabel, referenceGame } from './learnsets.js';
 import { pokemonById } from './pokedex.js';
 import gameCatalogues from './data/pba-game-catalogues.json' with { type: 'json' };
+import gameMoveDescriptionsPt1 from './data/pba-game-move-descriptions-ptbr-1.json' with { type: 'json' };
+import gameMoveDescriptionsPt2 from './data/pba-game-move-descriptions-ptbr-2.json' with { type: 'json' };
+import gameMoveDescriptionsPt3 from './data/pba-game-move-descriptions-ptbr-3.json' with { type: 'json' };
+import gameMoveDescriptionsPt4 from './data/pba-game-move-descriptions-ptbr-4.json' with { type: 'json' };
+import gameItemDescriptionsPt from './data/pba-game-item-descriptions-ptbr.json' with { type: 'json' };
 import PokemonSprite from './components/PokemonSprite.jsx';
 import './catalogues.css';
 
 const categories = { Físico: Crosshair, Especial: Sparkles, Status: Shield };
-const gameMoveNames = new Map(movesGuide.entries.map((move) => [move.id, move.portugueseName]));
+const gameMoveNames = new Map(movesGuide.entries.map((move) => [normalizeGuideText(move.name), move.portugueseName]));
 const gameItemNames = new Map(itemsGuide.entries.map((item) => [normalizeGuideText(item.name), item.portugueseName]));
 const moveByGameId = new Map(gameCatalogues.moves.map((move) => [move.id, move]));
+const manualMoveDescriptionsPt = {
+  ...gameMoveDescriptionsPt1,
+  ...gameMoveDescriptionsPt2,
+  ...gameMoveDescriptionsPt3,
+  ...gameMoveDescriptionsPt4,
+};
+const guideMoveDescriptionsPt = new Map(movesGuide.entries
+  .filter((move) => move.description)
+  .map((move) => [normalizeGuideText(move.name), move.description]));
+const guideItemDescriptionsPt = new Map(itemsGuide.entries
+  .filter((item) => item.description)
+  .map((item) => [normalizeGuideText(item.name), item.description]));
+const gameMoveDescriptionPt = (move) => manualMoveDescriptionsPt[move.id]
+  || guideMoveDescriptionsPt.get(normalizeGuideText(move.name)) || '';
+const gameItemDescriptionPt = (item, taught) => {
+  if (item.effect?.teach) {
+    const moveName = taught
+      ? gameMoveNames.get(normalizeGuideText(taught.name)) || taught.name
+      : item.effect.teach;
+    return `Uma Máquina Técnica que ensina o golpe ${moveName} a um Pokémon.`;
+  }
+  return gameItemDescriptionsPt[item.id]
+    || guideItemDescriptionsPt.get(normalizeGuideText(item.name)) || '';
+};
 const typeForBadge = (type) => type && type !== 'none' ? type[0].toUpperCase() + type.slice(1) : null;
 const gameMoves = gameCatalogues.moves.map((move) => ({
-  ...move, type: typeForBadge(move.type), description: move.desc, portugueseName: gameMoveNames.get(move.id) || '',
+  ...move,
+  type: typeForBadge(move.type),
+  description: move.desc,
+  descriptionPt: gameMoveDescriptionPt(move),
+  portugueseName: gameMoveNames.get(normalizeGuideText(move.name)) || '',
   category: { physical: 'Físico', special: 'Especial', status: 'Status' }[move.category] || 'Status',
-  accuracy: move.accuracy ?? -1, pp: move.uses, tm: null, gameSource: true,
+  accuracy: move.accuracy ?? -1,
+  pp: move.uses,
+  tm: null,
+  gameSource: true,
 }));
 const gameItems = gameCatalogues.items.map((item) => {
   const taught = item.effect?.teach ? moveByGameId.get(item.effect.teach) : null;
   return {
-    ...item, portugueseName: gameItemNames.get(normalizeGuideText(item.name)) || '',
+    ...item,
+    portugueseName: gameItemNames.get(normalizeGuideText(item.name)) || '',
     description: item.description || '',
-    move: taught ? { id: taught.id, name: taught.name, portugueseName: gameMoveNames.get(taught.id) || '' } : null,
-    effectText: gameEffectText(item), gameSource: true,
+    descriptionPt: gameItemDescriptionPt(item, taught),
+    move: taught ? {
+      id: taught.id,
+      name: taught.name,
+      portugueseName: gameMoveNames.get(normalizeGuideText(taught.name)) || '',
+    } : null,
+    effectText: gameEffectText(item),
+    gameSource: true,
   };
 });
 const moveKindNames = {
@@ -73,8 +116,14 @@ function gameEffectText(item) {
     stages: 'Estágios', ev: 'EVs', escape: 'Fuga', flee: 'Fuga', field: 'Uso de campo',
     revive: 'Reviver', restore: 'Restauração', guard: 'Proteção', reusable: 'Reutilizável' };
   const entries = Object.entries(effect).map(([key, value]) => {
-    if (key === 'teach') value = moveByGameId.get(value)?.name || value;
-    if (key === 'cure' && value === 'all') value = 'todos os estados';
+    if (key === 'teach') {
+      const move = moveByGameId.get(value);
+      value = move ? gameMoveNames.get(normalizeGuideText(move.name)) || move.name : value;
+    }
+    if (key === 'cure') value = ({
+      all: 'todos os estados', burn: 'queimadura', confusion: 'confusão',
+      freeze: 'congelamento', paralysis: 'paralisia', poison: 'envenenamento', sleep: 'sono',
+    })[value] || value;
     if (value && typeof value === 'object') value = JSON.stringify(value);
     return (labels[key] || key) + ': ' + String(value);
   });
@@ -85,7 +134,8 @@ function GameSourceNote({ items = false }) {
     <p>Dados extraídos de <code>{items ? 'data/items.json' : 'data/moves.json'}</code> de Pokémon Ultimate Evolved.</p>
     <small>{items ? 'O registro contém categoria, preço e efeito, mas não informa em quais lojas ou mapas cada item é obtido. Preço zero não confirma gratuidade.'
       : 'Os valores descrevem o sistema de combate do jogo; usos, poder e precisão não são balanceamento oficial de outros títulos.'}</small>
-    <small>Descrições sem tradução cadastrada permanecem no idioma original do arquivo.</small>
+    <small>As descrições foram adaptadas para PT-BR sem alterar as mecânicas do jogo. Nomes próprios e termos sem equivalente natural permanecem em inglês.</small>
+    <small>Se uma nova descrição ainda não tiver tradução cadastrada, o texto original será mantido.</small>
     {items && <small>As imagens disponíveis usam sprites do projeto PokeAPI/sprites; itens sem arte confirmada exibem um ícone genérico.</small>}
   </div></footer>;
 }
@@ -227,7 +277,7 @@ export function MovesPage() {
       <div className="reference-grid moves-grid">{g.entries.map((move) => { const CategoryIcon = categories[move.category] || Swords; return <article className="move-card reference-card" key={move.id} style={{ '--move-color': typeColors[move.type] || '#8b9490' }}>
         <div className="move-card-type"><span className="move-category"><CategoryIcon size={12} />{move.category}</span><TypeBadge type={move.type} /></div>
         <h2>{move.name}</h2><span className="reference-portuguese-name">{portugueseGuideText(move.portugueseName) || 'Tradução não cadastrada'}</span>
-        <p className="reference-description">{portugueseGuideText(move.description) || 'Descrição não informada no arquivo.'}</p>
+        <p className="reference-description">{portugueseGuideText(move.descriptionPt || move.description) || 'Descrição não informada no arquivo.'}</p>
         <div className="move-game-mechanics"><span>Execução: {moveKindNames[move.kind] || 'não informada'}</span>{move.range != null && <span>Alcance: {move.range} m</span>}{move.windup != null && <span>Preparação: {move.windup} s</span>}</div>
         <dl className="move-attributes"><div><dt>Poder</dt><dd>{move.power === 0 ? '—' : move.power}</dd></div><div><dt>Precisão</dt><dd>{move.accuracy === -1 ? '—' : `${move.accuracy}%`}</dd></div><div><dt>Usos</dt><dd>{move.pp}</dd></div><div><dt>MT / TM</dt><dd>—</dd></div></dl>
       </article>;})}</div></section>)}<LoadMore count={limit} total={results.length} onClick={() => setLimit((n) => n + 24)} /></> : <Empty onClear={reset} />}
@@ -281,14 +331,17 @@ function ItemCard({ item, gameSource = false }) {
         {portugueseGuideText(item.portugueseName) || (gameSource ? 'Tradução não cadastrada' : '')}
       </span>
       {item.move ? (
-        <div className="item-taught-move">
-          <span>Golpe ensinado</span>
-          <strong>{move?.portugueseName || item.move.name}</strong>
-          {move && <TypeBadge type={move.type} />}
-        </div>
+        <>
+          <div className="item-taught-move">
+            <span>Golpe ensinado</span>
+            <strong>{move?.portugueseName || item.move.name}</strong>
+            {move && <TypeBadge type={move.type} />}
+          </div>
+          {item.descriptionPt && <p className="reference-description">{portugueseGuideText(item.descriptionPt)}</p>}
+        </>
       ) : (
         <p className="reference-description">
-          {portugueseGuideText(item.description) || 'Descrição não informada no guia.'}
+          {portugueseGuideText(item.descriptionPt || item.description) || 'Descrição não informada no guia.'}
         </p>
       )}
       <div className="item-price">
