@@ -1,5 +1,5 @@
 import data from './data/official-encounters.json' with { type: 'json' };
-import pokemon from './data/pokemon.json' with { type: 'json' };
+import { pokemonById } from './pokedex.js';
 
 export const versions = Object.entries(data.versions).map(([id, name]) => ({
   id: Number(id),
@@ -16,7 +16,6 @@ export const regions = [
   { id: 8, name: 'Galar', image: 'galar', mapHeight: 2263 },
   { id: 10, name: 'Paldea', image: 'paldea' },
 ];
-const byPokemon = Object.fromEntries(pokemon.map((p) => [p.id, p]));
 const areaLabels = {
   '': 'Área principal',
   '1f': '1º andar',
@@ -62,19 +61,31 @@ export const conditionLabels = {
 export function readable(value) {
   return value.replaceAll('-', ' ');
 }
-export function getPlaces(regionId, versionId) {
-  const ids = new Set(data.records.filter((r) => r[0] === Number(versionId)).map((r) => r[1]));
+// O filtro usa o número da espécie, nunca o ID de uma forma alternativa.
+export function getPlaces(regionId, versionId, pokemonId = null) {
+  const ids = new Set(
+    data.records
+      .filter(
+        (r) => r[0] === Number(versionId) && (pokemonId == null || r[2] === Number(pokemonId)),
+      )
+      .map((r) => r[1]),
+  );
   return Object.entries(data.locations)
     .filter(([id, loc]) => loc[0] === Number(regionId) && ids.has(Number(id)))
     .map(([id, loc]) => ({ id: Number(id), name: loc[1], slug: loc[2] }))
     .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR', { numeric: true }));
 }
-export function getEncounters(placeId, versionId) {
+export function getEncounters(placeId, versionId, pokemonId = null) {
   return data.records
-    .filter((r) => r[0] === Number(versionId) && r[1] === Number(placeId))
+    .filter(
+      (r) =>
+        r[0] === Number(versionId) &&
+        r[1] === Number(placeId) &&
+        (pokemonId == null || r[2] === Number(pokemonId)),
+    )
     .map((r) => ({
       pokemonId: r[2],
-      name: byPokemon[r[2]]?.name || `#${r[2]}`,
+      name: pokemonById[r[2]]?.name || `#${r[2]}`,
       form: r[3],
       area: areaLabels[r[4]] || readable(r[4]),
       method: methodLabels[r[5]] || readable(r[5]),

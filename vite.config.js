@@ -25,7 +25,7 @@ export default defineConfig(({ command, isPreview }) => ({
         name: 'PokéAtlas · Battle Advanced',
         short_name: 'PokéAtlas',
         description:
-          'Pokédex de Kanto, mapa, guia, montador de equipe e ferramentas de batalha para Pokémon Battle Advanced.',
+          'Pokédex nacional, mapas, guia, montador de equipe e ferramentas de batalha para Pokémon Battle Advanced.',
         lang: 'pt-BR',
         theme_color: '#f8f9f6',
         background_color: '#f8f9f6',

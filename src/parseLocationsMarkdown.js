@@ -110,6 +110,9 @@ export function parseLocationsMarkdown(markdown, catalogue) {
   const species = {};
   for (const p of catalogue) {
     const entry = sections.get(p.id);
+    // A Wiki não cobre toda a Pokédex nacional. Valide também suas seções
+    // extras (ex.: Kingdra), sem exigir cobertura do mod ou de referências.
+    if (!entry && (p.referenceOnly || p.special)) continue;
     if (!entry) throw new Error(`Markdown: o Pokémon #${p.id} (${p.name}) está ausente.`);
     const expectedName = { 29: 'Nidoran F', 32: 'Nidoran M' }[p.id] || p.name;
     if (entry.name !== expectedName || species[p.id]) {

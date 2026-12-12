@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { mockSprites } from './sprites.js';
 
 // Resolve CSS Color 4 (color-mix included) through canvas, then composite surfaces.
 async function expectReadable(page, selectors) {
@@ -50,6 +51,7 @@ async function expectReadable(page, selectors) {
 }
 
 test.beforeEach(async ({ page }) => {
+  await mockSprites(page);
   await page.addInitScript(() => {
     if (sessionStorage.getItem('seeded')) return;
     sessionStorage.setItem('seeded', '1');
@@ -114,7 +116,7 @@ test('ferramentas: calculadora de tipos e estimativa de dano', async ({ page }) 
 test('quiz revela a resposta e conta a sequência', async ({ page }) => {
   await page.goto('/#quiz');
   const answer = await page.locator('.quiz-stage img').getAttribute('src');
-  const id = Number(answer.match(/(\d+)\.png/)[1]);
+  const id = Number(answer.match(/(\d+)\.(?:png|webp)$/)[1]);
   const names = await page.locator('.quiz-option').allTextContents();
   const pokemon = await page.evaluate(
     async (id) =>
@@ -165,7 +167,7 @@ test('treinador: conquistas, Nuzlocke e backup com código de transferência', a
 });
 
 test('mapa mostra quanto falta capturar e filtra destinos completos', async ({ page }) => {
-  await page.goto('/#map');
+  await page.goto('/#map-pba');
   await page.getByText('Só o que falta capturar').click();
   await expect(page.locator('.destination-missing')).toContainText(/Faltam \d+ de \d+/);
   await expect(page.locator('.map-missing-badge').first()).toBeAttached();

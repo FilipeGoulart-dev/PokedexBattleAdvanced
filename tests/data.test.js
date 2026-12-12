@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { filterPokemon } from '../src/lib.js';
-import { defenseMatchups } from '../src/typeChart.js';
+import { pokemonById, sanitizePokemonIds, validPokemonIds } from '../src/pokedex.js';
+import { attackMultiplier, defenseMatchups } from '../src/typeChart.js';
 const pokemon = JSON.parse(readFileSync(new URL('../src/data/pokemon.json', import.meta.url)));
 test('Pokédex nacional contém 1025 espécies, sem duplicar a linha Coop', () => {
   assert.equal(pokemon.length, 1025);
@@ -57,4 +58,60 @@ test('Coop Gible family has official stats and linked evolutions', () => {
   assert.deepEqual(gabite.evolution.next, [['445', 'Level 48']]);
   assert.deepEqual(garchomp.evolution.prev, ['444', 'Level 48']);
   assert.equal(filterPokemon(pokemon, { search: '#0443' })[0].name, 'Gible');
+});
+
+test('cada evolução da Pokédex nacional está ligada nos dois sentidos, sem duplicatas', () => {
+  for (const p of pokemon) {
+    const { prev, next = [] } = p.evolution;
+    if (prev) {
+      const children = pokemonById[prev[0]].evolution.next;
+      assert.deepEqual(
+        children?.filter(([id]) => Number(id) === p.id),
+        [[String(p.id), prev[1]]],
+        p.name,
+      );
+    }
+    for (const [id, method] of next) {
+      assert.deepEqual(pokemonById[id].evolution.prev, [String(p.id), method], p.name);
+    }
+  }
+  assert.deepEqual(
+    pokemonById[123].evolution.next.map(([id]) => Number(id)),
+    [212, 900],
+  );
+  assert.match(pokemonById[865].evolution.prev[1], /Forma de Galar/);
+});
+
+test('as ferramentas usam o mesmo conjunto de IDs e a busca nacional não confunde números', () => {
+  assert.deepEqual(
+    [...validPokemonIds],
+    pokemon.map((p) => p.id),
+  );
+  assert.deepEqual(Object.values(pokemonById), pokemon);
+  for (const [search, id] of [
+    ['025', 25],
+    ['#25', 25],
+    ['152', 152],
+    ['#0443', 443],
+    ['flabebe', 669],
+    ['1025', 1025],
+  ]) {
+    assert.deepEqual(
+      filterPokemon(pokemon, { search }).map((p) => p.id),
+      [id],
+    );
+  }
+  assert.deepEqual(
+    sanitizePokemonIds(['152', true, -1, null, 152, '0443', 1025, 1026]),
+    [152, 443, 1025],
+  );
+  assert.deepEqual(sanitizePokemonIds(null), []);
+});
+
+test('relações de Fada complementam a tabela de FR/LG', () => {
+  assert.equal(attackMultiplier('Fairy', ['Dragon', 'Dark']), 4);
+  assert.equal(attackMultiplier('Fairy', ['Poison', 'Steel']), 0.25);
+  assert.equal(attackMultiplier('Dragon', ['Fairy']), 0);
+  assert.equal(attackMultiplier('Dark', ['Fairy']), 0.5);
+  assert.equal(attackMultiplier('Steel', ['Fairy']), 2);
 });

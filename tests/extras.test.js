@@ -11,13 +11,12 @@ import {
 } from '../src/nuzlocke.js';
 
 const pokemon = JSON.parse(readFileSync(new URL('../src/data/pokemon.json', import.meta.url)));
-const kanto = pokemon.filter((p) => p.id <= 151);
 
 test('quiz: 4 alternativas distintas incluindo a resposta, sem repetir recentes', () => {
   const random = seededRandom(42);
   const recent = [];
   for (let i = 0; i < 60; i++) {
-    const round = createRound(kanto, { random, recent });
+    const round = createRound(pokemon, { random, recent });
     const ids = round.options.map((o) => o.id);
     assert.equal(ids.length, 4);
     assert.equal(new Set(ids).size, 4);
@@ -26,7 +25,8 @@ test('quiz: 4 alternativas distintas incluindo a resposta, sem repetir recentes'
     recent.unshift(round.answer.id);
     recent.length = Math.min(recent.length, 20);
   }
-  assert.throws(() => createRound(kanto.slice(0, 3)), /insuficientes/);
+  assert.throws(() => createRound(pokemon.slice(0, 3)), /insuficientes/);
+  assert.equal(createRound(pokemon, { random: () => 0.999999 }).answer.name, 'Pecharunt');
   assert.equal(nextStreak(4, true), 5);
   assert.equal(nextStreak(4, false), 0);
   assert.equal(quizRank(0), 'Novato');
@@ -59,7 +59,25 @@ test('conquistas refletem o progresso salvo', () => {
   assert.ok(list.every((a) => a.value <= a.goal));
   const fire = typeProgress(pokemon, [4, 5, 6]).find((r) => r.type === 'Fire');
   assert.equal(fire.caught, 3);
-  assert.equal(fire.total, kanto.filter((p) => p.types.includes('Fire')).length);
+  assert.equal(fire.total, pokemon.filter((p) => p.types.includes('Fire')).length);
+});
+
+test('capturas nacionais contam uma vez nas conquistas gerais, sem completar Kanto indevidamente', () => {
+  const caught = [700, 700, 1025, 9000];
+  const list = computeAchievements({ caught });
+  assert.equal(list.find((a) => a.id === 'first-catch').unlocked, true);
+  assert.equal(list.find((a) => a.id === 'kanto-master').value, 0);
+  const dex = list.find((a) => a.id === 'dex-master');
+  assert.equal(dex.value, 2);
+  assert.equal(dex.goal, pokemon.length);
+  const progress = typeProgress(pokemon, caught);
+  assert.equal(progress.length, 18);
+  assert.equal(progress.find((r) => r.type === 'Fairy').caught, 1);
+  assert.equal(progress.find((r) => r.type === 'Ghost').caught, 1);
+  const full = computeAchievements({ caught: pokemon.map((p) => p.id) });
+  for (const id of ['dex-master', 'kanto-master', 'coop', 'type-expert']) {
+    assert.ok(full.find((a) => a.id === id).unlocked, id);
+  }
 });
 
 test('Nuzlocke: registro, higienização e duplicatas', () => {
@@ -81,6 +99,7 @@ test('Nuzlocke: registro, higienização e duplicatas', () => {
       'route-1': { pokemonId: '25', status: 'zumbi', nickname: 'x'.repeat(40) },
       hacker: { pokemonId: 1 },
       'route-2': { pokemonId: 99999 },
+      forest: { pokemonId: true },
     },
   };
   const clean = sanitizeNuzlocke(dirty, areas, valid);

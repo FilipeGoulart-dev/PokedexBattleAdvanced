@@ -460,7 +460,7 @@
   white-space: nowrap;
 }
 
-.breeding-center-actions button:hover {
+.breeding-center-actions button:hover:not(:disabled) {
   border-color: var(--breed-accent);
 }
 
@@ -888,6 +888,8 @@
 }
 
 .partners-grid {
+  max-height: 360px;
+  overflow-y: auto;
   margin-top: 14px;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
@@ -986,6 +988,8 @@
 }
 
 .genderless-strip {
+  max-height: 180px;
+  overflow-y: auto;
   display: flex;
   flex-wrap: wrap;
   gap: 7px;

@@ -14,10 +14,7 @@ const markdown = readFileSync(
   'utf8',
 );
 const pokemon = JSON.parse(readFileSync(new URL('../src/data/pokemon.json', import.meta.url)));
-const data = parseLocationsMarkdown(
-  markdown,
-  pokemon.filter((p) => p.id <= 151),
-);
+const data = parseLocationsMarkdown(markdown, pokemon);
 const onePokemon = [pokemon[0]];
 const table = '| Localização | Nível | Chance | Horário |\n|---|---|---|---|\n';
 const empty =
@@ -34,7 +31,7 @@ test('the supplied Markdown covers all 151 Kanto Pokémon and all 1,016 encounte
   assert.equal(data.source.extractedAt, '2026-12-04');
   assert.equal(data.coverage.documentSpecies, 152);
   assert.equal(data.coverage.documentRecords, 1016);
-  assert.equal(data.coverage.includedSpecies, 151);
+  assert.equal(data.coverage.includedSpecies, 152);
   assert.equal(data.coverage.includedRecords, 1016);
   for (const p of pokemon.filter((p) => p.id <= 151)) {
     const entry = data.species[p.id];
@@ -52,14 +49,18 @@ test('the supplied Markdown covers all 151 Kanto Pokémon and all 1,016 encounte
   assert.ok(pokemon.every((p) => !Object.hasOwn(p, 'encounters')));
 });
 
-test('Kingdra remains in the source document, but is outside the first-generation catalogue', () => {
+test('o catálogo nacional inclui Kingdra sem inventar encontros para referências e Coop', () => {
   assert.ok(markdown.includes('## #230 Kingdra'));
-  assert.deepEqual(data.coverage.excludedSpecies, [{ id: 230, name: 'Kingdra' }]);
-  assert.equal(data.species[230], undefined);
+  assert.deepEqual(data.coverage.excludedSpecies, []);
+  assert.deepEqual(data.species[230].encounters, []);
+  assert.equal(data.species[230].status, 'documented');
+  for (const id of [152, 443, 444, 445, 700, 1025]) assert.equal(data.species[id], undefined);
+  const kanto = parseLocationsMarkdown(markdown, pokemon.slice(0, 151));
+  assert.deepEqual(kanto.coverage.excludedSpecies, [{ id: 230, name: 'Kingdra' }]);
 });
 
 test('explicit no-record declarations are data, not missing imports or inferred capture methods', () => {
-  assert.equal(Object.values(data.species).filter((entry) => !entry.encounters.length).length, 39);
+  assert.equal(Object.values(data.species).filter((entry) => !entry.encounters.length).length, 40);
   assert.deepEqual(data.species[2].encounters, []);
   assert.deepEqual(data.species[150].encounters, []);
   assert.equal(data.species[2].status, 'documented');

@@ -29,7 +29,9 @@ test('fórmula de atributos da Geração III (IV 31, EVs e natureza)', () => {
   const stats = statsAt(charizard, build, 50);
   assert.equal(stats.Speed, 167);
   assert.equal(stats['Sp. Attack'], 161);
-  // HP usa fórmula própria; Shedinja-like não existe em Kanto.
+  const shedinja = byId(292);
+  assert.equal(statsAt(shedinja, recommendBuild(shedinja), 100).HP, 1);
+  assert.equal(recommendBuild(shedinja).evs.HP, 0);
   assert.equal(calcStat('HP', 78, { level: 50, ev: 0 }), 153);
   assert.equal(calcStat('HP', 78, { level: 100, ev: 0 }), 297);
 });
@@ -54,7 +56,7 @@ test('cada Pokémon recebe uma build válida (510 EVs no máximo e papel coerent
 });
 
 test('golpes sugeridos: até 4, aprendidos de verdade e sem repetir', () => {
-  for (const id of [3, 6, 9, 25, 65, 94, 130, 143, 149, 150]) {
+  for (const id of [3, 6, 9, 25, 65, 94, 130, 143, 149, 150, 152, 445, 700, 1025]) {
     const p = byId(id);
     const moves = learnableMoves(id);
     const suggested = suggestMoves(p, recommendBuild(p), moves);
@@ -77,7 +79,7 @@ test('golpes sugeridos: até 4, aprendidos de verdade e sem repetir', () => {
 });
 
 test('conjunto de 2 abas: 4 + 4, sem repetir entre abas e com curadoria própria', () => {
-  for (const id of [3, 6, 9, 25, 65, 94, 130, 143, 149, 150]) {
+  for (const id of [3, 6, 9, 25, 65, 94, 130, 143, 149, 150, 152, 445, 700, 1025]) {
     const p = byId(id);
     const moves = learnableMoves(id);
     const build = recommendBuild(p);
@@ -87,17 +89,19 @@ test('conjunto de 2 abas: 4 + 4, sem repetir entre abas e com curadoria própria
     const keys = [...primary, ...alternate].map((m) => m.key);
     assert.equal(new Set(keys).size, keys.length, `${p.name}: sem repetição entre abas`);
     for (const move of [...primary, ...alternate]) {
-      assert.ok(moves.some((m) => m.key === move.key), `${p.name} não aprende ${move.name}`);
+      assert.ok(
+        moves.some((m) => m.key === move.key),
+        `${p.name} não aprende ${move.name}`,
+      );
       assert.ok(move.reason, `${p.name}/${move.name} sem justificativa`);
     }
   }
   // Ditto só tem a aba 1 (transform) e a aba 2 fica vazia.
-  const dittoSets = suggestMoveSets(
-    byId(132),
-    recommendBuild(byId(132)),
-    learnableMoves(132),
+  const dittoSets = suggestMoveSets(byId(132), recommendBuild(byId(132)), learnableMoves(132));
+  assert.deepEqual(
+    dittoSets.primary.map((m) => m.key),
+    ['transform'],
   );
-  assert.deepEqual(dittoSets.primary.map((m) => m.key), ['transform']);
   assert.deepEqual(dittoSets.alternate, []);
 });
 
@@ -126,7 +130,12 @@ test('análise de equipe aponta fraquezas compartilhadas e cobertura', () => {
   assert.ok(shared.includes('Electric'));
   assert.ok(shared.includes('Rock'));
   assert.equal(analysis.coverage, 12);
-  assert.equal(analysis.defense.length, 17);
+  assert.equal(analysis.defense.length, 18);
+  const sylveon = analyzeTeam([byId(700)]);
+  assert.deepEqual(sylveon.defense.find((r) => r.type === 'Dragon').immune, [700]);
+  assert.deepEqual(sylveon.defense.find((r) => r.type === 'Poison').weak, [700]);
+  assert.deepEqual(sylveon.offense.find((r) => r.type === 'Dark').hitters, [700]);
+  assert.equal(analyzeTeam([byId(789)], { 789: [] }).coverage, 0);
   assert.deepEqual(analyzeTeam([]).uncovered, []);
   // Golpes escolhidos ampliam a cobertura em relação ao STAB.
   const withMoves = analyzeTeam([byId(6)], { 6: ['Fire', 'Ground', 'Dragon'] });
@@ -182,4 +191,5 @@ test('equipe salva é higienizada (ids válidos, sem duplicatas, máximo 6)', ()
   );
   assert.equal(sanitizeTeam([1, 2, 3, 4, 5, 6, 7, 8], valid).length, MAX_TEAM);
   assert.deepEqual(sanitizeTeam('nope', valid), []);
+  assert.deepEqual(sanitizeTeam([true, [6], '0445', 445, '1025', 10034]), [445, 1025]);
 });

@@ -1,5 +1,9 @@
-import pokemonData from './data/pokemon.json' with { type: 'json' };
+import { pokemon } from './pokedex.js';
+import { matchesPokemon, normalizeSearch } from './lib.js';
+import genderData from './data/pokemon-gender.json' with { type: 'json' };
 import kantoBreedingMap from './data/kanto-breeding.json' with { type: 'json' };
+import nationalBreedingMap from './data/national-breeding.json' with { type: 'json' };
+import translations from './data/national-breeding-pt.json' with { type: 'json' };
 
 export const EGG_GROUP_NAMES = {
   monster: 'Monstro',
@@ -97,6 +101,15 @@ export const GENDER_INFO = {
     short: '25% ♂ · 75% ♀',
     male: 25,
     female: 75,
+    canBeMale: true,
+    canBeFemale: true,
+    genderless: false,
+  },
+  f87_5: {
+    label: '12,5% Macho · 87,5% Fêmea',
+    short: '12,5% ♂ · 87,5% ♀',
+    male: 12.5,
+    female: 87.5,
     canBeMale: true,
     canBeFemale: true,
     genderless: false,
@@ -393,6 +406,7 @@ export const POKE_BALLS = [
 ];
 
 export const ABILITY_NAMES_PT = {
+  ...translations.abilities,
   'Arena Trap': 'Armadilha de Arena',
   'Battle Armor': 'Armadura de Batalha',
   Blaze: 'Chama',
@@ -451,6 +465,7 @@ export const ABILITY_NAMES_PT = {
 };
 
 export const EGG_MOVE_NAMES_PT = {
+  ...translations.eggMoves,
   AIR_CUTTER: 'Corte Aéreo',
   AMNESIA: 'Amnésia',
   ANCIENT_POWER: 'Poder Ancestral',
@@ -621,32 +636,56 @@ export function translateEggMove(code) {
   return EGG_MOVE_NAMES_PT[code] || code;
 }
 
-export function buildBreedingCatalogue(list = pokemonData, meta = kantoBreedingMap) {
-  return list
-    .filter((p) => p.id >= 1 && p.id <= 151)
-    .map((p) => {
-      const b = meta[String(p.id)];
-      if (!b) throw new Error(`Metadados de criação ausentes para #${p.id} ${p.name}`);
-      return {
-        id: p.id,
-        name: p.name,
-        types: p.types,
-        abilities: p.abilities,
-        abilitiesPt: p.abilities.map(translateAbility),
-        eggGroups: b.eggGroups,
-        eggGroupLabels: b.eggGroups.map((g) => EGG_GROUP_NAMES[g]),
-        eggCycles: b.eggCycles,
-        gender: b.gender,
-        genderInfo: GENDER_INFO[b.gender],
-        baseSpeciesId: b.baseSpeciesId,
-        eggMoves: b.eggMoves,
-        eggMovesPt: b.eggMoves.map(translateEggMove),
-      };
-    });
+const genderByRate = {
+  '-1': 'genderless',
+  0: 'male_only',
+  1: 'f12_5',
+  2: 'f25',
+  4: 'f50',
+  6: 'f75',
+  7: 'f87_5',
+  8: 'female_only',
+};
+const breedingData = { ...nationalBreedingMap, ...kantoBreedingMap };
+const hiddenSuffix = ' (Hidden Ability)';
+
+export function buildBreedingCatalogue(list = pokemon, meta = breedingData) {
+  const byId = new Map(list.map((p) => [p.id, p]));
+  // A raiz pode ser de outra geração (ex.: Pikachu → Pichu, Sylveon → Eevee).
+  function rootId(p) {
+    const prev = byId.get(Number(p.evolution?.prev?.[0]));
+    return prev ? rootId(prev) : (meta[p.id]?.baseSpeciesId ?? p.id);
+  }
+  return list.map((p) => {
+    const b = meta[p.id];
+    const gender = b?.gender || genderByRate[genderData[p.id]?.[0]];
+    if (!b || !GENDER_INFO[gender])
+      throw new Error(`Metadados de criação ausentes para #${p.id} ${p.name}`);
+    const abilities = p.abilities.filter((name) => !name.endsWith(hiddenSuffix));
+    const hidden = p.abilities.find((name) => name.endsWith(hiddenSuffix));
+    const baseSpeciesId = rootId(p);
+    const eggMoves = b.eggMoves.length ? b.eggMoves : meta[baseSpeciesId].eggMoves;
+    return {
+      id: p.id,
+      name: p.name,
+      types: p.types,
+      abilities,
+      abilitiesPt: abilities.map(translateAbility),
+      hiddenAbilityPt: hidden ? translateAbility(hidden.slice(0, -hiddenSuffix.length)) : null,
+      eggGroups: b.eggGroups,
+      eggGroupLabels: b.eggGroups.map((g) => EGG_GROUP_NAMES[g]),
+      eggCycles: b.eggCycles,
+      gender,
+      genderInfo: GENDER_INFO[gender],
+      baseSpeciesId,
+      eggMoves,
+      eggMovesPt: eggMoves.map(translateEggMove),
+    };
+  });
 }
 
-export const kantoBreedingCatalogue = buildBreedingCatalogue();
-const catalogueById = new Map(kantoBreedingCatalogue.map((p) => [p.id, p]));
+export const breedingCatalogue = buildBreedingCatalogue();
+const catalogueById = new Map(breedingCatalogue.map((p) => [p.id, p]));
 
 export function defaultParentConfig() {
   return {
@@ -664,35 +703,41 @@ function getGeneration(genId) {
 }
 
 export function filterBreedingPokemon(catalogue, { query = '', eggGroup = 'all' } = {}) {
-  const search = normalizeBreedingSearch(query.replace(/^#/, ''));
+  const search = normalizeSearch(query);
+  const groupQuery = normalizeBreedingSearch(query);
   return catalogue.filter((p) => {
     if (eggGroup !== 'all' && !p.eggGroups.includes(eggGroup)) return false;
-    if (!search) return true;
-    const haystack = normalizeBreedingSearch(
-      `${p.name} ${String(p.id).padStart(3, '0')} ${p.id} ${p.eggGroupLabels.join(' ')}`,
+    return (
+      matchesPokemon(p, search) ||
+      (groupQuery &&
+        !/^#?\d+$/.test(search) &&
+        normalizeBreedingSearch(p.eggGroupLabels.join(' ')).includes(groupQuery))
     );
-    return haystack.includes(search);
   });
 }
 
+// Até a 8ª geração estes bebês só nascem com incenso. O simulador não equipa incensos.
+const withoutIncense = {
+  298: 183,
+  360: 202,
+  406: 315,
+  433: 358,
+  438: 185,
+  439: 122,
+  440: 113,
+  446: 143,
+  458: 226,
+};
+
 function resolveOffspringList(speciesDeterminer, gen, byId) {
-  // Special Nidoran rules within #001-#151
-  if (speciesDeterminer.id === 29) {
-    return [
-      { pokemon: byId.get(29), chance: 50 },
-      { pokemon: byId.get(32), chance: 50 },
-    ];
-  }
-  if ([32, 33, 34].includes(speciesDeterminer.id)) {
-    if (gen.num >= 5) {
-      return [
-        { pokemon: byId.get(29), chance: 50 },
-        { pokemon: byId.get(32), chance: 50 },
-      ];
-    }
-    return [{ pokemon: byId.get(32), chance: 100 }];
-  }
-  return [{ pokemon: byId.get(speciesDeterminer.baseSpeciesId), chance: 100 }];
+  const { id, baseSpeciesId } = speciesDeterminer;
+  const pair = (a, b) => [a, b].map((pid) => ({ pokemon: byId.get(pid), chance: 50 }));
+  if (id === 29 || (baseSpeciesId === 32 && gen.num >= 5)) return pair(29, 32);
+  if (id === 314 || (id === 313 && gen.num >= 5)) return pair(314, 313);
+  // Manaphy com Ditto sempre produz Phione.
+  let child = id === 490 ? 489 : baseSpeciesId;
+  if (gen.num < 9 && withoutIncense[child]) child = withoutIncense[child];
+  return [{ pokemon: byId.get(child), chance: 100 }];
 }
 
 function computeDayCareRate(parentA, parentB, compatible, differentOT) {
@@ -1181,10 +1226,10 @@ export function evaluateBreeding({
   flameBody = false,
   configA = defaultParentConfig(),
   configB = defaultParentConfig(),
-  catalogue = kantoBreedingCatalogue,
+  catalogue = breedingCatalogue,
 }) {
   const byId =
-    catalogue === kantoBreedingCatalogue ? catalogueById : new Map(catalogue.map((p) => [p.id, p]));
+    catalogue === breedingCatalogue ? catalogueById : new Map(catalogue.map((p) => [p.id, p]));
   const parentA = byId.get(Number(parentAId)) || null;
   const parentB = byId.get(Number(parentBId)) || null;
   const gen = getGeneration(generationId);
@@ -1389,9 +1434,9 @@ export function evaluateBreeding({
   };
 }
 
-export function findBreedingPaths(parentAId, parentBId, catalogue = kantoBreedingCatalogue) {
+export function findBreedingPaths(parentAId, parentBId, catalogue = breedingCatalogue) {
   const byId =
-    catalogue === kantoBreedingCatalogue ? catalogueById : new Map(catalogue.map((p) => [p.id, p]));
+    catalogue === breedingCatalogue ? catalogueById : new Map(catalogue.map((p) => [p.id, p]));
   const a = byId.get(Number(parentAId));
   const b = byId.get(Number(parentBId));
   if (!a || !b) return { direct: false, paths: [], reason: null };
@@ -1451,7 +1496,7 @@ export function findBreedingPaths(parentAId, parentBId, catalogue = kantoBreedin
     };
   }
 
-  // Bridge candidates: Kanto evolutionary base representatives that have 2 egg groups (or can bridge genders)
+  // Bridge candidates: evolutionary base representatives that have 2 egg groups (or can bridge genders)
   // and can hatch both Female (to receive from previous male) and Male (to pass to next female).
   // Note: Nidoran♀ (29) is special because its eggs hatch into Nidoran♂ (32) as well!
   const seenFamilies = new Set();
@@ -1527,13 +1572,13 @@ export function findBreedingPaths(parentAId, parentBId, catalogue = kantoBreedin
     paths: twoHop,
     reason: twoHop.length
       ? null
-      : 'Não foi encontrado um caminho de até 2 pontes entre esses Pokémon na Pokédex de Kanto.',
+      : 'Não foi encontrado um caminho de até 2 pontes entre esses Pokémon na Pokédex nacional.',
   };
 }
 
-export function findCompatiblePartners(pokemonId, catalogue = kantoBreedingCatalogue) {
+export function findCompatiblePartners(pokemonId, catalogue = breedingCatalogue) {
   const byId =
-    catalogue === kantoBreedingCatalogue ? catalogueById : new Map(catalogue.map((p) => [p.id, p]));
+    catalogue === breedingCatalogue ? catalogueById : new Map(catalogue.map((p) => [p.id, p]));
   const target = byId.get(Number(pokemonId));
   if (!target || target.eggGroups.includes('undiscovered')) return [];
 
@@ -1542,6 +1587,7 @@ export function findCompatiblePartners(pokemonId, catalogue = kantoBreedingCatal
       return candidate.id !== 132 && !candidate.eggGroups.includes('undiscovered');
     }
     if (candidate.id === 132) return true;
+    if (candidate.eggGroups.includes('undiscovered')) return false;
     if (target.genderInfo.genderless || candidate.genderInfo.genderless) return false;
     if (target.gender === 'male_only' && candidate.gender === 'male_only') return false;
     if (target.gender === 'female_only' && candidate.gender === 'female_only') return false;

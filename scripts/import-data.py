@@ -19,12 +19,19 @@ def run():
         types=list(dict.fromkeys(x.title() for x in re.search(r'\.types = \{(.*?)\}',block).group(1).replace('TYPE_','').replace(' ','').split(',')))
         abilities=[x.replace('ABILITY_','').replace('_',' ').title() for x in re.search(r'\.abilities = \{(.*?)\}',block).group(1).replace(' ','').split(',') if x!='ABILITY_NONE']
         result.append({'id':p['id'],'name':name,'types':types,'stats':base,'height':p['profile']['height'],'weight':p['profile']['weight'],'abilities':abilities,'evolution':p.get('evolution',{})})
-    # Preserve manually maintained Coop entries, which are not Gen III species.
+    # Atualizar os atributos de Kanto não deve apagar a Pokédex nacional nem
+    # desfazer vínculos evolutivos com espécies de outras gerações.
     existing = Path('src/data/pokemon.json')
     if existing.exists():
-        result.extend(p for p in json.loads(existing.read_text()) if p.get('special'))
+        previous = {p['id']: p for p in json.loads(existing.read_text(encoding='utf-8'))}
+        for p in result:
+            old = previous.pop(p['id'], None)
+            if old and 'evolution' in old:
+                p['evolution'] = old['evolution']
+        result.extend(previous.values())
+        result.sort(key=lambda p: p['id'])
     Path('src/data').mkdir(exist_ok=True)
-    Path('src/data/pokemon.json').write_text(json.dumps(result,ensure_ascii=False,separators=(',',':')))
-    print('Imported',len(result),'Pokémon with Generation III types, stats and abilities. Locations are imported separately from PBA Wiki.')
+    existing.write_text(json.dumps(result, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+    print(f'Atributos de Kanto atualizados: {len(dex)} espécies. Pokédex: {len(result)} espécies.')
 
 if __name__=='__main__': run()

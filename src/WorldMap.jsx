@@ -20,7 +20,7 @@ import {
   CircleDashed,
 } from 'lucide-react';
 import KantoDrawing from './KantoDrawing.jsx';
-import { BASE } from './assetPath.js';
+import PokemonSprite from './components/PokemonSprite.jsx';
 import locations from './data/pba-locations.js';
 import { normalizeMapText, searchMapGroups, filterMapRecords, missingByGroup } from './kantoMap.js';
 import { formatChance, periodLabels } from './locations.js';
@@ -360,7 +360,7 @@ export default function WorldMap({ onGuide, onPokemon, caught = [] }) {
                       onClick={() => onPokemon?.(e.pokemonId)}
                       aria-label={`Ver captura de ${e.pokemonName} em ${e.location}`}
                     >
-                      <img src={`${BASE}sprites/${e.pokemonId}.png`} alt={e.pokemonName} />
+                      <PokemonSprite id={e.pokemonId} alt={e.pokemonName} />
                       <span className="map-encounter-copy">
                         <strong>
                           {e.pokemonName}
@@ -484,7 +484,8 @@ export default function WorldMap({ onGuide, onPokemon, caught = [] }) {
         </div>
         {!results.length && (
           <p className="empty-inline">
-            Nenhum destino encontrado. Tente outro nome ou limpe os filtros.
+            Nenhum destino encontrado nas fontes de Battle Advanced e Coop. Tente outro nome ou
+            limpe os filtros.
           </p>
         )}
       </div>

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Dumbbell, Leaf, Swords } from 'lucide-react';
 import TypeBadge from '../TypeBadge.jsx';
 import { typeColors } from '../lib';
+import { referenceGame } from '../learnsets.js';
 import { STAT_KEYS, STAT_LABELS, STAT_SHORT, statsAt } from '../teamBuilder.js';
 
 /** Bloco compacto: papel, natureza, EVs e atributos finais (Nv. 50 e 100). */
@@ -124,6 +125,12 @@ export function SuggestedMovesTabs({ primary, alternate }) {
 export default function BuildSummary({ p, build, moves = [], alternateMoves = [], children }) {
   return (
     <section className="build-summary" aria-label={`Build recomendada para ${p.name}`}>
+      {referenceGame(p.id) && (
+        <p className="fine-print">
+          Build de referência · golpes de {referenceGame(p.id)} (PokeAPI). As regras e a
+          disponibilidade em Battle Advanced podem variar.
+        </p>
+      )}
       <div className="build-headline">
         <span className="build-role">
           <Swords size={14} /> {build.role.label}
@@ -141,11 +148,15 @@ export default function BuildSummary({ p, build, moves = [], alternateMoves = []
       </div>
       <p className="build-role-summary">{build.role.summary}</p>
       <BuildStats p={p} build={build} />
-      {(moves.length > 0 || alternateMoves.length > 0) && (
+      {moves.length > 0 || alternateMoves.length > 0 ? (
         <>
           <h4 className="build-subtitle">Golpes sugeridos</h4>
           <SuggestedMovesTabs primary={moves} alternate={alternateMoves} />
         </>
+      ) : (
+        <p className="fine-print">
+          Sem sugestão automática. Consulte os golpes disponíveis na ficha.
+        </p>
       )}
       <ul className="build-reasons">
         {[...build.reasons, ...build.notes].map((r) => (

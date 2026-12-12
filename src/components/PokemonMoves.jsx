@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Info } from 'lucide-react';
 import TypeBadge from '../TypeBadge.jsx';
-import { learnsetFor, learnsetSource } from '../learnsets.js';
+import { learnsetFor, learnsetSource, referenceGame } from '../learnsets.js';
 import { moveCatalogue } from '../moveCatalogue.js';
 
 function MoveRow({ move, prefix }) {
@@ -22,18 +22,16 @@ function MoveRow({ move, prefix }) {
   );
 }
 
-/** Aba "Golpes" da ficha: golpes por nível e MT/MO de FireRed/LeafGreen. */
+/** Aba "Golpes" da ficha: golpes por nível e por máquina do jogo de referência. */
 export default function PokemonMoves({ p }) {
   const [view, setView] = useState('level');
+  const game = referenceGame(p.id);
   const learnset = learnsetFor(p.id, moveCatalogue);
   if (!learnset)
     return (
       <div className="info-note">
         <Info size={17} />
-        <p>
-          Não há lista de golpes de FireRed/LeafGreen disponível para {p.name}. Sua disponibilidade
-          no jogo não foi confirmada.
-        </p>
+        <p>Ainda não há uma lista de golpes de referência para {p.name}.</p>
       </div>
     );
   const rows = view === 'level' ? learnset.levelUp : learnset.machines;
@@ -54,9 +52,14 @@ export default function PokemonMoves({ p }) {
           className={view === 'machines' ? 'active' : ''}
           onClick={() => setView('machines')}
         >
-          MT / MO <span>{learnset.machines.length}</span>
+          {game ? 'Máquinas' : 'MT / MO'} <span>{learnset.machines.length}</span>
         </button>
       </div>
+      {game && (
+        <p className="fine-print">
+          Referência: {game} · PokeAPI. Não confirma os golpes em Battle Advanced.
+        </p>
+      )}
       <div className="learnset-table-wrap">
         <table className="learnset-table">
           <thead>
@@ -75,18 +78,27 @@ export default function PokemonMoves({ p }) {
                 key={`${move.key}-${i}`}
                 move={move}
                 prefix={
-                  view === 'level' ? (move.level === 1 ? 'Início' : move.level) : move.machine
+                  view === 'level'
+                    ? move.level === 0
+                      ? 'Evolução'
+                      : move.level === 1
+                        ? 'Início'
+                        : move.level
+                    : move.machine
                 }
               />
             ))}
           </tbody>
         </table>
       </div>
-      <p className="fine-print">
-        Fonte: {learnsetSource.repository.replace('https://github.com/', '')} (FireRed/LeafGreen).
-        Golpes da 1ª geração usam nome em português, categoria e poder do catálogo da PBA Wiki;
-        Battle Advanced pode ter alterações.
-      </p>
+      {!rows.length && <p className="fine-print">Nenhum golpe registrado por este método.</p>}
+      {!game && (
+        <p className="fine-print">
+          Fonte: {learnsetSource.repository.replace('https://github.com/', '')} (FireRed/LeafGreen).
+          Golpes da 1ª geração usam nome em português, categoria e poder do catálogo da PBA Wiki;
+          Battle Advanced pode ter alterações.
+        </p>
+      )}
     </div>
   );
 }

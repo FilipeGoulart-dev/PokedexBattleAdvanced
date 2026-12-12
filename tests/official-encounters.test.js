@@ -43,3 +43,16 @@ test('dados disponíveis incluem Unova, Kalos, Alola e Galar e não inventam dad
   assert.deepEqual(getPlaces(10, 40), []);
   assert.deepEqual(getPlaces(10, 41), []);
 });
+
+test('filtro por espécie respeita os registros oficiais da versão, não os do mod', () => {
+  const places = getPlaces(4, 14, 443);
+  assert.deepEqual(
+    places.map((p) => p.slug),
+    ['wayward-cave'],
+  );
+  const entries = getEncounters(places[0].id, 14, 443);
+  assert.ok(entries.length);
+  assert.ok(entries.every((entry) => entry.name === 'Gible' && entry.pokemonId === 443));
+  assert.deepEqual(getPlaces(1, 10, 443), []);
+  assert.deepEqual(getPlaces(10, 40, 1025), []);
+});

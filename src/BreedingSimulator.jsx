@@ -1,4 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { dexCount } from './pokedex.js';
+import { pad, pokemonGeneration, matchesPokemon, normalizeSearch } from './lib.js';
+import PokemonSprite from './components/PokemonSprite.jsx';
 import {
   ArrowLeftRight,
   ArrowRight,
@@ -31,16 +34,15 @@ import {
   findBreedingPaths,
   findCompatiblePartners,
   formatOddsPercent,
-  kantoBreedingCatalogue,
+  breedingCatalogue,
 } from './breeding';
 import './breeding.css';
 
 const BASE = import.meta.env.BASE_URL;
-const spriteUrl = (id) => `${BASE}sprites/${id}.png`;
 const itemSpriteUrl = (filename) => `${BASE}items/${filename}`;
 
-const BY_ID = new Map(kantoBreedingCatalogue.map((p) => [p.id, p]));
-const GENDERLESS_KANTO_IDS = [81, 82, 100, 101, 120, 121, 137];
+const BY_ID = new Map(breedingCatalogue.map((p) => [p.id, p]));
+const genderlessPartners = findCompatiblePartners(132).filter((p) => p.genderInfo.genderless);
 
 function formatNumberPt(value) {
   return Number(value).toLocaleString('pt-BR');
@@ -77,7 +79,7 @@ function ParentSelectorCard({
 
   const filteredSpecies = useMemo(
     () =>
-      filterBreedingPokemon(kantoBreedingCatalogue, {
+      filterBreedingPokemon(breedingCatalogue, {
         query,
         eggGroup: eggGroupFilter,
       }),
@@ -85,8 +87,7 @@ function ParentSelectorCard({
   );
 
   const handleChoose = (id) => {
-    onSelectPokemon(Number(id));
-    onChangeConfig({ ...config, abilitySlot: '0' });
+    onSelectPokemon(slotKey, id);
     setPickerOpen(false);
     setQuery('');
   };
@@ -113,8 +114,13 @@ function ParentSelectorCard({
       slot: String(idx),
       label: `${idx + 1}ª: ${abPt}`,
     }));
-    if (gen.haMode !== 'none') {
-      opts.push({ slot: 'ha', label: 'Habilidade Oculta (HO)' });
+    if (gen.haMode !== 'none' && (species.hiddenAbilityPt || pokemonGeneration(species.id) === 1)) {
+      opts.push({
+        slot: 'ha',
+        label: species.hiddenAbilityPt
+          ? `Oculta: ${species.hiddenAbilityPt}`
+          : 'Habilidade Oculta (HO)',
+      });
     }
     return opts;
   }, [species, gen.haMode]);
@@ -136,15 +142,15 @@ function ParentSelectorCard({
         <span className="parent-picker-trigger-left">
           {species ? (
             <>
-              <img src={spriteUrl(species.id)} alt={species.name} />
+              <PokemonSprite id={species.id} alt={species.name} />
               <span>
                 <strong>
-                  #{String(species.id).padStart(3, '0')} {species.name}
+                  #{pad(species.id)} {species.name}
                 </strong>
               </span>
             </>
           ) : (
-            <span>Escolher Pokémon de Kanto...</span>
+            <span>Escolher Pokémon...</span>
           )}
         </span>
         <ChevronDown size={15} />
@@ -186,10 +192,10 @@ function ParentSelectorCard({
                 onClick={() => handleChoose(entry.id)}
               >
                 <span className="parent-picker-option-main">
-                  <img src={spriteUrl(entry.id)} alt={entry.name} loading="lazy" />
+                  <PokemonSprite id={entry.id} loading="lazy" />
                   <span>
                     <strong>
-                      #{String(entry.id).padStart(3, '0')} {entry.name}
+                      #{pad(entry.id)} {entry.name}
                     </strong>
                     <small>{entry.eggGroupLabels.join(' · ')}</small>
                   </span>
@@ -201,7 +207,7 @@ function ParentSelectorCard({
             ))}
             {filteredSpecies.length === 0 && (
               <div style={{ padding: 12, fontSize: 11, color: 'var(--breed-subtext)' }}>
-                Nenhum Pokémon encontrado entre os 151 de Kanto.
+                Nenhum Pokémon encontrado com esses filtros.
               </div>
             )}
           </div>
@@ -211,7 +217,7 @@ function ParentSelectorCard({
       {species && (
         <div className="parent-selected-summary">
           <div className="parent-sprite-frame">
-            <img src={spriteUrl(species.id)} alt={species.name} />
+            <PokemonSprite id={species.id} alt={species.name} />
           </div>
           <div className="parent-summary-info">
             <div className="parent-summary-top">
@@ -361,6 +367,11 @@ export function BreedingSimulatorPage({ onPokemon }) {
   const [shinyCharm, setShinyCharm] = useState(false);
   const [flameBody, setFlameBody] = useState(false);
   const [partnerGroupFilter, setPartnerGroupFilter] = useState('all');
+  const [partnerQuery, setPartnerQuery] = useState('');
+  useEffect(() => {
+    setPartnerGroupFilter('all');
+    setPartnerQuery('');
+  }, [parentAId]);
 
   const result = useMemo(
     () =>
@@ -401,15 +412,12 @@ export function BreedingSimulatorPage({ onPokemon }) {
 
   const compatiblePartners = useMemo(() => findCompatiblePartners(parentAId), [parentAId]);
 
-  const filteredPartners = useMemo(() => {
-    if (partnerGroupFilter === 'all') return compatiblePartners;
-    if (partnerGroupFilter === 'ditto') {
-      return compatiblePartners.filter((p) => p.id === 132);
-    }
-    return compatiblePartners.filter(
-      (p) => p.id !== 132 && p.eggGroups.includes(partnerGroupFilter),
-    );
-  }, [compatiblePartners, partnerGroupFilter]);
+  const search = normalizeSearch(partnerQuery);
+  const filteredPartners = compatiblePartners.filter(
+    (p) =>
+      (partnerGroupFilter === 'all' || p.eggGroups.includes(partnerGroupFilter)) &&
+      matchesPokemon(p, search),
+  );
 
   const handleSwapParents = () => {
     setParentAId(parentBId);
@@ -431,12 +439,13 @@ export function BreedingSimulatorPage({ onPokemon }) {
     setFlameBody(false);
   };
 
-  const handleAssignDitto = () => {
-    if (parentBId !== 132) {
-      setParentBId(132);
-    } else {
-      setParentAId(132);
-    }
+  // A habilidade pertence à espécie, inclusive ao escolher uma ponte ou um atalho.
+  const selectParent = (slot, id) => {
+    if (id === (slot === 'A' ? parentAId : parentBId)) return;
+    const setId = slot === 'A' ? setParentAId : setParentBId;
+    const setConfig = slot === 'A' ? setConfigA : setConfigB;
+    setId(id);
+    setConfig((config) => ({ ...config, abilitySlot: '0' }));
   };
 
   const getRoleBadge = (slot) => {
@@ -457,11 +466,11 @@ export function BreedingSimulatorPage({ onPokemon }) {
           <h1>Simulador de PokeCriação.</h1>
           <p>
             Calcule compatibilidade na creche, ciclos para chocar, probabilidades de IVs, Brilhante
-            e Natureza e descubra pontes de cruzamento entre os 151 Pokémon de Kanto.
+            e Natureza e descubra pontes de cruzamento na Pokédex nacional.
           </p>
         </div>
         <span className="reference-chip">
-          <Egg size={14} /> 151 Pokémon · 1ª geração
+          <Egg size={14} /> {dexCount} Pokémon · Pokédex nacional
         </span>
       </div>
 
@@ -525,6 +534,10 @@ export function BreedingSimulatorPage({ onPokemon }) {
         </div>
       </div>
 
+      <p className="fine-print">
+        A geração define as regras da simulação, não a disponibilidade dos Pokémon. Dados de Kanto:
+        FR/LG. Demais espécies: referência da PokeAPI. Sem incensos ou formas regionais.
+      </p>
       {/* Seletores dos dois parceiros */}
       <div className="breeding-parents-grid">
         <ParentSelectorCard
@@ -532,7 +545,7 @@ export function BreedingSimulatorPage({ onPokemon }) {
           title="Parceiro A"
           roleLabel={getRoleBadge('A')}
           pokemonId={parentAId}
-          onSelectPokemon={setParentAId}
+          onSelectPokemon={selectParent}
           config={configA}
           onChangeConfig={setConfigA}
           gen={gen}
@@ -551,10 +564,11 @@ export function BreedingSimulatorPage({ onPokemon }) {
           <button
             type="button"
             className="ditto-shortcut-btn"
-            onClick={handleAssignDitto}
+            disabled={parentAId === 132 || parentBId === 132}
+            onClick={() => selectParent('B', 132)}
             aria-label="Usar Ditto como parceiro"
           >
-            <img src={spriteUrl(132)} alt="Ditto" /> Usar Ditto
+            <PokemonSprite id={132} alt="Ditto" /> Usar Ditto
           </button>
           <button type="button" onClick={handleReset} aria-label="Reiniciar simulador">
             <RotateCcw size={13} /> Reiniciar
@@ -566,7 +580,7 @@ export function BreedingSimulatorPage({ onPokemon }) {
           title="Parceiro B"
           roleLabel={getRoleBadge('B')}
           pokemonId={parentBId}
-          onSelectPokemon={setParentBId}
+          onSelectPokemon={selectParent}
           config={configB}
           onChangeConfig={setConfigB}
           gen={gen}
@@ -590,14 +604,14 @@ export function BreedingSimulatorPage({ onPokemon }) {
               className={result.femaleSlot === 'A' ? 'active' : ''}
               onClick={() => setFemaleSlot('A')}
             >
-              <img src={spriteUrl(speciesA.id)} alt={speciesA.name} />♀ {speciesA.name} (Parceiro A)
+              <PokemonSprite id={speciesA.id} alt={speciesA.name} />♀ {speciesA.name} (Parceiro A)
             </button>
             <button
               type="button"
               className={result.femaleSlot === 'B' ? 'active' : ''}
               onClick={() => setFemaleSlot('B')}
             >
-              <img src={spriteUrl(speciesB.id)} alt={speciesB.name} />♀ {speciesB.name} (Parceiro B)
+              <PokemonSprite id={speciesB.id} alt={speciesB.name} />♀ {speciesB.name} (Parceiro B)
             </button>
           </div>
         </div>
@@ -663,10 +677,10 @@ export function BreedingSimulatorPage({ onPokemon }) {
                   className="offspring-item"
                   onClick={() => onPokemon && onPokemon(pokemon.id)}
                 >
-                  <img src={spriteUrl(pokemon.id)} alt={pokemon.name} />
+                  <PokemonSprite id={pokemon.id} alt={pokemon.name} />
                   <span>
                     <strong>
-                      #{String(pokemon.id).padStart(3, '0')} {pokemon.name}
+                      #{pad(pokemon.id)} {pokemon.name}
                     </strong>
                     <small>{pokemon.genderInfo.label}</small>
                   </span>
@@ -848,7 +862,7 @@ export function BreedingSimulatorPage({ onPokemon }) {
           }}
         >
           <div>
-            <div className="eyebrow">ROTAS DE GRUPOS DE OVOS EM KANTO</div>
+            <div className="eyebrow">ROTAS DE GRUPOS DE OVOS</div>
             <h2 style={{ margin: '4px 0 0', fontSize: 18 }}>
               <GitBranch size={16} style={{ verticalAlign: '-2px', marginRight: 6 }} />
               Caminhos de Criação em Cadeia
@@ -888,15 +902,15 @@ export function BreedingSimulatorPage({ onPokemon }) {
                         <button
                           type="button"
                           className="chain-node-chip is-bridge"
-                          onClick={() => setParentBId(node.id)}
+                          onClick={() => selectParent('B', node.id)}
                           title={`Testar cruzamento com ${node.name}`}
                         >
-                          <img src={spriteUrl(node.id)} alt={node.name} />
+                          <PokemonSprite id={node.id} alt={node.name} />
                           <span>{node.name}</span>
                         </button>
                       ) : (
                         <span className="chain-node-chip">
-                          <img src={spriteUrl(node.id)} alt={node.name} />
+                          <PokemonSprite id={node.id} alt={node.name} />
                           <span>{node.name}</span>
                         </span>
                       )}
@@ -916,7 +930,7 @@ export function BreedingSimulatorPage({ onPokemon }) {
         )}
       </section>
 
-      {/* Explorador de parceiros compatíveis em Kanto */}
+      {/* Explorador de parceiros compatíveis */}
       {speciesA && (
         <section className="breeding-section-card" data-testid="compatible-partners-section">
           <div
@@ -929,7 +943,7 @@ export function BreedingSimulatorPage({ onPokemon }) {
             }}
           >
             <div>
-              <div className="eyebrow">PARCEIROS DIRETOS ENTRE OS 151</div>
+              <div className="eyebrow">PARCEIROS DIRETOS · POKÉDEX NACIONAL</div>
               <h2 style={{ margin: '4px 0 0', fontSize: 18 }}>
                 <HeartHandshake size={16} style={{ verticalAlign: '-2px', marginRight: 6 }} />
                 Parceiros compatíveis com {speciesA.name} ({filteredPartners.length})
@@ -937,29 +951,41 @@ export function BreedingSimulatorPage({ onPokemon }) {
             </div>
 
             {compatiblePartners.length > 0 && (
-              <select
-                value={partnerGroupFilter}
-                onChange={(e) => setPartnerGroupFilter(e.target.value)}
-                aria-label="Filtrar parceiros compatíveis por grupo"
-                style={{
-                  fontSize: 10.5,
-                  padding: '7px 28px 7px 10px',
-                  borderRadius: 8,
-                  border: '1px solid var(--line)',
-                  backgroundColor: 'var(--bg)',
-                  color: 'var(--text)',
-                }}
-              >
-                <option value="all">Todos os compatíveis ({compatiblePartners.length})</option>
-                {speciesA.eggGroups
-                  .filter((g) => g !== 'undiscovered' && g !== 'ditto')
-                  .map((g) => (
-                    <option key={g} value={g}>
-                      Grupo {EGG_GROUP_NAMES[g]}
-                    </option>
-                  ))}
-                {speciesA.id !== 132 && <option value="ditto">Via Ditto</option>}
-              </select>
+              <>
+                <label className="search-box">
+                  <Search size={14} />
+                  <input
+                    type="search"
+                    value={partnerQuery}
+                    onChange={(e) => setPartnerQuery(e.target.value)}
+                    aria-label="Buscar parceiro compatível"
+                    placeholder="Nome ou número..."
+                  />
+                </label>
+                <select
+                  value={partnerGroupFilter}
+                  onChange={(e) => setPartnerGroupFilter(e.target.value)}
+                  aria-label="Filtrar parceiros compatíveis por grupo"
+                  style={{
+                    fontSize: 10.5,
+                    padding: '7px 28px 7px 10px',
+                    borderRadius: 8,
+                    border: '1px solid var(--line)',
+                    backgroundColor: 'var(--bg)',
+                    color: 'var(--text)',
+                  }}
+                >
+                  <option value="all">Todos os compatíveis ({compatiblePartners.length})</option>
+                  {(speciesA.id === 132 ? Object.keys(EGG_GROUP_NAMES) : speciesA.eggGroups)
+                    .filter((g) => g !== 'undiscovered' && g !== 'ditto')
+                    .map((g) => (
+                      <option key={g} value={g}>
+                        Grupo {EGG_GROUP_NAMES[g]}
+                      </option>
+                    ))}
+                  {speciesA.id !== 132 && <option value="ditto">Via Ditto</option>}
+                </select>
+              </>
             )}
           </div>
 
@@ -977,9 +1003,9 @@ export function BreedingSimulatorPage({ onPokemon }) {
                     type="button"
                     key={partner.id}
                     className="partner-mini-card"
-                    onClick={() => setParentBId(partner.id)}
+                    onClick={() => selectParent('B', partner.id)}
                   >
-                    <img src={spriteUrl(partner.id)} alt={partner.name} loading="lazy" />
+                    <PokemonSprite id={partner.id} loading="lazy" />
                     <span>
                       <strong>{partner.name}</strong>
                       <small>{shared.join(' · ')}</small>
@@ -990,7 +1016,9 @@ export function BreedingSimulatorPage({ onPokemon }) {
             </div>
           ) : (
             <p style={{ margin: '12px 0 0', fontSize: 11, color: 'var(--breed-subtext)' }}>
-              {speciesA.name} pertence ao grupo Sem Ovos Descobertos e não pode cruzar na creche.
+              {compatiblePartners.length
+                ? 'Nenhum parceiro encontrado com esses filtros.'
+                : `${speciesA.name} pertence ao grupo Sem Ovos Descobertos e não pode cruzar na creche.`}
             </p>
           )}
         </section>
@@ -1014,7 +1042,7 @@ export function BreedingSimulatorPage({ onPokemon }) {
               Pokémon e o passe Arco-Íris).
             </p>
             <p>
-              <strong>Regra de ouro:</strong> o ovo sempre nasce na forma inicial da{' '}
+              <strong>Regra de ouro:</strong> em geral, o ovo nasce na forma inicial da{' '}
               <strong>fêmea</strong> (ou do parceiro que não é <strong>Ditto</strong>), enquanto o{' '}
               <strong>macho</strong> transmite os Movimentos de Ovo compatíveis.
             </p>
@@ -1054,12 +1082,12 @@ export function BreedingSimulatorPage({ onPokemon }) {
                 <tr>
                   <td>
                     <span className="guide-poke-inline">
-                      <img src={spriteUrl(131)} alt="Lapras" /> Lapras
+                      <PokemonSprite id={131} alt="Lapras" /> Lapras
                     </span>
                   </td>
                   <td>
                     <span className="guide-poke-inline">
-                      <img src={spriteUrl(61)} alt="Poliwhirl" /> Poliwhirl
+                      <PokemonSprite id={61} alt="Poliwhirl" /> Poliwhirl
                     </span>
                   </td>
                   <td>✔ Compatíveis (Água 1)</td>
@@ -1067,12 +1095,12 @@ export function BreedingSimulatorPage({ onPokemon }) {
                 <tr>
                   <td>
                     <span className="guide-poke-inline">
-                      <img src={spriteUrl(131)} alt="Lapras" /> Lapras
+                      <PokemonSprite id={131} alt="Lapras" /> Lapras
                     </span>
                   </td>
                   <td>
                     <span className="guide-poke-inline">
-                      <img src={spriteUrl(143)} alt="Snorlax" /> Snorlax
+                      <PokemonSprite id={143} alt="Snorlax" /> Snorlax
                     </span>
                   </td>
                   <td>✔ Compatíveis (Monstro)</td>
@@ -1080,12 +1108,12 @@ export function BreedingSimulatorPage({ onPokemon }) {
                 <tr>
                   <td>
                     <span className="guide-poke-inline">
-                      <img src={spriteUrl(131)} alt="Lapras" /> Lapras
+                      <PokemonSprite id={131} alt="Lapras" /> Lapras
                     </span>
                   </td>
                   <td>
                     <span className="guide-poke-inline">
-                      <img src={spriteUrl(130)} alt="Gyarados" /> Gyarados
+                      <PokemonSprite id={130} alt="Gyarados" /> Gyarados
                     </span>
                   </td>
                   <td>✖ Incompatíveis (Água 1/Monstro vs Água 2/Dragão)</td>
@@ -1105,21 +1133,17 @@ export function BreedingSimulatorPage({ onPokemon }) {
               não podem cruzar.
             </p>
             <div className="genderless-strip">
-              {[132, ...GENDERLESS_KANTO_IDS].map((id) => {
-                const poke = BY_ID.get(id);
-                if (!poke) return null;
-                return (
-                  <button
-                    type="button"
-                    key={id}
-                    className="genderless-chip"
-                    onClick={() => setParentAId(id)}
-                  >
-                    <img src={spriteUrl(id)} alt={poke.name} loading="lazy" />
-                    <span>{poke.name}</span>
-                  </button>
-                );
-              })}
+              {genderlessPartners.map(({ id, name }) => (
+                <button
+                  type="button"
+                  key={id}
+                  className="genderless-chip"
+                  onClick={() => selectParent('A', id)}
+                >
+                  <PokemonSprite id={id} loading="lazy" />
+                  <span>{name}</span>
+                </button>
+              ))}
             </div>
           </div>
         </div>

@@ -13,11 +13,11 @@ import {
   Footprints,
   Download,
 } from 'lucide-react';
-import pokemon from '../data/pokemon.json';
-import { pokemonSprite, useSpriteFallback } from '../pokemonSprites.js';
+import { pokemon, pokemonById as byId, validPokemonIds, dexCount } from '../pokedex.js';
+import PokemonOptions from '../components/PokemonOptions.jsx';
+import PokemonSprite from '../components/PokemonSprite.jsx';
 import { chapters } from '../data/guide';
-import { BASE } from '../assetPath.js';
-import { typeNames, typeColors } from '../lib';
+import { typeNames, typeColors, pad } from '../lib';
 import { trainerAvatarPath } from '../trainerProfile.js';
 import { region } from '../mapRegion.js';
 import { missingByGroup } from '../kantoMap.js';
@@ -31,10 +31,8 @@ import {
   setEncounter,
 } from '../nuzlocke.js';
 
-const byId = Object.fromEntries(pokemon.map((p) => [p.id, p]));
 const encounterAreas = region.groups.filter((g) => g.pokemonIds.length > 0);
 const validAreas = new Set(encounterAreas.map((g) => g.id));
-const validPokemon = new Set(pokemon.map((p) => p.id));
 
 function Achievements({ achievements }) {
   const summary = achievementSummary(achievements);
@@ -79,21 +77,24 @@ function Achievements({ achievements }) {
 
 function Stats({ caught, completedAreas }) {
   const rows = typeProgress(pokemon, caught);
-  const kantoCaught = caught.filter((id) => id <= 151).length;
+  const percent = (caught.length / pokemon.length).toLocaleString('pt-BR', {
+    style: 'percent',
+    maximumFractionDigits: 1,
+  });
   return (
     <>
       <div className="trainer-stat-cards">
         <article>
-          <strong>{Math.round((kantoCaught / 151) * 100)}%</strong>
-          <span>da Pokédex de Kanto</span>
+          <strong>{percent}</strong>
+          <span>da Pokédex nacional</span>
         </article>
         <article>
-          <strong>{kantoCaught}</strong>
-          <span>de 151 capturados</span>
+          <strong>{caught.length}</strong>
+          <span>de {dexCount} capturados</span>
         </article>
         <article>
           <strong>{completedAreas}</strong>
-          <span>destinos completos no mapa</span>
+          <span>destinos completos em Kanto</span>
         </article>
         <article>
           <strong>{rows.filter((r) => r.caught === r.total).length}</strong>
@@ -123,7 +124,10 @@ function Stats({ caught, completedAreas }) {
 }
 
 function Nuzlocke({ nuzlocke, setNuzlocke, onPokemon }) {
-  const run = sanitizeNuzlocke(nuzlocke, validAreas, validPokemon);
+  // Só o seletor ativo precisa montar as opções extras da Pokédex. Não criamos
+  // dezenas de milhares de <option> ao abrir a tabela.
+  const [activeArea, setActiveArea] = useState(null);
+  const run = sanitizeNuzlocke(nuzlocke, validAreas, validPokemonIds);
   const summary = nuzlockeSummary(run);
   const dupes = duplicateSpecies(run);
   const update = (area, patch) => setNuzlocke(setEncounter(run, area, patch));
@@ -180,6 +184,7 @@ function Nuzlocke({ nuzlocke, setNuzlocke, onPokemon }) {
             {encounterAreas.map((area) => {
               const entry = run.encounters[area.id];
               const p = entry && byId[entry.pokemonId];
+              const manual = p && !area.pokemonIds.includes(p.id);
               return (
                 <tr key={area.id} className={entry ? `status-${entry.status}` : ''}>
                   <th scope="row">
@@ -190,11 +195,7 @@ function Nuzlocke({ nuzlocke, setNuzlocke, onPokemon }) {
                     <span className="nuzlocke-pokemon">
                       {p ? (
                         <button onClick={() => onPokemon(p.id)} aria-label={`Ver ${p.name}`}>
-                          <img
-                            src={pokemonSprite(p.id, true)}
-                            onError={(event) => useSpriteFallback(event, p.id, true)}
-                            alt=""
-                          />
+                          <PokemonSprite id={p.id} />
                         </button>
                       ) : (
                         <span className="nuzlocke-empty-sprite" aria-hidden="true" />
@@ -202,6 +203,8 @@ function Nuzlocke({ nuzlocke, setNuzlocke, onPokemon }) {
                       <select
                         aria-label={`Primeiro encontro em ${area.name}`}
                         value={entry?.pokemonId || ''}
+                        onPointerDown={() => setActiveArea(area.id)}
+                        onFocus={() => setActiveArea(area.id)}
                         onChange={(e) =>
                           update(
                             area.id,
@@ -210,13 +213,27 @@ function Nuzlocke({ nuzlocke, setNuzlocke, onPokemon }) {
                         }
                       >
                         <option value="">— Ainda não —</option>
-                        {area.pokemonIds.map((id) => (
-                          <option key={id} value={id}>
-                            {byId[id].name}
-                          </option>
-                        ))}
+                        <optgroup label="Encontros da área · PBA Wiki e Coop">
+                          {area.pokemonIds.map((id) => (
+                            <option key={id} value={id}>
+                              #{pad(id)} {byId[id].name}
+                            </option>
+                          ))}
+                        </optgroup>
+                        <optgroup label="Pokédex nacional · registro manual">
+                          {activeArea === area.id ? (
+                            <PokemonOptions exclude={area.pokemonIds} />
+                          ) : (
+                            manual && (
+                              <option value={p.id}>
+                                #{pad(p.id)} {p.name}
+                              </option>
+                            )
+                          )}
+                        </optgroup>
                       </select>
                     </span>
+                    {manual && <small>Registro manual</small>}
                     {p && dupes.has(p.id) && (
                       <small className="nuzlocke-dupe">
                         <AlertTriangle size={11} /> Espécie repetida
@@ -254,8 +271,9 @@ function Nuzlocke({ nuzlocke, setNuzlocke, onPokemon }) {
         </table>
       </div>
       <p className="fine-print">
-        <Info size={12} /> As opções de cada destino vêm dos encontros registrados na PBA Wiki e no
-        mod Coop. Os registros do Nuzlocke entram no backup do progresso.
+        <Info size={12} /> Os encontros da PBA Wiki e do mod Coop aparecem primeiro. Os demais
+        Pokémon da Pokédex nacional podem ser registrados manualmente, sem confirmar a presença na
+        área. O Nuzlocke entra no backup do progresso.
       </p>
     </div>
   );
@@ -278,7 +296,7 @@ export default function TrainerPage({
     const missing = missingByGroup(region.groups, caught);
     return region.groups.filter((g) => g.pokemonIds.length && missing[g.id] === 0).length;
   }, [caught.join(',')]);
-  const run = sanitizeNuzlocke(nuzlocke, validAreas, validPokemon);
+  const run = sanitizeNuzlocke(nuzlocke, validAreas, validPokemonIds);
   const achievements = computeAchievements({
     pokemon,
     caught,
@@ -299,8 +317,8 @@ export default function TrainerPage({
           <div className="eyebrow">PASSE DE TREINADOR</div>
           <h1>{profile.name}</h1>
           <p>
-            {caught.filter((id) => id <= 151).length} capturas · {summary.unlocked} conquistas ·{' '}
-            {progress.length}/{chapters.length} etapas
+            {caught.length} capturas · {summary.unlocked} conquistas · {progress.length}/
+            {chapters.length} etapas
           </p>
         </div>
         <button className="secondary-button" onClick={onOpenSettings}>

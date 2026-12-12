@@ -95,3 +95,19 @@ test('código de transferência faz ida e volta, inclusive com acentos', () => {
   assert.throws(() => decodeTransferCode('abc'), /PKA1/);
   assert.throws(() => decodeTransferCode('PKA1.@@@'), /corrompido|JSON/);
 });
+
+test('backup mantém capturas, favoritos e equipe de todas as gerações, sem IDs de formas', () => {
+  const data = {
+    'pokeatlas-caught': [25, '152', 445, 1025, 445, 1026, 10034],
+    'pokeatlas-favorites': [700, 1025, 1200],
+    'pokeatlas-team': [1025, 152, true, 1, 152, 10034, 700, 445, 25, 240],
+    'pokeatlas-progress': [2, 10],
+  };
+  const backup = { app: 'PokeAtlas', format: 1, data };
+  assert.deepEqual(parseBackup(backup).data, {
+    'pokeatlas-caught': [25, 152, 445, 1025],
+    'pokeatlas-favorites': [700, 1025],
+    'pokeatlas-team': [1025, 152, 1, 700, 445, 25],
+    'pokeatlas-progress': [2, 10],
+  });
+});

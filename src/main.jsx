@@ -26,7 +26,7 @@ import {
   Award,
   WifiOff,
 } from 'lucide-react';
-import pokemon from './data/pokemon.json';
+import { pokemon, pokemonById, sanitizePokemonIds } from './pokedex.js';
 import { chapters } from './data/guide';
 import { filterPokemon } from './lib';
 import TrainerProfileEditor from './TrainerProfileEditor.jsx';
@@ -54,6 +54,7 @@ import './dark-theme.css';
 import './features.css';
 
 // Páginas pesadas carregam sob demanda (code splitting) para abrir a Pokédex mais rápido.
+const WorldMap = lazy(() => import('./WorldMap.jsx'));
 const OfficialMapPage = lazy(() => import('./pages/OfficialMapPage.jsx'));
 const ShinyHuntsPage = lazy(() => import('./pages/ShinyHuntsPage.jsx'));
 const FeebasPage = lazy(() => import('./pages/FeebasPage.jsx'));
@@ -85,6 +86,7 @@ const TrainerPage = lazy(() => import('./pages/TrainerPage.jsx'));
 const PAGES = [
   'pokedex',
   'map',
+  'map-pba',
   'guide',
   'leaders',
   'team',
@@ -98,7 +100,6 @@ const PAGES = [
   'trainer',
   'favorites',
 ];
-const validPokemonIds = new Set(pokemon.map((p) => p.id));
 
 function PageLoading() {
   return (
@@ -108,8 +109,6 @@ function PageLoading() {
     </div>
   );
 }
-
-const pokemonById = Object.fromEntries(pokemon.map((p) => [p.id, p]));
 
 function App() {
   const initialPage = () => {
@@ -141,8 +140,8 @@ function App() {
   );
   const [showOnboarding, setShowOnboarding] = useState(() => !hasCompletedOnboarding());
   const profile = resolveTrainerProfile(trainerName, trainerAvatar);
-  const [caught, setCaught] = useSaved('pokeatlas-caught', []),
-    [favorites, setFavorites] = useSaved('pokeatlas-favorites', []),
+  const [caught, setCaught] = useSaved('pokeatlas-caught', [], sanitizePokemonIds),
+    [favorites, setFavorites] = useSaved('pokeatlas-favorites', [], sanitizePokemonIds),
     [progress, setProgress] = useSaved('pokeatlas-progress', []),
     [dark, setDark] = useSaved(
       'pokeatlas-dark',
@@ -152,11 +151,10 @@ function App() {
       'pokeatlas-still',
       window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     ),
-    [savedTeam, setSavedTeam] = useSaved('pokeatlas-team', []),
+    [team, setSavedTeam] = useSaved('pokeatlas-team', [], sanitizeTeam),
     [quizBest, setQuizBest] = useSaved('pokeatlas-quiz-best', 0),
     [nuzlocke, setNuzlocke] = useSaved('pokeatlas-nuzlocke', { startedAt: null, encounters: {} });
-  const team = sanitizeTeam(savedTeam, validPokemonIds);
-  const setTeam = (next) => setSavedTeam(sanitizeTeam(next, validPokemonIds));
+  const setTeam = (next) => setSavedTeam(sanitizeTeam(next));
   const toggleTeam = (id) => {
     if (team.includes(id)) {
       setTeam(team.filter((x) => x !== id));
@@ -264,6 +262,7 @@ function App() {
       ],
     ],
   ];
+  const navPage = page === 'map-pba' ? 'map' : page;
   const title = {
     pokedex: 'Pokédex',
     map: 'Mapa de encontros',
@@ -279,7 +278,7 @@ function App() {
     feebas: 'Pontos de Feebas',
     quiz: 'Quem é esse Pokémon?',
     trainer: 'Meu treinador',
-  }[page];
+  }[navPage];
   const openLocations = (id) => {
     setDetailInitialTab('locations');
     setSelected(id);
@@ -334,9 +333,9 @@ function App() {
               {items.map(([id, label, Icon]) => (
                 <button
                   key={id}
-                  className={page === id ? 'nav-link active' : 'nav-link'}
+                  className={navPage === id ? 'nav-link active' : 'nav-link'}
                   onClick={() => navigate(id)}
-                  aria-current={page === id ? 'page' : undefined}
+                  aria-current={navPage === id ? 'page' : undefined}
                 >
                   <Icon size={19} />
                   <span>{label}</span>
@@ -416,7 +415,7 @@ function App() {
             >
               <Menu size={21} />
             </button>
-            <span>Seu guia de Kanto</span>
+            <span>Seu PokéAtlas</span>
             <ChevronRight size={13} />
             <strong>{title}</strong>
           </div>
@@ -427,7 +426,7 @@ function App() {
               </span>
             ) : (
               <span className="edition-label">
-                <span className="live-dot" /> 1ª geração · Kanto
+                <span className="live-dot" /> Pokédex nacional
               </span>
             )}
             <button
@@ -497,7 +496,38 @@ function App() {
             {page === 'moves' && <MovesPage onPokemon={setSelected} />}
             {page === 'items' && <ItemsPage />}
             {page === 'breeding' && <BreedingSimulatorPage onPokemon={setSelected} />}
-            {page === 'map' && <OfficialMapPage onPokemon={setSelected} />}
+            {navPage === 'map' && (
+              <>
+                <div className="team-tabs" role="tablist" aria-label="Fonte dos encontros">
+                  {[
+                    ['map', 'Jogos oficiais'],
+                    ['map-pba', 'Battle Advanced e Coop'],
+                  ].map(([id, label]) => (
+                    <button
+                      key={id}
+                      role="tab"
+                      aria-selected={page === id}
+                      className={page === id ? 'active' : ''}
+                      onClick={() => navigate(id)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                {page === 'map' ? (
+                  <OfficialMapPage onPokemon={setSelected} />
+                ) : (
+                  <WorldMap
+                    caught={caught}
+                    onPokemon={openLocations}
+                    onGuide={(id) => {
+                      setChapter(id);
+                      navigate('guide');
+                    }}
+                  />
+                )}
+              </>
+            )}
             {page === 'shiny' && <ShinyHuntsPage />}
             {page === 'feebas' && <FeebasPage />}
             {page === 'guide' && (
@@ -590,11 +620,7 @@ function App() {
           onSelect={setSelected}
           inTeam={team.includes(selected)}
           teamFull={team.length >= MAX_TEAM}
-          onToggleTeam={
-            pokemon.find((p) => p.id === selected)?.referenceOnly
-              ? undefined
-              : () => toggleTeam(selected)
-          }
+          onToggleTeam={() => toggleTeam(selected)}
           onOpenTeam={() => {
             setSelected(null);
             setDetailInitialTab('about');

@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import PokemonOptions from '../components/PokemonOptions.jsx';
+import { pokemonById } from '../pokedex.js';
 import { useSaved } from '../hooks/useSaved.js';
 import { shinyChance, attemptsForChance } from '../shinyHunts.js';
 
@@ -12,9 +14,11 @@ export default function ShinyHuntsPage() {
   function add(e) {
     e.preventDefault();
     if (!name.trim() || !valid) return;
+    const id = name.trim().match(/^#?(\d+)$/)?.[1];
+    const title = pokemonById[Number(id)]?.name || name.trim();
     setHunts((old) => [
       ...old,
-      { id: crypto.randomUUID(), name: name.trim().slice(0, 80), denominator: rate, count: 0 },
+      { id: crypto.randomUUID(), name: title.slice(0, 80), denominator: rate, count: 0 },
     ]);
     setName('');
   }
@@ -33,12 +37,16 @@ export default function ShinyHuntsPage() {
           Pokémon ou nome da caça
           <input
             aria-label="Nome da caça"
+            list="shiny-pokemon"
             maxLength={80}
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Ex.: Charmander"
+            placeholder="Nome, número ou apelido"
           />
+          <datalist id="shiny-pokemon">
+            <PokemonOptions names />
+          </datalist>
         </label>
         <label>
           Chance por tentativa

@@ -1,13 +1,7 @@
 import { useState } from 'react';
 import { MapPin, Info, ExternalLink, Sun, Moon, Clock } from 'lucide-react';
 import wiki from './data/pba-locations.js';
-import {
-  wikiPokemonUrl,
-  filterWikiEncounters,
-  formatChance,
-  formatSourceDate,
-  periodLabels,
-} from './locations';
+import { filterWikiEncounters, formatChance, formatSourceDate, periodLabels } from './locations';
 
 function EncounterRow({ encounter }) {
   const { location, min, max, chance, period } = encounter;
@@ -43,7 +37,6 @@ export default function PokemonLocations({ p }) {
   const entry = wiki.species[p.id];
   const encounters = entry?.encounters || [];
   const filtered = filterWikiEncounters(encounters, period);
-  const sourceUrl = wikiPokemonUrl(p);
   return (
     <section className="pokemon-locations" aria-label="Localizações do Pokémon">
       <div className="location-filter">
@@ -63,8 +56,9 @@ export default function PokemonLocations({ p }) {
       {!entry ? (
         <div className="wiki-pending location-empty">
           <MapPin size={20} />
-          <p>Localização ainda não importada.</p>
-          <a href={sourceUrl} target="_blank" rel="noreferrer">
+          <p>Não há dados de encontro de {p.name} nas fontes de Battle Advanced e Coop.</p>
+          <small>A presença na Pokédex nacional não confirma a disponibilidade no jogo.</small>
+          <a href={wiki.source.url} target="_blank" rel="noreferrer">
             Consultar na PBA Wiki <ExternalLink size={12} />
           </a>
         </div>

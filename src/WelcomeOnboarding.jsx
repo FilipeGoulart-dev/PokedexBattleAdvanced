@@ -14,6 +14,8 @@ import {
   Swords,
 } from 'lucide-react';
 import { BASE } from './assetPath.js';
+import { dexCount, pokemonById } from './pokedex.js';
+import PokemonSprite from './components/PokemonSprite.jsx';
 import {
   TRAINER_NAME_LIMIT,
   cleanTrainerName,
@@ -37,9 +39,9 @@ function PokeballMark({ size = 28 }) {
 const GUIDE_FEATURES = [
   {
     id: 'pokedex',
-    title: 'Pokédex de Kanto (151 Pokémon)',
+    title: `Pokédex nacional (${dexCount} Pokémon)`,
     description:
-      'Consulte atributos base, tipos, fraquezas defensivas, linha evolutiva e locais exatos de aparição por horário (dia e noite), registrando suas capturas e favoritos.',
+      'Pesquise por nome ou número nas nove gerações. Veja atributos, tipos, evoluções e golpes, monte sua equipe e registre capturas e favoritos.',
     cta: 'Explorar a Pokédex',
     Icon: BookOpen,
   },
@@ -47,8 +49,8 @@ const GUIDE_FEATURES = [
     id: 'map',
     title: 'Mapa Interativo em 2D e 3D',
     description:
-      'Navegue pela região de Kanto e clique nas plaquinhas de cidades, rotas e cavernas para visualizar os Pokémon selvagens, níveis e chances de encontro.',
-    cta: 'Abrir o Mapa de Kanto',
+      'Consulte os encontros dos jogos oficiais por Pokémon e região ou veja o mapa de Kanto com os dados separados de Battle Advanced e Coop.',
+    cta: 'Abrir o mapa de encontros',
     Icon: Map,
   },
   {
@@ -167,7 +169,7 @@ export default function WelcomeOnboarding({
           >
             <div className="onboarding-hero-card">
               <div>
-                <div className="onboarding-eyebrow">PASSO 1 DE 2 · BEM-VINDO À REGIÃO DE KANTO</div>
+                <div className="onboarding-eyebrow">PASSO 1 DE 2 · SUA JORNADA COMEÇA AQUI</div>
                 <h1 id={`${uid}-welcome-heading`}>Boas-vindas ao PokéAtlas!</h1>
                 <p className="onboarding-lead">
                   Este é o seu atlas interativo para explorar cada cidade, rota, captura, ginásio e
@@ -187,7 +189,7 @@ export default function WelcomeOnboarding({
                   <span>
                     <small>PRÉVIA DO SEU PERFIL</small>
                     <strong>Olá, {preview.name}!</strong>
-                    <span>1ª Geração · Região de Kanto</span>
+                    <span>Pokédex nacional · {dexCount} Pokémon</span>
                   </span>
                 </div>
 
@@ -202,14 +204,10 @@ export default function WelcomeOnboarding({
                       navegador, sem precisar criar conta.
                     </p>
                     <div className="onboarding-starters-row">
-                      {[
-                        [1, 'Bulbasaur'],
-                        [4, 'Charmander'],
-                        [7, 'Squirtle'],
-                      ].map(([id, pName]) => (
+                      {[1, 4, 7].map((id) => (
                         <span key={id} className="onboarding-starter-chip">
-                          <img src={`${BASE}sprites/${id}.png`} alt={pName} />
-                          {pName}
+                          <PokemonSprite id={id} />
+                          {pokemonById[id].name}
                         </span>
                       ))}
                     </div>
@@ -321,7 +319,7 @@ export default function WelcomeOnboarding({
                 />
                 <div>
                   <strong>{preview.name}</strong>
-                  <small>Perfil configurado · Kanto</small>
+                  <small>Perfil configurado · PokéAtlas</small>
                 </div>
               </div>
             </div>

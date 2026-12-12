@@ -1,37 +1,60 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { HelpCircle, Flame, Trophy, ArrowRight, Check, X, RotateCcw, Info } from 'lucide-react';
-import pokemon from '../data/pokemon.json';
-import { BASE } from '../assetPath.js';
-import { pad } from '../lib';
+import { pokemon, dexCount } from '../pokedex.js';
+import PokemonSprite from '../components/PokemonSprite.jsx';
+import { pad, generationRegions, pokemonGeneration } from '../lib';
 import TypeBadge from '../TypeBadge.jsx';
-import { createRound, nextStreak, quizRank } from '../quiz.js';
+import { createRound, nextStreak, quizRank, QUIZ_OPTIONS } from '../quiz.js';
 
-const kanto = pokemon.filter((p) => p.id <= 151);
+function TextClue({ pokemon: p }) {
+  const generation = pokemonGeneration(p.id);
+  return (
+    <div className="quiz-text-clue">
+      <small>Imagem indisponível. Use estas pistas:</small>
+      <strong>{p.name[0] + p.name.slice(1, -1).replace(/\S/g, '·') + p.name.at(-1)}</strong>
+      <span>
+        Nº {pad(p.id)} · {generation}ª geração · {generationRegions[generation - 1]}
+      </span>
+      <span>
+        {p.types.map((type) => (
+          <TypeBadge key={type} type={type} />
+        ))}
+      </span>
+    </div>
+  );
+}
 
 export default function QuizPage({ caught, quizBest, setQuizBest, onPokemon }) {
-  const [source, setSource] = useState('all');
-  const pool = source === 'caught' ? kanto.filter((p) => caught.includes(p.id)) : kanto;
-  const usable = pool.length >= 4 ? pool : kanto;
+  const [selectedSource, setSource] = useState('all');
+  const captured = useMemo(() => {
+    const owned = new Set(caught);
+    return pokemon.filter((p) => owned.has(p.id));
+  }, [caught]);
+  const source =
+    selectedSource === 'caught' && captured.length < QUIZ_OPTIONS ? 'all' : selectedSource;
   const [recent, setRecent] = useState([]);
-  const [round, setRound] = useState(() => createRound(kanto));
+  const [round, setRound] = useState(() => createRound(pokemon));
   const [chosen, setChosen] = useState(null);
   const [streak, setStreak] = useState(0);
   const [stats, setStats] = useState({ right: 0, total: 0 });
   const [hint, setHint] = useState(false);
 
-  const next = useCallback(() => {
-    const nextRound = createRound(usable, { recent });
-    setRound(nextRound);
-    setRecent((old) => [nextRound.answer.id, ...old].slice(0, 20));
+  const next = (selected = source) => {
+    const pool =
+      selected === 'caught'
+        ? captured
+        : selected === 'all'
+          ? pokemon
+          : pokemon.filter((p) => pokemonGeneration(p.id) === Number(selected));
+    const previous =
+      selected === source
+        ? [round.answer.id, ...recent].slice(0, Math.min(pool.length - 1, 20))
+        : [];
+    setRound(createRound(pool, { recent: previous }));
+    setRecent(previous);
     setChosen(null);
     setHint(false);
-  }, [usable, recent]);
-
-  useEffect(() => {
-    next();
-    // Novo conjunto de Pokémon: recomeça a sequência.
-    setStreak(0);
-  }, [source]);
+  };
 
   const answer = (option) => {
     if (chosen) return;
@@ -45,7 +68,7 @@ export default function QuizPage({ caught, quizBest, setQuizBest, onPokemon }) {
 
   useEffect(() => {
     const key = (e) => {
-      if (e.target.closest?.('input, select, textarea')) return;
+      if (e.target.closest?.('input, select, textarea, [role="dialog"]')) return;
       if (!chosen && ['1', '2', '3', '4'].includes(e.key)) answer(round.options[Number(e.key) - 1]);
       else if (chosen && (e.key === 'Enter' || e.key === ' ')) {
         e.preventDefault();
@@ -65,7 +88,7 @@ export default function QuizPage({ caught, quizBest, setQuizBest, onPokemon }) {
         <div>
           <div className="eyebrow">TESTE SEUS CONHECIMENTOS</div>
           <h1>Quem é esse Pokémon?</h1>
-          <p>Adivinhe pela silhueta. Funciona offline, no seu ritmo.</p>
+          <p>Adivinhe pela silhueta ou, se a imagem não carregar, pelas pistas.</p>
         </div>
         <span className="reference-chip">
           <Trophy size={14} /> Recorde: {quizBest} · {quizRank(quizBest)}
@@ -78,13 +101,24 @@ export default function QuizPage({ caught, quizBest, setQuizBest, onPokemon }) {
               <span>Pokémon do quiz</span>
               <select
                 value={source}
-                onChange={(e) => setSource(e.target.value)}
+                onChange={(e) => {
+                  setSource(e.target.value);
+                  setStreak(0);
+                  next(e.target.value);
+                }}
                 aria-label="Pokémon do quiz"
               >
-                <option value="all">Todos os 151 de Kanto</option>
-                <option value="caught" disabled={caught.filter((id) => id <= 151).length < 4}>
-                  Só os que capturei
+                <option value="all">Pokédex nacional ({dexCount})</option>
+                <option value="caught" disabled={captured.length < QUIZ_OPTIONS}>
+                  Só os que capturei ({captured.length})
                 </option>
+                <optgroup label="Por geração">
+                  {generationRegions.map((region, index) => (
+                    <option key={region} value={index + 1}>
+                      {index + 1}ª geração · {region}
+                    </option>
+                  ))}
+                </optgroup>
               </select>
             </label>
             <span className="quiz-streak" aria-live="polite">
@@ -92,9 +126,10 @@ export default function QuizPage({ caught, quizBest, setQuizBest, onPokemon }) {
             </span>
           </div>
           <div className={`quiz-stage ${revealed ? (correct ? 'is-right' : 'is-wrong') : ''}`}>
-            <img
+            <PokemonSprite
               key={round.answer.id}
-              src={`${BASE}sprites/${round.answer.id}.png`}
+              id={round.answer.id}
+              fallback={<TextClue pokemon={round.answer} />}
               alt={revealed ? round.answer.name : 'Pokémon misterioso'}
               className={revealed ? 'revealed' : 'silhouette'}
               draggable="false"
@@ -143,7 +178,7 @@ export default function QuizPage({ caught, quizBest, setQuizBest, onPokemon }) {
               </button>
             )}
             {revealed && (
-              <button className="primary-button" onClick={next} autoFocus>
+              <button className="primary-button" onClick={() => next()} autoFocus>
                 Próximo <ArrowRight size={15} />
               </button>
             )}

@@ -1,7 +1,7 @@
 {
   "name": "pokedex-battle-advanced",
   "version": "1.2.0",
-  "description": "PokéAtlas · Guia interativo em português para Pokémon Battle Advanced: Pokédex dos Pokémon de Kanto e da linha especial Coop, Mapa Isométrico com plaquinhas, Guia da Jornada, Golpes, Itens e Simulador de PokeCriação.",
+  "description": "PokéAtlas · Guia interativo em português para Pokémon Battle Advanced: Pokédex nacional, mapas de encontros, equipes e ferramentas de batalha, Guia da Jornada, Golpes, Itens e Simulador de PokeCriação.",
   "author": {
     "name": "Filipe Goularte de Andrade Resende",
     "url": "https://github.com/FilipeGoulart-dev"

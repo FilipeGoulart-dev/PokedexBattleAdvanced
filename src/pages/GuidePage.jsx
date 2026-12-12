@@ -1,4 +1,5 @@
-import pokemon from '../data/pokemon.json';
+import { pokemonById } from '../pokedex.js';
+import PokemonSprite from '../components/PokemonSprite.jsx';
 import { BASE } from '../assetPath.js';
 import { chapters } from '../data/guide';
 import { pad } from '../lib';
@@ -93,10 +94,10 @@ export default function GuidePage({
               src={`${BASE}trainers/${current.trainer}.png`}
               alt={current.trainer.replaceAll('_', ' ')}
             />
-            <img
+            <PokemonSprite
               className="chapter-pokemon"
-              src={`${BASE}sprites/${current.pokemon}.png`}
-              alt={pokemon[current.pokemon - 1].name}
+              id={current.pokemon}
+              alt={pokemonById[current.pokemon].name}
             />
           </div>
           <div className="chapter-body">
@@ -117,7 +118,7 @@ export default function GuidePage({
             </div>
             <div className="chapter-related">
               <button className="secondary-button" onClick={() => onPokemon(current.pokemon)}>
-                <Pokeball size={18} /> Conhecer {pokemon[current.pokemon - 1].name}
+                <Pokeball size={18} /> Conhecer {pokemonById[current.pokemon].name}
                 <ArrowUpRight size={15} />
               </button>
               <button className="text-button" onClick={onLeaders}>
